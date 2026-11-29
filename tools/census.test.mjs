@@ -186,13 +186,16 @@ test('opening uses cached results; Survey refreshes villagers and nearby biomes'
   assert.equal(handlers.playerInteractWithBlock, undefined, 'Must not depend on successful vanilla interactions');
   const heldEvent = {...event,isFirstEvent:false};
   handlers.beforeInteract(heldEvent);assert.equal(heldEvent.cancel,true);assert.equal(queued.length,0);
+  const flushFeedback=()=>{for(const callback of queued.splice(0))callback();};
   handlers.beforeInteract(event);handlers.beforeInteract(event);assert.equal(queued.length,1);
   menuResponse={canceled:true};await queued.shift()();await new Promise(resolve=>setImmediate(resolve));
+  flushFeedback();
   assert.equal(scans,0);assert.equal(rankWaits,0);assert.equal(biomeReads,1,'Opening performs no census or biome scan');
   assert.equal(forms[0].records[2],'Unavailable');
   const interact=async(response={canceled:true},block=event.block)=>{
     menuResponse=response;handlers.beforeInteract({...event,block});await queued.shift()();
     await new Promise(resolve=>setImmediate(resolve));
+    flushFeedback();
   };
   await interact({canceled:false,selection:21});
   assert.equal(scans,1);assert.equal(rankWaits,1);assert.equal(biomeReads,198);

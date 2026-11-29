@@ -28,12 +28,56 @@ test('closing a menu never retries or reopens it', async () => {
 
 test('busy retries are bounded and tell the player to try again', async () => {
   let calls = 0, warnings = 0;
-  const response = await displayMenu({sendMessage() {warnings++;}}, {
+  const queued=[],feedback=[];
+  const response = await displayMenu({sendMessage() {warnings++;},playSound(sound){feedback.push(sound);},playAnimation(){feedback.push('hand');}}, {
     show: async () => {calls++; return {canceled:true,cancelationReason:'UserBusy'};},
-  }, {runTimeout(resolve) {resolve();}});
+  }, {run: callback=>queued.push(callback),runTimeout(resolve) {resolve();}},
+  {stationInteraction:true});
+  for(const callback of queued)callback();
+  assert.deepEqual(feedback,['hand']);
   assert.equal(calls,4);
   assert.equal(warnings,1);
   assert.equal(response.canceled,true);
+});
+
+test('The hand moves before opening a station and book sounds stay paired across a refresh',async()=>{
+  const queued=[],events=[];
+  const player={
+    playSound(sound){events.push(sound);},
+    playAnimation(animation,options){events.push([animation,options]);},
+  };
+  const system={run(callback){queued.push(callback);}};
+  const hand=['animation.jagsby_frontier.station_interact',{blendOutTime:0,stopExpression:'query.any_animation_finished'}];
+  let respond;
+  const response=displayMenu(player,{show(){
+    events.push('show');return new Promise(resolve=>{respond=resolve;});
+  }},system,{stationInteraction:true});
+  assert.deepEqual(events,[hand,'show']);
+  queued.shift()();
+  assert.deepEqual(events,[hand,'show','item.book.page_turn']);
+  respond({canceled:false,selection:1});
+  await response;
+  const refresh=displayMenu(player,{show(){
+    events.push('refresh');return Promise.resolve({canceled:true,cancelationReason:'UserClosed'});
+  }},system);
+  queued.shift()();
+  await refresh;
+  assert.deepEqual(events,[hand,'show','item.book.page_turn','refresh']);
+  queued.shift()();
+  assert.deepEqual(events,[hand,'show','item.book.page_turn','refresh','item.book.put']);
+});
+
+test('The interaction animation moves the right arm once and returns it to rest',async()=>{
+  const path=new URL('../packs/resource/animations/frontier_station.animation.json',import.meta.url);
+  const {animations}=JSON.parse(await readFile(path,'utf8'));
+  const clip=animations['animation.jagsby_frontier.station_interact'];
+  assert.equal(clip.loop,false);
+  assert.deepEqual(Object.keys(clip.bones),['rightarm']);
+  for(const keyframes of Object.values(clip.bones.rightarm)){
+    assert.deepEqual(keyframes['0.0'],[0,0,0]);
+    assert.deepEqual(keyframes[String(clip.animation_length)],[0,0,0]);
+    assert.notDeepEqual(keyframes['0.14'],[0,0,0]);
+  }
 });
 
 test('standalone charter definitions are registered separately with a minimal vanilla hook', async () => {

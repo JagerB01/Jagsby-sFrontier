@@ -218,7 +218,7 @@ function open(player,vId,page,researchScope,realmPage,realmScope,productionScope
   if(page==='Realm')return openWaystone(player,vId,realmScope);
   reopenView(player,vId,{page,researchScope,realmPage,realmScope,productionScope,productionPages,diplomacyScope});
 }
-function reopenView(player,vId,requestedView={},s){
+function reopenView(player,vId,requestedView={},s,stationInteraction=false){
   const preparedAt=Date.now();
   const {page='Overview',researchScope='local',realmPage=0,realmScope='roads',productionScope='summary',productionPages={},diplomacyScope='provinces'}=requestedView;
   const view={page,researchScope,realmPage,realmScope,productionScope,productionPages,diplomacyScope};
@@ -323,10 +323,10 @@ function reopenView(player,vId,requestedView={},s){
   });
   console.log(`[Frontier menu data] view=${page}/${researchScope}/${productionScope} prospects=${production.choices.length} prospect_base=${data.prospectInfo0}`);
   console.log(`[Frontier menu] prepare_ms=${Date.now()-preparedAt} records=${records.length}`);
-  displayMenu(player,form,system).then(r=>{if(!r.canceled){const handler=handlers.get(r.selection);if(handler)handler();else{console.warn(`Frontier unmapped action: ${r.selection}`);player.sendMessage('§eThe charter did not recognize that action. Please reopen it.');}}}).catch(e=>{console.warn(`Frontier menu: ${e}`);player.sendMessage('§cThe Village Charter menu could not open. Check the Minecraft content log for Frontier menu errors.');});
+  displayMenu(player,form,system,{stationInteraction}).then(r=>{if(!r.canceled){const handler=handlers.get(r.selection);if(handler)handler();else{console.warn(`Frontier unmapped action: ${r.selection}`);player.sendMessage('§eThe charter did not recognize that action. Please reopen it.');}}}).catch(e=>{console.warn(`Frontier menu: ${e}`);player.sendMessage('§cThe Village Charter menu could not open. Check the Minecraft content log for Frontier menu errors.');});
 }
 
-function openWaystone(player,vId,scope='roads',station){
+function openWaystone(player,vId,scope='roads',station,stationInteraction=false){
   const s=accounted(),v=s.villages[vId];
   if(!v || (station&&!atStation(world,player,v,station,WAYSTONE)))return;
   const {data,realmRows:layout}=CHARTER_LAYOUT;
@@ -375,13 +375,13 @@ function openWaystone(player,vId,scope='roads',station){
     +(mine.length?'':'[JF:directory:mine:empty]')+(all.rows.length?'':'[JF:directory:all:empty]');
   const form=new ActionFormData().title(pageTitle('Waystone')).body(body);
   records.forEach((text,index)=>form.button(text,directoryIcons.get(index)));
-  displayMenu(player,form,system).then(response=>{
+  displayMenu(player,form,system,{stationInteraction}).then(response=>{
    if(!response.canceled)handlers.get(response.selection)?.();
   }).catch(error=>{console.warn(`Frontier Waystone: ${error}`);player.sendMessage('§cThe Waystone menu could not open.');});
 }
 
 // Map rendering reads the registry and the POIs previously discovered by clapping.
-function openSettlementMap(player,vid,viewport={},selectedId=vid,station){
+function openSettlementMap(player,vid,viewport={},selectedId=vid,station,stationInteraction=false){
  try{
   const {villages,provinces}=state();
   const requested={...viewport,dimension:viewport.dimension||station?.dimension.id||villages[vid]?.dimension||player.dimension?.id||'minecraft:overworld'};
@@ -428,7 +428,7 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station){
    form.button(records[index]??'',textures.get(index));
   }
   const show=next=>openSettlementMap(player,vid,{showProvinces,showZones,...next},selectedId,station);
-  displayMenu(player,form,system).then(response=>{
+  displayMenu(player,form,system,{stationInteraction}).then(response=>{
    if(response.canceled)return;
    const index=response.selection;
    // The header, pins, and overlays are data-only.
@@ -673,15 +673,15 @@ world.beforeEvents.playerInteractWithBlock.subscribe(ev=>{
        const station={typeId:type,dimension:dim,location};
        const village=bindStation(world,state(),station);
        if(type===WAYSTONE){
-        if(village)openWaystone(player,village.id,'roads',station);
+        if(village)openWaystone(player,village.id,'roads',station,true);
         else player.sendMessage('Place the Waystone within 80 blocks of a Village Charter.');
-       }else openSettlementMap(player,village?.id,{},village?.id,station);
+       }else openSettlementMap(player,village?.id,{},village?.id,station,true);
        return;
       }
       recoverResearch(player);
       const s=accounted(),v=addVillage(s,block,player);
       if(!v)return;
-      reopenView(player,v.id,{},s);
+      reopenView(player,v.id,{},s,true);
     }catch(e){console.warn(`Frontier charter interaction: ${e}`);player.sendMessage(String(e).includes('catching up')?'Production is catching up. Interact with the charter again to continue.':'§cThe Village Charter could not open. Check the Minecraft content log for Frontier charter errors.');}
     finally{pendingCharterInteractions.delete(pendingKey);}
   });
