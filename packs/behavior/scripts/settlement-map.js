@@ -216,21 +216,26 @@ function positionFlags(value,names){
 }
 
 export function mapPinRecord(point,cell,layout){
- const {xBits,zBits,edgeBits,tooltipBits,cellSize,artSize,tooltipWidth,tooltipGap}=layout.item;
+ const {xBits,zBits,edgeBits,tooltipXBits,tooltipZBits,cellSize,artSize,tooltipWidth,tooltipGap,tooltipOrigin}=layout.item;
  const col=cell%layout.columns,row=Math.floor(cell/layout.columns);
  const x=col*cellSize,z=row*cellSize;
  const artX=Math.min(layout.width-artSize,Math.max(0,x+(cellSize-artSize)/2));
- const encode=(names,enabled)=>[...names].map((name,index)=>enabled(index)?name:'_').join('');
  const edges=[!col,col===layout.columns-1,!row,row===layout.rows-1];
- const tooltip=[artX+artSize+tooltipGap+tooltipWidth>layout.width,z>=layout.height/2];
+ const right=artX+artSize+tooltipGap;
+ const tooltipX=right+tooltipWidth<=layout.width?right:artX-tooltipWidth-tooltipGap;
+ const margin=-tooltipOrigin[1];
+ const tooltipCenterZ=Math.max(margin,Math.min(layout.height-margin,z+cellSize/2));
  const flags=positionFlags(x,xBits)+positionFlags(z,zBits)
-  +encode(edgeBits,i=>edges[i])+encode(tooltipBits,i=>tooltip[i]);
+  +[...edgeBits].map((name,index)=>edges[index]?name:'_').join('')
+  +positionFlags(tooltipX-x-tooltipOrigin[0],tooltipXBits)
+  +positionFlags(tooltipCenterZ-z-tooltipOrigin[1],tooltipZBits);
  return (point.type==='province'?layout.item.province:layout.item.point)+flags+mapDetails(point);
 }
 
 export function mapLineRecord(kind,axis,pixel,{item}){
  return item.lines[kind][axis]+positionFlags(axis==='x'?pixel:0,item.xBits)
-  +positionFlags(axis==='z'?pixel:0,item.zBits)+'_'.repeat(item.edgeBits.length+item.tooltipBits.length);
+  +positionFlags(axis==='z'?pixel:0,item.zBits)
+  +'_'.repeat(item.edgeBits.length+item.tooltipXBits.length+item.tooltipZBits.length);
 }
 
 export function mapDetails(point){

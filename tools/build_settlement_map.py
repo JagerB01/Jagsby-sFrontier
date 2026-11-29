@@ -7,6 +7,8 @@ COLUMNS, ROWS = 40, 25
 WIDTH, HEIGHT = COLUMNS * CELL, ROWS * CELL
 ART_SIZE = 16
 TOOLTIP_WIDTH, TOOLTIP_GAP = 108, 4
+TOOLTIP_MARGIN = 42
+TOOLTIP_ORIGIN = [-TOOLTIP_WIDTH - TOOLTIP_GAP - (ART_SIZE - CELL), -TOOLTIP_MARGIN]
 GRID_X, GRID_Y = 110, 68
 X_TICKS = range(0, WIDTH + 1, 40)
 Z_TICKS = range(0, HEIGHT + 1, 30)
@@ -22,8 +24,10 @@ MAP_LAYOUT["pinBase"] = MAP_LAYOUT["headerName"] + 1
 MAP_LAYOUT["item"] = {
     "point": "[pin]", "province": "[prv]", "tagLength": 5,
     "lines": {"province": {"x": "[pxl]", "z": "[pzl]"}, "zone": {"x": "[zxl]", "z": "[zzl]"}},
-    "xBits": "ABCDEFGH", "zBits": "IJKLMNOP", "edgeBits": "QRST", "tooltipBits": "UV",
+    "xBits": "ABCDEFGH", "zBits": "IJKLMNOP", "edgeBits": "QRST",
+    "tooltipXBits": "UVWXYZab", "tooltipZBits": "cdefghj",
     "cellSize": CELL, "artSize": ART_SIZE, "tooltipWidth": TOOLTIP_WIDTH, "tooltipGap": TOOLTIP_GAP,
+    "tooltipOrigin": TOOLTIP_ORIGIN,
 }
 
 
@@ -75,7 +79,7 @@ def build_map_ui(ui, frame, subtitle):
             "text_alignment": alignment, "bindings": copy.deepcopy(bindings)}
 
     item = MAP_LAYOUT["item"]
-    flag_count = len(item["xBits"] + item["zBits"] + item["edgeBits"] + item["tooltipBits"])
+    flag_count = len(item["xBits"] + item["zBits"] + item["edgeBits"] + item["tooltipXBits"] + item["tooltipZBits"])
     prefix = f"('%.{item['tagLength'] + flag_count}s' * #form_button_text)"
     tag = f"('%.{item['tagLength']}s' * #form_button_text)"
 
@@ -88,8 +92,20 @@ def build_map_ui(ui, frame, subtitle):
     def bit(flag):
         return f"(not (({prefix} - '{flag}') = {prefix}))"
 
-    def group(*predicates):
-        return "(" + " and ".join(predicates) + ")"
+    def spacer(name, pixels, axis, predicate):
+        return c(name, {"type": "panel", "size": [pixels, 1] if axis == "x" else [1, pixels],
+                        "bindings": [*bindings, gate(predicate)]})
+
+    def spacers(bits, axis):
+        return [spacer(f"space_{i}", 1 << i, axis, bit(flag)) for i, flag in enumerate(bits)]
+
+    def position(x_steps, z_steps, child, offset=(0, 0)):
+        # The native stacks add the widths and heights of visible spacers.
+        frame = {"type": "stack_panel", "anchor_from": "top_left", "anchor_to": "top_left",
+                 "allow_clipping": False, "size": [WIDTH + CELL, HEIGHT]}
+        return {**frame, "offset": list(offset), "orientation": "vertical", "controls": [
+            *z_steps, c("position_x", {**frame, "orientation": "horizontal", "controls": [*x_steps, child]}),
+        ]}
 
     texture_bindings = [
         {"binding_type": "collection", "binding_collection_name": "form_buttons",
@@ -99,7 +115,6 @@ def build_map_ui(ui, frame, subtitle):
     ]
     point, province = (tag_is(item[k]) for k in ("point", "province"))
     left, right, top, bottom = map(bit, item["edgeBits"])
-    tooltip_left, tooltip_bottom = map(bit, item["tooltipBits"])
     inset = (ART_SIZE - CELL) // 2
 
     def pin_sprite(texture, size, offset, layer, predicate):
@@ -113,38 +128,28 @@ def build_map_ui(ui, frame, subtitle):
         art.update({"uv": [0 if state == "idle" else 2 * CELL * 4, 0], "uv_size": [padded * 4, padded * 4]})
         ui["jf_map_province_" + state] = art
 
-    # Clip the enlarged landmark art to the same in-bounds coordinates as the
-    # previous map. The nine combinations use literal offsets.
-    x_clamps = [(0, left), (-inset, f"(not ({left} or {right}))"), (-2 * inset, right)]
-    z_clamps = [(0, top), (-inset, f"(not ({top} or {bottom}))"), (-2 * inset, bottom)]
-    hover_art = [
-        c(f"art_{x}_{z}", pin_sprite("poi_markers/village", [ART_SIZE, ART_SIZE], [dx, dz], 20,
-                                    group(point, x_visible, z_visible)))
-        for x, (dx, x_visible) in enumerate(x_clamps)
-        for z, (dz, z_visible) in enumerate(z_clamps)
-    ]
+    # A single expanded image follows the same edge clamps as the pin.
+    def clamp_steps(axis, near, far):
+        return [spacer("inset", inset, axis, f"(not {far})"), spacer("edge", inset, axis, near)]
+
+    hover_art = position(clamp_steps("x", left, right), clamp_steps("z", top, bottom),
+                         c("art", pin_sprite("poi_markers/village", [ART_SIZE, ART_SIZE], [0, 0], 20, point)),
+                         (-2 * inset, -2 * inset))
     tooltip_texture = map_tooltip_texture().removeprefix("frontier/")
     ui["jf_map_pin_details"] = {
         **sprite(tooltip_texture, [TOOLTIP_WIDTH, "100%cm + 10px"], [0, 0]),
         "layer": 100, "allow_clipping": False, "nineslice_size": 7,
+        "anchor_from": "top_left", "anchor_to": "left_middle",
         "controls": [c("text", {
             **label("#text", [TOOLTIP_WIDTH - 12, "default"], (6, 5), scale=0.65),
             "font_type": "unicode", "localize": False,
             "bindings": [*bindings, gate(f"(#form_button_text - {prefix})", "#text")],
         })],
     }
-    tooltip_variants = []
-    for anchor, vertical in (("top_left", f"(not {tooltip_bottom})"), ("bottom_left", tooltip_bottom)):
-        for dx, edge, on_left in (
-            (0, left, False), (-inset, f"(not {left})", False),
-            (-inset, f"(not {right})", True), (-2 * inset, right, True),
-        ):
-            offset = dx - TOOLTIP_WIDTH - TOOLTIP_GAP if on_left else dx + ART_SIZE + TOOLTIP_GAP
-            side = tooltip_left if on_left else f"(not {tooltip_left})"
-            tooltip_variants.append(c(f"tooltip_{len(tooltip_variants)}@jagsby_frontier.jf_map_pin_details", {
-                "offset": [offset, 0], "anchor_from": anchor, "anchor_to": anchor,
-                "bindings": [*bindings, gate(group(vertical, edge, side))],
-            }))
+    tooltip = position(spacers(item["tooltipXBits"], "x"), spacers(item["tooltipZBits"], "z"),
+                       c("anchor", {"type": "panel", "size": [1, 1], "allow_clipping": False,
+                                    "controls": [c("card@jagsby_frontier.jf_map_pin_details", {})]}),
+                       TOOLTIP_ORIGIN)
     pin_present = f"({point} or {province})"
     ui["jf_map_pin"] = {
         "type": "button", "size": [CELL, CELL], "allow_clipping": False,
@@ -153,12 +158,12 @@ def build_map_ui(ui, frame, subtitle):
         "default_control": "idle", "hover_control": "info", "pressed_control": "info",
         "bindings": [*bindings, gate(pin_present), gate(pin_present, "#enabled")],
         "controls": [
-            c("idle", {"type": "panel", "size": [CELL, CELL], "allow_clipping": False, "controls": [
-                c("art@jagsby_frontier.jf_map_point_idle", {}),
-                c("province_art@jagsby_frontier.jf_map_province_idle", {}),
-            ]}),
+            c("art@jagsby_frontier.jf_map_point_idle", {}),
+            c("province_art@jagsby_frontier.jf_map_province_idle", {}),
+            c("idle", {"type": "panel", "size": [CELL, CELL]}),
             c("info", {"type": "panel", "size": [CELL, CELL], "allow_clipping": False, "controls": [
-                *hover_art, c("province_art@jagsby_frontier.jf_map_province_hover", {}), *tooltip_variants,
+                c("hover_art", hover_art), c("province_art@jagsby_frontier.jf_map_province_hover", {}),
+                c("tooltip", tooltip),
             ]}),
         ],
     }
@@ -172,33 +177,18 @@ def build_map_ui(ui, frame, subtitle):
                          "bindings": [*bindings, *textures, gate(tag_is(item["lines"][name][axis]))]})
             line_controls.append(c(name + "_" + axis, line))
 
-    # Place each occupied item in two plain stacks. Visible spacers add exact
-    # pixel widths/heights; the outer zero-height factory item shares the origin.
-    def spacers(bits, axis):
-        return [c(f"space_{i}", {"type": "panel", "size": [1 << i, 1] if axis == "x" else [1, 1 << i],
-                                "bindings": [*bindings, gate(bit(flag))]})
-                for i, flag in enumerate(bits)]
-
+    # Zero-height factory items place their controls at the same map origin.
     ui["jf_map_item_slot"] = {
         "type": "panel", "size": [0, 0], "anchor_from": "top_left", "anchor_to": "top_left",
         "allow_clipping": False,
         "bindings": [*bindings, gate("(" + " or ".join([
             point, province, *(tag_is(value) for group in item["lines"].values() for value in group.values()),
         ]) + ")")],
-        "controls": [c("position_z", {
-            "type": "stack_panel", "orientation": "vertical", "size": [WIDTH, HEIGHT],
-            "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
-            "controls": [*spacers(item["zBits"], "z"), c("position_x", {
-                "type": "stack_panel", "orientation": "horizontal", "size": [WIDTH + CELL, HEIGHT],
-                "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
-                "controls": [*spacers(item["xBits"], "x"), c("art", {
-                    "type": "panel", "size": [CELL, CELL], "anchor_from": "top_left", "anchor_to": "top_left",
-                    "allow_clipping": False, "controls": [
-                        *line_controls, c("pin@jagsby_frontier.jf_map_pin", {}),
-                    ],
-                })],
-            })],
-        })],
+        "controls": [c("position_z", position(spacers(item["xBits"], "x"), spacers(item["zBits"], "z"),
+                      c("art", {"type": "panel", "size": [CELL, CELL],
+                               "anchor_from": "top_left", "anchor_to": "top_left",
+                               "allow_clipping": False, "controls": [*line_controls,
+                                   c("pin@jagsby_frontier.jf_map_pin", {})]})))],
     }
     content=copy.deepcopy([item for item in frame if 'title' not in item])
     name = scope("jf_data_overview", MAP_LAYOUT["headerName"], [134, 12], [30, 34])
@@ -219,6 +209,7 @@ def build_map_ui(ui, frame, subtitle):
         "type": "stack_panel", "orientation": "vertical", "size": [WIDTH, HEIGHT],
         "anchor_from": "top_left", "anchor_to": "top_left",
         "collection_name": "form_buttons",
+        "property_bag": {"#collection_length": 0},
         "factory": {"name": "buttons", "control_ids": {"button": "jagsby_frontier.jf_map_item_slot"}},
         "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length",
                       "binding_condition": "always_when_visible"}],

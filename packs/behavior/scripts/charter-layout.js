@@ -56,11 +56,16 @@ export const CHARTER_LAYOUT = {
       "xBits": "ABCDEFGH",
       "zBits": "IJKLMNOP",
       "edgeBits": "QRST",
-      "tooltipBits": "UV",
+      "tooltipXBits": "UVWXYZab",
+      "tooltipZBits": "cdefghj",
       "cellSize": 6,
       "artSize": 16,
       "tooltipWidth": 108,
-      "tooltipGap": 4
+      "tooltipGap": 4,
+      "tooltipOrigin": [
+        -122,
+        -42
+      ]
     }
   },
   "data": {

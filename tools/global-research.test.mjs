@@ -27,8 +27,8 @@ function realmRows(form,scope){
  });
 }
 const mapLayout=CHARTER_LAYOUT.settlementMap;
-const {point:pinMarker,province:provincePinMarker,tagLength,xBits,zBits,edgeBits,tooltipBits}=mapLayout.item;
-const itemPrefixLength=tagLength+xBits.length+zBits.length+edgeBits.length+tooltipBits.length;
+const {point:pinMarker,province:provincePinMarker,tagLength,xBits,zBits,edgeBits,tooltipXBits,tooltipZBits}=mapLayout.item;
+const itemPrefixLength=tagLength+xBits.length+zBits.length+edgeBits.length+tooltipXBits.length+tooltipZBits.length;
 const pinText=record=>record.startsWith(pinMarker)||record.startsWith(provincePinMarker)?record.slice(itemPrefixLength):'';
 const mapOverlays=(form,kind)=>form.buttons.filter(record=>
  Object.values(mapLayout.item.lines[kind]).some(tag=>record.startsWith(tag)));
@@ -978,7 +978,14 @@ test('Map controls retain zoom and dimensions; closing the map returns to play',
  respond=()=>{respond=()=>({canceled:true});return {selection:m.back};};
  const beforeClose=h.forms.length;
  h.api.openSettlementMap(h.player,'a');await flush();assert.equal(h.forms.length,beforeClose+1);
- assert.equal(h.forms.at(-1).buttons[m.back],'Close');
+ const closed=h.forms.at(-1);
+ assert.equal(closed.buttons[m.back],'Close');
+ assert.ok(closed.buttons.some(text=>pinText(text).startsWith('Map home\n')));
+ h.api.openSettlementMap(h.player,'a');await flush();
+ const reopened=h.forms.at(-1);
+ assert.equal(h.forms.length,beforeClose+2);
+ assert.deepEqual(reopened.buttons.slice(m.pinBase),closed.buttons.slice(m.pinBase));
+ assert.deepEqual(reopened.icons.slice(m.pinBase),closed.icons.slice(m.pinBase));
 });
 
 test('Hover records include coordinates, biome, Development and owner; world spawn is fresh map data',async()=>{
