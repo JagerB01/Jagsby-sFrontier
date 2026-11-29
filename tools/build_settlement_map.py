@@ -60,10 +60,11 @@ def build_map_ui(ui, frame, subtitle):
                 "keep_ratio": False, "bilinear": False, "layer": 3}
     bindings = [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
                 {"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"}]
-    def scope(template, index, size, offset, record="record"):
+    def scope(template, index, size, offset, record="record", parameters=None):
         return {"type": "stack_panel", "orientation": "vertical", "collection_name": "form_buttons",
                 "size": size, "offset": offset, "anchor_from": "top_left", "anchor_to": "top_left",
-                "controls": [c(record + "@jagsby_frontier." + template, {"collection_index": index})]}
+                "controls": [c(record + "@jagsby_frontier." + template,
+                               {"collection_index": index, **(parameters or {})})]}
     def sprite(texture, size, offset):
         return {"type": "image", "texture": "textures/ui/frontier/"+texture, "size": size,
                 "offset": offset, "anchor_from": "top_left", "anchor_to": "top_left", "layer": 8,
@@ -97,58 +98,57 @@ def build_map_ui(ui, frame, subtitle):
                 {"binding_type": "view", "source_control_name": "jf_map_boundary_state",
                  "source_property_name": province_mode, "target_property_name": "#visible"}],
         }
+    # Like the native tooltip background, size the image directly from the
+    # wrapped text. Padding needs no extra panels for each of the 1,000 cells.
     ui["jf_map_pin_details"] = {
-        "type": "panel", "size": [TOOLTIP_WIDTH, "100%cm"],
-        "anchor_from": "top_left", "anchor_to": "top_left",
-        "layer": 100, "allow_clipping": False, "controls": [
-            c("background", {**sprite(map_tooltip_texture().removeprefix("frontier/"),
-                                       [TOOLTIP_WIDTH, "100%sm"], [0, 0]),
-                             "layer": 3, "nineslice_size": 7}),
-            c("content", {"type": "stack_panel", "orientation": "vertical",
-                "size": [TOOLTIP_WIDTH, "100%c"], "anchor_from": "top_left", "anchor_to": "top_left",
-                "controls": [
-                    c("top_padding", {"type": "panel", "size": [TOOLTIP_WIDTH, 5]}),
-                    c("body", {"type": "panel", "size": [TOOLTIP_WIDTH, "100%cm"], "controls": [
-                        c("text", {**label("#form_button_text", [TOOLTIP_WIDTH - 12, "default"], (6, 0), scale=0.65),
-                                   "font_type": "unicode",
-                                   "property_bag": {"#form_button_text": ""}, "bindings": copy.deepcopy(bindings)})]}),
-                    c("bottom_padding", {"type": "panel", "size": [TOOLTIP_WIDTH, 5]}),
-                ]})]}
+        **sprite(map_tooltip_texture().removeprefix("frontier/"),
+                 [TOOLTIP_WIDTH, "100%cm + 10px"], [0, 0]),
+        "layer": 100, "allow_clipping": False, "nineslice_size": 7,
+        "controls": [c("text", {
+            **label("#form_button_text", [TOOLTIP_WIDTH - 12, "default"], (6, 5), scale=0.65),
+            "font_type": "unicode", "property_bag": {"#form_button_text": ""},
+            "bindings": copy.deepcopy(bindings),
+        })],
+    }
     ui["jf_map_pin"] = {
         "type": "button", "size": [CELL, CELL], "offset": [0, 0],
         "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
         "focus_enabled": True, "hover_enabled": True, "button_mappings": [],
         "property_bag": {"#form_button_text": ""},
         "default_control": "idle", "hover_control": "info", "pressed_control": "info",
+        "$jf_map_record_name|default": "record",
+        "$jf_map_art_offset|default": [0, 0],
+        "$jf_map_tooltip_offset|default": [0, 0],
+        "$jf_map_tooltip_anchor|default": "top_left",
         "bindings": copy.deepcopy(bindings) + [
             {"binding_name": prop, "binding_type": "collection", "binding_collection_name": "form_buttons"}
             for prop in ("#form_button_texture", "#form_button_texture_file_system")
         ] + [
             {"binding_type": "view", "source_property_name": "(not (#form_button_text = ''))", "target_property_name": prop}
-            for prop in ["#visible", "#enabled"]]
+            for prop in ["#visible", "#enabled"]],
+        "controls": [
+            c("idle", {
+                "type": "panel", "size": [CELL, CELL], "offset": [0, 0],
+                "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
+                "controls": [
+                    c("art@jagsby_frontier.jf_map_pin_art", {"size": [CELL, CELL], "layer": 8}),
+                    c("province_art@jagsby_frontier.jf_map_province_idle", {}),
+                ],
+            }),
+            c("info", {
+                "type": "panel", "size": [CELL, CELL], "offset": [0, 0],
+                "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
+                "controls": [
+                    c("art@jagsby_frontier.jf_map_pin_art", {"offset": "$jf_map_art_offset"}),
+                    c("province_art@jagsby_frontier.jf_map_province_hover", {}),
+                    c("tooltip@jagsby_frontier.jf_map_pin_details", {
+                        "offset": "$jf_map_tooltip_offset",
+                        "anchor_from": "$jf_map_tooltip_anchor", "anchor_to": "$jf_map_tooltip_anchor",
+                    }),
+                ],
+            }),
+        ],
     }
-    def hover_marker(template, record, x, z):
-        # The hit area stays fixed. Clamp the expanded art at the map border.
-        art_x = min(WIDTH - ART_SIZE, max(0, x + (CELL - ART_SIZE) // 2))
-        art_z = min(HEIGHT - ART_SIZE, max(0, z + (CELL - ART_SIZE) // 2))
-        tooltip_x = art_x + ART_SIZE + TOOLTIP_GAP
-        if tooltip_x + TOOLTIP_WIDTH > WIDTH:
-            tooltip_x = art_x - TOOLTIP_GAP - TOOLTIP_WIDTH
-        tooltip_anchor = "top_left" if z < HEIGHT / 2 else "bottom_left"
-        ui[template + "@jagsby_frontier.jf_map_pin"] = {"$jf_map_record_name": record, "controls": [
-            c("idle", {"type": "panel", "size": [CELL, CELL], "offset": [0, 0],
-                       "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
-                       "controls": [
-                           c("art@jagsby_frontier.jf_map_pin_art", {"size": [CELL, CELL], "layer": 8}),
-                           c("province_art@jagsby_frontier.jf_map_province_idle", {})]}),
-            c("info", {"type": "panel", "size": [CELL, CELL], "offset": [0, 0],
-                       "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
-                       "controls": [
-                           c("art@jagsby_frontier.jf_map_pin_art", {"offset": [art_x - x, art_z - z]}),
-                           c("province_art@jagsby_frontier.jf_map_province_hover", {}),
-                           c("tooltip@jagsby_frontier.jf_map_pin_details",
-                             {"offset": [tooltip_x - x, 0],
-                              "anchor_from": tooltip_anchor, "anchor_to": tooltip_anchor})]})]}
     content=copy.deepcopy([item for item in frame if 'title' not in item])
     name = scope("jf_data_overview", MAP_LAYOUT["headerName"], [134, 12], [30, 34])
     name["clips_children"] = True
@@ -201,10 +201,21 @@ def build_map_ui(ui, frame, subtitle):
             grid.append(c(f"zone_{axis}{line}", scope(template, index, size, offset)))
     for slot in range(COLUMNS*ROWS):
         x, z = (slot % COLUMNS) * CELL, (slot // COLUMNS) * CELL
-        template = f"jf_map_marker_{slot}"
         record = f"jf_map_record_{slot}"
-        hover_marker(template, record, x, z)
-        grid.append(c("cell"+str(slot), scope(template, MAP_LAYOUT["pinBase"] + slot, [CELL, CELL], [x, z], record)))
+        # Clamp the expanded icon and tooltip independently of the hit area.
+        art_x = min(WIDTH - ART_SIZE, max(0, x + (CELL - ART_SIZE) // 2))
+        art_z = min(HEIGHT - ART_SIZE, max(0, z + (CELL - ART_SIZE) // 2))
+        tooltip_x = art_x + ART_SIZE + TOOLTIP_GAP
+        if tooltip_x + TOOLTIP_WIDTH > WIDTH:
+            tooltip_x = art_x - TOOLTIP_GAP - TOOLTIP_WIDTH
+        parameters = {
+            "$jf_map_record_name": record,
+            "$jf_map_art_offset": [art_x - x, art_z - z],
+            "$jf_map_tooltip_offset": [tooltip_x - x, 0],
+            "$jf_map_tooltip_anchor": "top_left" if z < HEIGHT / 2 else "bottom_left",
+        }
+        pin = scope("jf_map_pin", MAP_LAYOUT["pinBase"] + slot, [CELL, CELL], [x, z], record, parameters)
+        grid.append(c(f"cell{slot}", pin))
     content.append(c("grid", {"type":"panel","size":[WIDTH,HEIGHT],"offset":[GRID_X,GRID_Y],
         "anchor_from":"top_left","anchor_to":"top_left","clips_children":True,"controls":grid}))
     # One framed control panel, kept outside the drawing area.

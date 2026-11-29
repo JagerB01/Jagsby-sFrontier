@@ -513,13 +513,16 @@ test('Realm scrolling rows use explicit collection indices and the established c
     assert.ok(fields.directory_action.bindings.some(binding=>binding.source_property_name?.includes('[JF:directoryAction:'+scope+':'+slot+']')));
    }
   }
-  if(scope!=='roads'){
-   const button=template(ui,'jf_realm_directory_action_'+scope);
-   for(const state of Object.values(children(button))){
-    const caption=children(state).caption;assert.equal(caption.text_alignment,'center');assert.deepEqual(caption.offset,[0,0]);
-    assert.equal(caption.text,'#form_button_text');
-   }
+  const button=template(ui,scope==='roads'?'jf_realm_travel':'jf_realm_directory_action_'+scope);
+  const faces=children(button);
+  assert.deepEqual(Object.keys(faces),['default','hover','pressed','caption']);
+  for(const state of ['default','hover','pressed']){
+   assert.equal(faces[state].type,'image');
+   assert.equal(faces[state].controls,undefined);
   }
+  const {caption}=faces;
+  assert.equal(caption.text_alignment,'center');assert.deepEqual(caption.offset,[0,0]);
+  assert.equal(caption.text,scope==='roads'?'Travel':'#form_button_text');
  }
 });
 

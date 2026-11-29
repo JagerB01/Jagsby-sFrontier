@@ -5,7 +5,12 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.150](downloads/Jagsbys_Frontier_v0.0.150.mcaddon?raw=true)
+[Download Frontier 0.0.152](downloads/Jagsbys_Frontier_v0.0.152.mcaddon?raw=true)
+
+Version 0.0.152 restores the regular menus after the timing test. Map pins share
+a layout template and use simpler tooltips. Waystone actions share one label
+across button states, and Charter buttons drop unused panels. These changes
+reduce the work in the shared menu layout.
 
 [Download the 0.0.151 menu timing test](downloads/Jagsbys_Frontier_v0.0.151_Menu_Latency_Test.mcaddon?raw=true).
 In a test copy of the world, time each block from click to visible menu on
@@ -570,10 +575,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.150.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.152.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.150_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.152_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and

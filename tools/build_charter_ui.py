@@ -208,7 +208,6 @@ def action(name, index, caption, width=254, height=21):
     for state in ["default", "hover", "pressed"]:
         states.append(control(state, {"type": "panel", "size": [width, height], "controls": [
             control("gold", image(button_texture(width, height, state), [width, height])),
-            control("wood", {"type": "panel", "size": [width - 2, height - 2]}),
             control("caption", label(caption, [width - 12, 12], (6, 5 if state == "pressed" else 4), IVORY)),
         ]}))
     bindings = [
@@ -872,21 +871,18 @@ def build():
     def realm_action(name, caption, size, scale=0.7):
         width, height = size
         button = copy.deepcopy(GENERATED_CONTROLS["jf_action_rename@common.button"])
-        button.update({"size": size, "bindings": [{"binding_type": "collection_details",
-                                                   "binding_collection_name": "form_buttons"}]})
-        for state in button["controls"]:
-            state_name, panel = next(iter(state.items()))
-            text = label(caption, [width - 6, height - 6], scale=scale)
-            text.update({"text_alignment": "center", "anchor_from": "center", "anchor_to": "center"})
-            if caption == "#form_button_text":
-                text["bindings"] = [
-                    {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
-                    {"binding_name": "#form_button_text", "binding_type": "collection",
-                     "binding_collection_name": "form_buttons"}]
-            panel["size"] = size
-            panel["controls"] = [
-                control("face", image(button_texture(width, height, state_name), size)),
-                control("caption", text)]
+        details = {"binding_type": "collection_details", "binding_collection_name": "form_buttons"}
+        text = label(caption, [width - 6, height - 6], scale=scale)
+        text.update({"text_alignment": "center", "anchor_from": "center", "anchor_to": "center"})
+        if caption == "#form_button_text":
+            text["bindings"] = [details, {"binding_name": "#form_button_text", "binding_type": "collection",
+                                          "binding_collection_name": "form_buttons"}]
+        # Only the artwork changes when the button is hovered or pressed.
+        button.update({"size": size, "bindings": [details], "controls": [
+            *[control(state, image(button_texture(width, height, state), size))
+              for state in ("default", "hover", "pressed")],
+            control("caption", text),
+        ]})
         ui[name + "@common.button"] = button
 
     realm_action("jf_realm_manage_roads", "Manage Roads", [84, 17], scale=0.8)
@@ -1045,8 +1041,7 @@ def build():
         panel = next(iter(state.values()))
         panel["size"] = [254, 21]
         panel["controls"][0]["gold"] = image(button_texture(254, 21, next(iter(state))), [254, 21])
-        panel["controls"][1]["wood"]["size"] = [252, 19]
-        panel["controls"][2]["caption"].update({"text": "#text", "size": [242, 12], "bindings": collection_bindings()})
+        panel["controls"][1]["caption"].update({"text": "#text", "size": [242, 12], "bindings": collection_bindings()})
     ui["jf_choice@common.button"] = picker_template
     ui["jf_modal_router"] = {"type": "panel", "size": [380, 240], "controls": [
         control("vanilla@server_form.custom_form", {"bindings": condition("(not (#title_text = 'JF_CHARTER|Rename'))")}),
@@ -1056,7 +1051,7 @@ def build():
     for state in submit["controls"]:
         panel = next(iter(state.values()))
         panel["controls"] = [entry for entry in panel["controls"] if "research_tooltip" not in entry]
-        panel["controls"][2]["caption"]["text"] = "Save name"
+        panel["controls"][1]["caption"]["text"] = "Save name"
     submit["$pressed_button_name"] = "button.submit_custom_form"
     for mapping in submit["button_mappings"]:
         mapping["to_button_id"] = "button.submit_custom_form"
@@ -1066,8 +1061,7 @@ def build():
         panel = next(iter(state.values()))
         panel["size"] = [254, 21]
         panel["controls"][0]["gold"] = image(button_texture(254, 21, next(iter(state))), [254, 21])
-        panel["controls"][1]["wood"]["size"] = [252, 19]
-        panel["controls"][2]["caption"]["size"] = [242, 12]
+        panel["controls"][1]["caption"]["size"] = [242, 12]
     submit.update({"anchor_from": "top_left", "anchor_to": "top_left", "offset": [104, 151]})
     ui["jf_rename"] = {"type": "panel", "size": [380, 240], "controls": copy.deepcopy(frame) + [
         control("caption", label("Rename", [88, 32], (10, 65), WHEAT)),
