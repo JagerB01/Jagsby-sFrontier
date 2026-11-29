@@ -27,8 +27,8 @@ function realmRows(form,scope){
  });
 }
 const mapLayout=CHARTER_LAYOUT.settlementMap;
-const {point:pinMarker,province:provincePinMarker,tagLength,xBits,zBits,edgeBits,tooltipXBits,tooltipZBits}=mapLayout.item;
-const itemPrefixLength=tagLength+xBits.length+zBits.length+edgeBits.length+tooltipXBits.length+tooltipZBits.length;
+const {point:pinMarker,province:provincePinMarker,tagLength,xBits,zBits,tooltipXBits,tooltipZBits}=mapLayout.item;
+const itemPrefixLength=tagLength+xBits.length+zBits.length+tooltipXBits.length+tooltipZBits.length;
 const pinText=record=>record.startsWith(pinMarker)||record.startsWith(provincePinMarker)?record.slice(itemPrefixLength):'';
 const mapOverlays=(form,kind)=>form.buttons.filter(record=>
  Object.values(mapLayout.item.lines[kind]).some(tag=>record.startsWith(tag)));

@@ -533,6 +533,7 @@ test('Each Waystone list uses a native factory and a single fixed-height row tem
   assert.deepEqual(list.size,[251,'100%c']);
   assert.equal(list.type,'stack_panel');assert.equal(list.collection_name,'form_buttons');
   assert.equal(list.controls,undefined);
+  assert.deepEqual(list.property_bag,{'#collection_length':0});
   assert.deepEqual(list.factory,{name:'buttons',control_ids:{button:`jagsby_frontier.jf_realm_${scope}_row`}});
   assert.deepEqual(list.bindings,[{
    binding_name:'#form_button_contents',binding_name_override:'#collection_length',binding_condition:'always_when_visible',
@@ -540,11 +541,17 @@ test('Each Waystone list uses a native factory and a single fixed-height row tem
   const road=scope==='roads';
   const row=ui['jf_realm_'+scope+'_row'],fields=children(row);
   assert.equal(row.type,'panel');assert.deepEqual(row.size,[251,42]);
-  assert.ok(row.bindings.some(b=>b.target_property_name==='#visible'&&b.source_property_name.includes(layout.realmRows.tags[scope])));
+  assert.equal(row.visible,false,'Do not draw slots before their records arrive');
+  assert.deepEqual(row.bindings,[{
+   binding_type:'view',source_property_name:`(not ((#form_button_text - '${layout.realmRows.tags[scope]}') = #form_button_text))`,
+   target_property_name:'#visible',source_control_name:'entry_details',resolve_sibling_scope:true,
+  }]);
   assert.doesNotMatch(JSON.stringify(row),/collection_index|grid_item_template|maximum_grid_items/);
-  const detail=fields.details;
+  const detail=fields.entry_details;
   assert.equal(detail.text,'#text');
-  assert.ok(detail.bindings.some(binding=>binding.binding_type==='collection'&&binding.binding_name==='#form_button_text'));
+  assert.deepEqual(detail.property_bag,{'#form_button_text':'','#text':''});
+  assert.ok(detail.bindings.some(binding=>binding.binding_type==='collection'&&binding.binding_name==='#form_button_text'
+    &&binding.binding_condition==='always'),'The row reads its record without a tab switch');
   assert.ok(detail.bindings.some(binding=>binding.target_property_name==='#text'&&binding.source_property_name.includes(layout.realmRows.tags[scope])));
   assert.doesNotMatch(JSON.stringify(row),/%.\d+s/);
   assert.ok(detail.offset[1]+detail.size[1]<=row.size[1]);
@@ -558,6 +565,10 @@ test('Each Waystone list uses a native factory and a single fixed-height row tem
    assert.equal(faces.caption.text,caption);
   }
  }
+ assert.equal(ui.jf_realm_icon.texture,undefined,'Do not draw generic settlement art while loading a row');
+ assert.equal(ui.jf_realm_icon.visible,false);
+ assert.ok(ui.jf_realm_icon.bindings.some(binding=>binding.target_property_name==='#visible'
+   &&binding.source_property_name==="(not ((#texture = '') or (#texture = 'loading')))"));
 });
 
 test('Scrolling lists resolve late form data and initially hidden indexed records',async()=>{
@@ -569,9 +580,10 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
   if(!value||typeof value!=='object')return;
   if(value.type==='toggle')return; // User-controlled radio state must stay live.
   for(const binding of value.bindings||[]){
-   assert.notEqual(binding.binding_condition,'always','Use standard list bindings rather than forcing continuous polling');
    if(binding.binding_type==='collection'||binding.binding_type==='collection_details'){
-    assert.equal(binding.binding_condition,undefined,'Indexed text/icons must resolve even before their tab or scroll row is visible');collectionBindings++;
+    const nativeRowDetails=provider==='jf_waystone_state'&&value.property_bag?.['#text']===''&&binding.binding_name==='#form_button_text';
+    assert.equal(binding.binding_condition,nativeRowDetails?'always':undefined);
+    collectionBindings++;
    }
    if(binding.binding_type==='view'&&['#visible','#enabled'].includes(binding.target_property_name)&&binding.source_property_name.includes('#form_text')){
     assert.equal(binding.source_control_name,provider);assert.equal(binding.binding_condition,undefined,'Row membership must update when the shared form body arrives');markerBindings++;
@@ -582,17 +594,25 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
  }
  for(const [key,value]of Object.entries(ui))if(/^(jf_realm_|jf_prospect_|jf_prospecting_|jf_data_prospectInfo|jf_action_prospectSelect)/.test(key)&&!key.startsWith('jf_realm_tab_'))check(value,key.startsWith('jf_realm_')?'jf_waystone_state':'jf_menu_state');
  assert.ok(markerBindings>0);assert.ok(collectionBindings>0);
- let liveBindings=0;
+ let liveStateBindings=0,liveRowBindings=0;
  function countLive(value){
   if(!value||typeof value!=='object')return;
   for(const binding of value.bindings||[])if(binding.binding_condition==='always'){
-   liveBindings++;
+   if(binding.binding_type==='collection'){
+    liveRowBindings++;
+    assert.equal(binding.binding_name,'#form_button_text');
+    assert.deepEqual(value.property_bag,{'#form_button_text':'','#text':''});
+    continue;
+   }
+   liveStateBindings++;
    assert.equal(binding.binding_type,'none');
    assert.ok(['#toggle_state','#form_text'].includes(binding.binding_name));
   }
   for(const child of Object.values(value))countLive(child);
  }
- countLive(ui);assert.equal(liveBindings,15,'Only thirteen tab toggles and the two form-body readers explicitly force always');
+ countLive(ui);
+ assert.equal(liveStateBindings,15);
+ assert.equal(liveRowBindings,3,'Only the shared record reader in each Waystone row template needs to bind while hidden');
 });
 
 test('Controller can enter and navigate Prospecting and Realm rows even without an available action',async()=>{
@@ -724,10 +744,10 @@ test('Road details, the tier icon and Travel fit together on a passive row',asyn
  const ui=await loadUI(),row=ui.jf_realm_roads_row,fields=children(row);
  const action=fields['travel@jagsby_frontier.jf_realm_action_travel'];
  assert.equal(fields.road_label.text,'Road');
- assert.ok(fields.details.offset[0]+fields.details.size[0]<=fields.tier_trail.offset[0]);
+ assert.ok(fields.entry_details.offset[0]+fields.entry_details.size[0]<=fields.tier_trail.offset[0]);
  assert.ok(fields.tier_trail.offset[0]+fields.tier_trail.size[0]<=action.offset[0]);
  assert.ok(fields.road_label.offset[1]+fields.road_label.size[1]<=fields.tier_trail.offset[1]);
- assert.ok(fields.details.offset[1]+fields.details.size[1]<=row.size[1]);
+ assert.ok(fields.entry_details.offset[1]+fields.entry_details.size[1]<=row.size[1]);
 });
 
 test('Waystone lists scroll independently of focus and only their real actions are selectable',async()=>{
@@ -754,10 +774,13 @@ test('Waystone lists scroll independently of focus and only their real actions a
   for(const name of scope==='roads'?['travel']:['establish','send']){
    const action=fields[`${name}@jagsby_frontier.jf_realm_action_${name}`];
    assert.equal(action.focus_change_left,'jf_realm_focus_'+scope);
+   assert.equal(action.visible,false);
+   assert.equal(action.enabled,false);
    assert.equal(action.collection_index,undefined,'The native factory supplies the action index');
    for(const target of ['#visible','#enabled']){
     assert.ok(action.bindings.some(binding=>binding.target_property_name===target&&
-      binding.source_property_name.includes(layout.realmRows.actions[name])));
+      binding.source_property_name.includes(layout.realmRows.actions[name])&&
+      binding.source_control_name==='entry_details'&&binding.resolve_sibling_scope===true));
    }
   }
  }

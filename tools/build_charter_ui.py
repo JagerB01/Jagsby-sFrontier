@@ -46,7 +46,7 @@ for obsolete in ["selectBiome"]:
     ACTIONS.pop(obsolete, None)
 DATA.update({"overviewProduction0": 150, "overviewProduction1": 151})
 DATA["productionModifierTotal"] = 154
-# Realm records use explicit indexed slots; their configured limit is saved below.
+# Realm rows use the native form collection.
 for key in ["realmMine", "realmAll"]:
     DATA.pop(key, None)
 for key in ["minePrev", "mineNext", "allPrev", "allNext", "roadsPrev", "roadsNext"]:
@@ -863,12 +863,17 @@ def build():
     def contains(marker):
         return f"(not ((#form_button_text - '{marker}') = #form_button_text))"
 
-    ui["jf_realm_icon"] = image("frontier/settlement_icons/outpost", [24, 24], layer=8)
-    ui["jf_realm_icon"]["keep_ratio"] = True
+    def realm_row_view(expression, target="#visible"):
+        return {**view(expression, target, "entry_details"), "resolve_sibling_scope": True}
+
+    ui["jf_realm_icon"] = image("frontier/solid", [24, 24], layer=8)
+    ui["jf_realm_icon"].pop("texture")
+    ui["jf_realm_icon"].update({"visible": False, "keep_ratio": True, "property_bag": {"#texture": ""}})
     ui["jf_realm_icon"]["bindings"] = [
         {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
         {"binding_name": "#form_button_texture", "binding_name_override": "#texture", "binding_type": "collection", "binding_collection_name": "form_buttons"},
         {"binding_name": "#form_button_texture_file_system", "binding_name_override": "#texture_file_system", "binding_type": "collection", "binding_collection_name": "form_buttons"},
+        view("(not ((#texture = '') or (#texture = 'loading')))"),
     ]
     def explicit_scope(template, index, offset, size):
         return {"type": "stack_panel", "orientation": "vertical", "size": size,
@@ -908,13 +913,18 @@ def build():
         for marker in markers:
             text_expr = f"({text_expr} - '{marker}')"
         text = label("#text", [141 if road else 165, height - 4], (33, 2), IVORY, 0.65)
-        text.update({"localize": False, "bindings": realm_record_bindings + [view(text_expr, "#text")]})
-        fields.append(control("details", text))
+        # Read the factory record on the first open, even while the row is
+        # hidden waiting for its data. All row gates share this local binding.
+        text.update({"localize": False, "property_bag": {"#form_button_text": "", "#text": ""},
+                     "bindings": [realm_record_bindings[0],
+                                  {**realm_record_bindings[1], "binding_condition": "always"},
+                                  view(text_expr, "#text")]})
+        fields.append(control("entry_details", text))
 
         if road:
             for tier, marker in realm_layout["roadTiers"].items():
                 icon = image("frontier/road_icons/" + tier, [20, 20], (180.5, 8), layer=8)
-                icon["bindings"] = realm_record_bindings + [view(contains(marker))]
+                icon.update({"visible": False, "bindings": [realm_row_view(contains(marker))]})
                 fields.append(control("tier_" + tier, icon))
             title = label("Road", [29, 7], (176, 1), SILVER, 0.6)
             title["text_alignment"] = "center"
@@ -935,16 +945,18 @@ def build():
             fields.append(control(action_key + "@jagsby_frontier." + action_template, {
                 "anchor_from": "top_left", "anchor_to": "top_left", "offset": offset,
                 "focus_change_left": "jf_realm_focus_" + scope,
-                "bindings": realm_record_bindings + [view(predicate, prop) for prop in ("#visible", "#enabled")],
+                "visible": False, "enabled": False,
+                "bindings": [realm_record_bindings[0], *[realm_row_view(predicate, prop) for prop in ("#visible", "#enabled")]],
             }))
         row_template = "jf_realm_" + scope + "_row"
         ui[row_template] = {
-            "type": "panel", "size": [251, height], "controls": fields,
-            "bindings": realm_record_bindings + [view(row_present_expr)],
+            "type": "panel", "size": [251, height], "visible": False, "controls": fields,
+            "bindings": [realm_row_view(row_present_expr)],
         }
         ui["jf_realm_" + scope + "_rows"] = {
             "type": "stack_panel", "orientation": "vertical", "size": [251, "100%c"],
             "collection_name": "form_buttons",
+            "property_bag": {"#collection_length": 0},
             "factory": {"name": "buttons", "control_ids": {"button": "jagsby_frontier." + row_template}},
             "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length",
                           "binding_condition": "always_when_visible"}],
@@ -1084,7 +1096,7 @@ def build():
         elif isinstance(value, list):
             for child in value: bind_static_list_state(child, provider)
     for key, value in ui.items():
-        if key == "jf_waystone" or key.startswith("jf_realm_"):
+        if key == "jf_waystone" or (key.startswith("jf_realm_") and not key.endswith("_row")):
             bind_static_list_state(value, "jf_waystone_state")
         elif key.startswith(("jf_prospect_", "jf_prospecting_", "jf_data_prospectInfo", "jf_action_prospectSelect")):
             bind_static_list_state(value, "jf_menu_state")

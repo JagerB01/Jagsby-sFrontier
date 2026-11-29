@@ -23582,7 +23582,6 @@
   },
   "jf_realm_icon": {
     "type": "image",
-    "texture": "textures/ui/frontier/settlement_icons/outpost",
     "size": [
       24,
       24
@@ -23596,6 +23595,10 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "layer": 8,
+    "visible": false,
+    "property_bag": {
+      "#texture": ""
+    },
     "bindings": [
       {
         "binding_type": "collection_details",
@@ -23612,6 +23615,11 @@
         "binding_name_override": "#texture_file_system",
         "binding_type": "collection",
         "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+        "target_property_name": "#visible"
       }
     ]
   },
@@ -23960,6 +23968,7 @@
       251,
       42
     ],
+    "visible": false,
     "controls": [
       {
         "surface": {
@@ -23994,7 +24003,7 @@
         }
       },
       {
-        "details": {
+        "entry_details": {
           "type": "label",
           "text": "#text",
           "size": [
@@ -24018,6 +24027,10 @@
           ],
           "shadow": false,
           "localize": false,
+          "property_bag": {
+            "#form_button_text": "",
+            "#text": ""
+          },
           "bindings": [
             {
               "binding_type": "collection_details",
@@ -24026,7 +24039,8 @@
             {
               "binding_name": "#form_button_text",
               "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_collection_name": "form_buttons",
+              "binding_condition": "always"
             },
             {
               "binding_type": "view",
@@ -24045,25 +24059,26 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_mine",
+          "visible": false,
+          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#visible"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#enabled"
+              "target_property_name": "#enabled",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24077,25 +24092,26 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_mine",
+          "visible": false,
+          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#visible"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#enabled"
+              "target_property_name": "#enabled",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24103,18 +24119,11 @@
     ],
     "bindings": [
       {
-        "binding_type": "collection_details",
-        "binding_collection_name": "form_buttons"
-      },
-      {
-        "binding_name": "#form_button_text",
-        "binding_type": "collection",
-        "binding_collection_name": "form_buttons"
-      },
-      {
         "binding_type": "view",
         "source_property_name": "(not ((#form_button_text - '[JF:M]') = #form_button_text))",
-        "target_property_name": "#visible"
+        "target_property_name": "#visible",
+        "source_control_name": "entry_details",
+        "resolve_sibling_scope": true
       }
     ]
   },
@@ -24126,6 +24135,9 @@
       "100%c"
     ],
     "collection_name": "form_buttons",
+    "property_bag": {
+      "#collection_length": 0
+    },
     "factory": {
       "name": "buttons",
       "control_ids": {
@@ -24240,6 +24252,7 @@
       251,
       42
     ],
+    "visible": false,
     "controls": [
       {
         "surface": {
@@ -24274,7 +24287,7 @@
         }
       },
       {
-        "details": {
+        "entry_details": {
           "type": "label",
           "text": "#text",
           "size": [
@@ -24298,6 +24311,10 @@
           ],
           "shadow": false,
           "localize": false,
+          "property_bag": {
+            "#form_button_text": "",
+            "#text": ""
+          },
           "bindings": [
             {
               "binding_type": "collection_details",
@@ -24306,7 +24323,8 @@
             {
               "binding_name": "#form_button_text",
               "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_collection_name": "form_buttons",
+              "binding_condition": "always"
             },
             {
               "binding_type": "view",
@@ -24325,25 +24343,26 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_all",
+          "visible": false,
+          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#visible"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#enabled"
+              "target_property_name": "#enabled",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24357,25 +24376,26 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_all",
+          "visible": false,
+          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#visible"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#enabled"
+              "target_property_name": "#enabled",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24383,18 +24403,11 @@
     ],
     "bindings": [
       {
-        "binding_type": "collection_details",
-        "binding_collection_name": "form_buttons"
-      },
-      {
-        "binding_name": "#form_button_text",
-        "binding_type": "collection",
-        "binding_collection_name": "form_buttons"
-      },
-      {
         "binding_type": "view",
         "source_property_name": "(not ((#form_button_text - '[JF:A]') = #form_button_text))",
-        "target_property_name": "#visible"
+        "target_property_name": "#visible",
+        "source_control_name": "entry_details",
+        "resolve_sibling_scope": true
       }
     ]
   },
@@ -24406,6 +24419,9 @@
       "100%c"
     ],
     "collection_name": "form_buttons",
+    "property_bag": {
+      "#collection_length": 0
+    },
     "factory": {
       "name": "buttons",
       "control_ids": {
@@ -24633,6 +24649,7 @@
       251,
       42
     ],
+    "visible": false,
     "controls": [
       {
         "surface": {
@@ -24667,7 +24684,7 @@
         }
       },
       {
-        "details": {
+        "entry_details": {
           "type": "label",
           "text": "#text",
           "size": [
@@ -24691,6 +24708,10 @@
           ],
           "shadow": false,
           "localize": false,
+          "property_bag": {
+            "#form_button_text": "",
+            "#text": ""
+          },
           "bindings": [
             {
               "binding_type": "collection_details",
@@ -24699,7 +24720,8 @@
             {
               "binding_name": "#form_button_text",
               "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_collection_name": "form_buttons",
+              "binding_condition": "always"
             },
             {
               "binding_type": "view",
@@ -24726,20 +24748,14 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "layer": 8,
+          "visible": false,
           "bindings": [
-            {
-              "binding_type": "collection_details",
-              "binding_collection_name": "form_buttons"
-            },
-            {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
-            },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:tier:trail]') = #form_button_text))",
-              "target_property_name": "#visible"
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24761,20 +24777,14 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "layer": 8,
+          "visible": false,
           "bindings": [
-            {
-              "binding_type": "collection_details",
-              "binding_collection_name": "form_buttons"
-            },
-            {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
-            },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:tier:road]') = #form_button_text))",
-              "target_property_name": "#visible"
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24796,20 +24806,14 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "layer": 8,
+          "visible": false,
           "bindings": [
-            {
-              "binding_type": "collection_details",
-              "binding_collection_name": "form_buttons"
-            },
-            {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
-            },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:tier:highway]') = #form_button_text))",
-              "target_property_name": "#visible"
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24850,25 +24854,26 @@
             10
           ],
           "focus_change_left": "jf_realm_focus_roads",
+          "visible": false,
+          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons"
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:travel]') = #form_button_text))",
+              "target_property_name": "#visible",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:travel]') = #form_button_text))",
-              "target_property_name": "#visible"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:travel]') = #form_button_text))",
-              "target_property_name": "#enabled"
+              "target_property_name": "#enabled",
+              "source_control_name": "entry_details",
+              "resolve_sibling_scope": true
             }
           ]
         }
@@ -24876,18 +24881,11 @@
     ],
     "bindings": [
       {
-        "binding_type": "collection_details",
-        "binding_collection_name": "form_buttons"
-      },
-      {
-        "binding_name": "#form_button_text",
-        "binding_type": "collection",
-        "binding_collection_name": "form_buttons"
-      },
-      {
         "binding_type": "view",
         "source_property_name": "(not ((#form_button_text - '[JF:R]') = #form_button_text))",
-        "target_property_name": "#visible"
+        "target_property_name": "#visible",
+        "source_control_name": "entry_details",
+        "resolve_sibling_scope": true
       }
     ]
   },
@@ -24899,6 +24897,9 @@
       "100%c"
     ],
     "collection_name": "form_buttons",
+    "property_bag": {
+      "#collection_length": 0
+    },
     "factory": {
       "name": "buttons",
       "control_ids": {
@@ -58148,7 +58149,7 @@
             },
             {
               "binding_type": "view",
-              "source_property_name": "(#form_button_text - ('%.40s' * #form_button_text))",
+              "source_property_name": "(#form_button_text - ('%.36s' * #form_button_text))",
               "target_property_name": "#text"
             }
           ]
@@ -58194,17 +58195,20 @@
     ],
     "controls": [
       {
-        "art@jagsby_frontier.jf_map_point_idle": {}
-      },
-      {
-        "province_art@jagsby_frontier.jf_map_province_idle": {}
-      },
-      {
         "idle": {
           "type": "panel",
           "size": [
             6,
             6
+          ],
+          "allow_clipping": false,
+          "controls": [
+            {
+              "art@jagsby_frontier.jf_map_point_idle": {}
+            },
+            {
+              "province_art@jagsby_frontier.jf_map_province_idle": {}
+            }
           ]
         }
       },
@@ -58219,181 +58223,47 @@
           "controls": [
             {
               "hover_art": {
-                "type": "stack_panel",
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "allow_clipping": false,
+                "type": "image",
+                "texture": "textures/ui/frontier/poi_markers/village",
                 "size": [
-                  246,
-                  150
+                  16,
+                  16
                 ],
                 "offset": [
-                  -10,
-                  -10
+                  0,
+                  0
                 ],
-                "orientation": "vertical",
-                "controls": [
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "layer": 20,
+                "keep_ratio": false,
+                "bilinear": false,
+                "bindings": [
                   {
-                    "inset": {
-                      "type": "panel",
-                      "size": [
-                        1,
-                        5
-                      ],
-                      "bindings": [
-                        {
-                          "binding_type": "collection_details",
-                          "binding_collection_name": "form_buttons"
-                        },
-                        {
-                          "binding_name": "#form_button_text",
-                          "binding_type": "collection",
-                          "binding_collection_name": "form_buttons"
-                        },
-                        {
-                          "binding_type": "view",
-                          "source_property_name": "(not (not ((('%.40s' * #form_button_text) - 'T') = ('%.40s' * #form_button_text))))",
-                          "target_property_name": "#visible"
-                        }
-                      ]
-                    }
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
                   },
                   {
-                    "edge": {
-                      "type": "panel",
-                      "size": [
-                        1,
-                        5
-                      ],
-                      "bindings": [
-                        {
-                          "binding_type": "collection_details",
-                          "binding_collection_name": "form_buttons"
-                        },
-                        {
-                          "binding_name": "#form_button_text",
-                          "binding_type": "collection",
-                          "binding_collection_name": "form_buttons"
-                        },
-                        {
-                          "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'S') = ('%.40s' * #form_button_text)))",
-                          "target_property_name": "#visible"
-                        }
-                      ]
-                    }
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
                   },
                   {
-                    "position_x": {
-                      "type": "stack_panel",
-                      "anchor_from": "top_left",
-                      "anchor_to": "top_left",
-                      "allow_clipping": false,
-                      "size": [
-                        246,
-                        150
-                      ],
-                      "orientation": "horizontal",
-                      "controls": [
-                        {
-                          "inset": {
-                            "type": "panel",
-                            "size": [
-                              5,
-                              1
-                            ],
-                            "bindings": [
-                              {
-                                "binding_type": "collection_details",
-                                "binding_collection_name": "form_buttons"
-                              },
-                              {
-                                "binding_name": "#form_button_text",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons"
-                              },
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not (not ((('%.40s' * #form_button_text) - 'R') = ('%.40s' * #form_button_text))))",
-                                "target_property_name": "#visible"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "edge": {
-                            "type": "panel",
-                            "size": [
-                              5,
-                              1
-                            ],
-                            "bindings": [
-                              {
-                                "binding_type": "collection_details",
-                                "binding_collection_name": "form_buttons"
-                              },
-                              {
-                                "binding_name": "#form_button_text",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons"
-                              },
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'Q') = ('%.40s' * #form_button_text)))",
-                                "target_property_name": "#visible"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "art": {
-                            "type": "image",
-                            "texture": "textures/ui/frontier/poi_markers/village",
-                            "size": [
-                              16,
-                              16
-                            ],
-                            "offset": [
-                              0,
-                              0
-                            ],
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 20,
-                            "keep_ratio": false,
-                            "bilinear": false,
-                            "bindings": [
-                              {
-                                "binding_type": "collection_details",
-                                "binding_collection_name": "form_buttons"
-                              },
-                              {
-                                "binding_name": "#form_button_text",
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons"
-                              },
-                              {
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                                "binding_name": "#form_button_texture",
-                                "binding_name_override": "#texture"
-                              },
-                              {
-                                "binding_type": "collection",
-                                "binding_collection_name": "form_buttons",
-                                "binding_name": "#form_button_texture_file_system",
-                                "binding_name_override": "#texture_file_system"
-                              },
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(('%.5s' * #form_button_text) = '[pin]')",
-                                "target_property_name": "#visible"
-                              }
-                            ]
-                          }
-                        }
-                      ]
-                    }
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons",
+                    "binding_name": "#form_button_texture",
+                    "binding_name_override": "#texture"
+                  },
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons",
+                    "binding_name": "#form_button_texture_file_system",
+                    "binding_name_override": "#texture_file_system"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(('%.5s' * #form_button_text) = '[pin]')",
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -58412,7 +58282,7 @@
                   150
                 ],
                 "offset": [
-                  -122,
+                  -117,
                   -42
                 ],
                 "orientation": "vertical",
@@ -58436,7 +58306,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'c') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'c') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -58461,7 +58331,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'd') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'd') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -58486,7 +58356,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'e') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'e') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -58511,7 +58381,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'f') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'f') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -58536,7 +58406,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'g') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'g') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -58561,7 +58431,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'h') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'h') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -58586,7 +58456,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'j') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'j') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -58623,7 +58493,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'U') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'U') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58648,7 +58518,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'V') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'V') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58673,7 +58543,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'W') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'W') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58698,7 +58568,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'X') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'X') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58723,7 +58593,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'Y') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'Y') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58748,7 +58618,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'Z') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'Z') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58773,7 +58643,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'a') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'a') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58798,7 +58668,7 @@
                               },
                               {
                                 "binding_type": "view",
-                                "source_property_name": "(not ((('%.40s' * #form_button_text) - 'b') = ('%.40s' * #form_button_text)))",
+                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'b') = ('%.36s' * #form_button_text)))",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -58891,7 +58761,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'I') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'I') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -58916,7 +58786,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'J') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'J') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -58941,7 +58811,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'K') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'K') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -58966,7 +58836,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'L') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'L') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -58991,7 +58861,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'M') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'M') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -59016,7 +58886,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'N') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'N') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -59041,7 +58911,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'O') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'O') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -59066,7 +58936,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(not ((('%.40s' * #form_button_text) - 'P') = ('%.40s' * #form_button_text)))",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'P') = ('%.36s' * #form_button_text)))",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -59103,7 +58973,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'A') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'A') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -59128,7 +58998,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'B') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'B') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -59153,7 +59023,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'C') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'C') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -59178,7 +59048,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'D') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'D') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -59203,7 +59073,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'E') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'E') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -59228,7 +59098,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'F') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'F') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -59253,7 +59123,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'G') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'G') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]
@@ -59278,7 +59148,7 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.40s' * #form_button_text) - 'H') = ('%.40s' * #form_button_text)))",
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'H') = ('%.36s' * #form_button_text)))",
                           "target_property_name": "#visible"
                         }
                       ]

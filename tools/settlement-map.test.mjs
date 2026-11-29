@@ -10,16 +10,15 @@ const children=v=>Object.assign({},...(v.controls||[]));
 const record=v=>Object.values(v.controls[0])[0];
 const pinLayout=L.settlementMap.item;
 const prefixLength=pinLayout.tagLength+pinLayout.xBits.length+pinLayout.zBits.length+
- pinLayout.edgeBits.length+pinLayout.tooltipXBits.length+pinLayout.tooltipZBits.length;
+ pinLayout.tooltipXBits.length+pinLayout.tooltipZBits.length;
 function decodePin(record){
  const flags=record.slice(pinLayout.tagLength,prefixLength);
  const decode=bits=>[...bits].reduce((value,bit,index)=>value+(flags.includes(bit)?1<<index:0),0);
  const x=decode(pinLayout.xBits);
  const z=decode(pinLayout.zBits);
- const [left,right,top,bottom]=[...pinLayout.edgeBits].map(bit=>Number(flags.includes(bit)));
  const tooltipX=x+pinLayout.tooltipOrigin[0]+decode(pinLayout.tooltipXBits);
  const tooltipCenterZ=z+pinLayout.tooltipOrigin[1]+decode(pinLayout.tooltipZBits);
- return {x,z,left,right,top,bottom,tooltipX,tooltipCenterZ,text:record.slice(prefixLength)};
+ return {x,z,tooltipX,tooltipCenterZ,text:record.slice(prefixLength)};
 }
 test('Fit maps signed X/Z coordinates with north up and east right without mutation',()=>{
  const villages={nw:village('Northwest',-2000,-1000),se:village('Southeast',2000,1000)},before=JSON.stringify(villages);
@@ -234,25 +233,30 @@ test('Map drawing fills its rectangle and controls are framed entirely to its le
  assert.deepEqual(grid.x1.size,[1,150]);assert.deepEqual(grid.z1.size,[240,1]);
 });
 
-test('All 1,000 cells keep their marker positions and use one edge-clamped hover card per pin',async()=>{
+test('All 1,000 cells keep their marker positions with centered hover art and one bounded card',async()=>{
  const ui=JSON.parse(await readFile(new URL('../packs/resource/ui/jagsby_frontier/charter.json',import.meta.url)));
  const map=children(ui.jf_settlement_map);
  assert.equal(map.info_dock,undefined);
  assert.deepEqual(ui.jf_map_point_idle.size,[6,6]);
- const pinChildren=children(ui.jf_map_pin);
- assert.deepEqual(pinChildren['art@jagsby_frontier.jf_map_point_idle'],{});
- assert.deepEqual(children(pinChildren.idle),{});
- const hover=children(pinChildren.info);
- const art=children(children(hover.hover_art).position_x).art;
+ const marker=ui.jf_map_pin,pinChildren=children(marker);
+ assert.deepEqual(Object.keys(pinChildren),[marker.default_control,marker.hover_control]);
+ assert.equal(marker.pressed_control,marker.hover_control);
+ assert.deepEqual(children(pinChildren[marker.default_control])['art@jagsby_frontier.jf_map_point_idle'],{});
+ const hover=children(pinChildren[marker.hover_control]);
+ const art=hover.hover_art;
  const tooltip=hover.tooltip;
  const tooltipXStack=children(tooltip).position_x;
  assert.deepEqual(art.size,[16,16]);
+ assert.equal(art.anchor_from,'center');
+ assert.equal(art.anchor_to,'center');
+ assert.deepEqual(art.offset,[0,0]);
+ assert.equal(art.texture,ui.jf_map_point_idle.texture);
  for(const image of [ui.jf_map_point_idle,art])for(const suffix of ['texture','texture_file_system']){
   assert.ok(image.bindings.some(binding=>binding.binding_type==='collection'
    &&binding.binding_name==='#form_button_'+suffix&&binding.binding_name_override==='#'+suffix));
  }
  const [width,height]=map.grid.size;
- const [artWidth,artHeight]=art.size;
+ const [artWidth]=art.size;
  const [tooltipWidth]=ui.jf_map_pin_details.size;
  const zStack=children(ui.jf_map_item_slot).position_z;
  const xStack=children(zStack).position_x;
@@ -276,12 +280,9 @@ test('All 1,000 cells keep their marker positions and use one edge-clamped hover
   assert.equal(stackedPosition(xStack,pinLayout.xBits,0,record),pin.x);
   assert.equal(stackedPosition(zStack,pinLayout.zBits,1,record),pin.z);
   assert.equal(pin.text,mapDetails(point));
-  const artX=pin.x-5+5*pin.left-5*pin.right;
-  const artZ=pin.z-5+5*pin.top-5*pin.bottom;
-  assert.equal(artX,Math.min(width-artWidth,Math.max(0,pin.x-5)));
-  assert.equal(artZ,Math.min(height-artHeight,Math.max(0,pin.z-5)));
-  const right=artX+artWidth+pinLayout.tooltipGap;
-  const tooltipX=right+tooltipWidth<=width?right:artX-tooltipWidth-pinLayout.tooltipGap;
+  const centerX=pin.x+pinLayout.cellSize/2;
+  const right=Math.min(width,centerX+artWidth/2)+pinLayout.tooltipGap;
+  const tooltipX=right+tooltipWidth<=width?right:centerX-artWidth/2-tooltipWidth-pinLayout.tooltipGap;
   assert.equal(pin.tooltipX,tooltipX);
   assert.ok(pin.tooltipX>=0&&pin.tooltipX+tooltipWidth<=width);
   const verticalMargin=-pinLayout.tooltipOrigin[1];
@@ -410,7 +411,7 @@ test('Province art uses the projected pixel within its pin cell, including hover
  const pin=children(ui.jf_map_pin);
  const position=decodePin(mapPinRecord(point,slot,L.settlementMap));
  assert.deepEqual([position.x,position.z],[120,72]);
- assert.deepEqual(pin['province_art@jagsby_frontier.jf_map_province_idle'],{});
+ assert.deepEqual(children(pin.idle)['province_art@jagsby_frontier.jf_map_province_idle'],{});
  assert.deepEqual(children(pin.info)['province_art@jagsby_frontier.jf_map_province_hover'],{});
  for(const [name,size,uv] of [['idle',12,0],['hover',22,48]]){
   const art=ui['jf_map_province_'+name];

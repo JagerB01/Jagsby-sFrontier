@@ -55,7 +55,6 @@ export const CHARTER_LAYOUT = {
       },
       "xBits": "ABCDEFGH",
       "zBits": "IJKLMNOP",
-      "edgeBits": "QRST",
       "tooltipXBits": "UVWXYZab",
       "tooltipZBits": "cdefghj",
       "cellSize": 6,
@@ -63,7 +62,7 @@ export const CHARTER_LAYOUT = {
       "tooltipWidth": 108,
       "tooltipGap": 4,
       "tooltipOrigin": [
-        -122,
+        -117,
         -42
       ]
     }

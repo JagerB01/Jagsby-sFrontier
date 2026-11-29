@@ -6,9 +6,10 @@ CELL = 6
 COLUMNS, ROWS = 40, 25
 WIDTH, HEIGHT = COLUMNS * CELL, ROWS * CELL
 ART_SIZE = 16
+ART_INSET = (ART_SIZE - CELL) // 2
 TOOLTIP_WIDTH, TOOLTIP_GAP = 108, 4
 TOOLTIP_MARGIN = 42
-TOOLTIP_ORIGIN = [-TOOLTIP_WIDTH - TOOLTIP_GAP - (ART_SIZE - CELL), -TOOLTIP_MARGIN]
+TOOLTIP_ORIGIN = [-TOOLTIP_WIDTH - TOOLTIP_GAP - ART_INSET, -TOOLTIP_MARGIN]
 GRID_X, GRID_Y = 110, 68
 X_TICKS = range(0, WIDTH + 1, 40)
 Z_TICKS = range(0, HEIGHT + 1, 30)
@@ -24,7 +25,7 @@ MAP_LAYOUT["pinBase"] = MAP_LAYOUT["headerName"] + 1
 MAP_LAYOUT["item"] = {
     "point": "[pin]", "province": "[prv]", "tagLength": 5,
     "lines": {"province": {"x": "[pxl]", "z": "[pzl]"}, "zone": {"x": "[zxl]", "z": "[zzl]"}},
-    "xBits": "ABCDEFGH", "zBits": "IJKLMNOP", "edgeBits": "QRST",
+    "xBits": "ABCDEFGH", "zBits": "IJKLMNOP",
     "tooltipXBits": "UVWXYZab", "tooltipZBits": "cdefghj",
     "cellSize": CELL, "artSize": ART_SIZE, "tooltipWidth": TOOLTIP_WIDTH, "tooltipGap": TOOLTIP_GAP,
     "tooltipOrigin": TOOLTIP_ORIGIN,
@@ -79,7 +80,7 @@ def build_map_ui(ui, frame, subtitle):
             "text_alignment": alignment, "bindings": copy.deepcopy(bindings)}
 
     item = MAP_LAYOUT["item"]
-    flag_count = len(item["xBits"] + item["zBits"] + item["edgeBits"] + item["tooltipXBits"] + item["tooltipZBits"])
+    flag_count = len(item["xBits"] + item["zBits"] + item["tooltipXBits"] + item["tooltipZBits"])
     prefix = f"('%.{item['tagLength'] + flag_count}s' * #form_button_text)"
     tag = f"('%.{item['tagLength']}s' * #form_button_text)"
 
@@ -114,9 +115,6 @@ def build_map_ui(ui, frame, subtitle):
                                ("#form_button_texture_file_system", "#texture_file_system"))
     ]
     point, province = (tag_is(item[k]) for k in ("point", "province"))
-    left, right, top, bottom = map(bit, item["edgeBits"])
-    inset = (ART_SIZE - CELL) // 2
-
     def pin_sprite(texture, size, offset, layer, predicate):
         return {**sprite(texture, size, offset), "layer": layer,
                 "bindings": [*bindings, *texture_bindings, gate(predicate)]}
@@ -128,13 +126,8 @@ def build_map_ui(ui, frame, subtitle):
         art.update({"uv": [0 if state == "idle" else 2 * CELL * 4, 0], "uv_size": [padded * 4, padded * 4]})
         ui["jf_map_province_" + state] = art
 
-    # A single expanded image follows the same edge clamps as the pin.
-    def clamp_steps(axis, near, far):
-        return [spacer("inset", inset, axis, f"(not {far})"), spacer("edge", inset, axis, near)]
-
-    hover_art = position(clamp_steps("x", left, right), clamp_steps("z", top, bottom),
-                         c("art", pin_sprite("poi_markers/village", [ART_SIZE, ART_SIZE], [0, 0], 20, point)),
-                         (-2 * inset, -2 * inset))
+    hover_art = pin_sprite("poi_markers/village", [ART_SIZE, ART_SIZE], [0, 0], 20, point)
+    hover_art.update({"anchor_from": "center", "anchor_to": "center"})
     tooltip_texture = map_tooltip_texture().removeprefix("frontier/")
     ui["jf_map_pin_details"] = {
         **sprite(tooltip_texture, [TOOLTIP_WIDTH, "100%cm + 10px"], [0, 0]),
@@ -158,9 +151,10 @@ def build_map_ui(ui, frame, subtitle):
         "default_control": "idle", "hover_control": "info", "pressed_control": "info",
         "bindings": [*bindings, gate(pin_present), gate(pin_present, "#enabled")],
         "controls": [
-            c("art@jagsby_frontier.jf_map_point_idle", {}),
-            c("province_art@jagsby_frontier.jf_map_province_idle", {}),
-            c("idle", {"type": "panel", "size": [CELL, CELL]}),
+            c("idle", {"type": "panel", "size": [CELL, CELL], "allow_clipping": False, "controls": [
+                c("art@jagsby_frontier.jf_map_point_idle", {}),
+                c("province_art@jagsby_frontier.jf_map_province_idle", {}),
+            ]}),
             c("info", {"type": "panel", "size": [CELL, CELL], "allow_clipping": False, "controls": [
                 c("hover_art", hover_art), c("province_art@jagsby_frontier.jf_map_province_hover", {}),
                 c("tooltip", tooltip),
