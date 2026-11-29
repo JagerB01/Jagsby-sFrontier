@@ -207,6 +207,22 @@ export function moveMap(viewport,action){
 function coordinates(point){
  return `X ${point.x}, Y ${point.y??'?'}, Z ${point.z}`;
 }
+
+// The native factory supplies only occupied cells. The fixed-length ASCII
+// prefix carries placement flags without changing the Unicode tooltip text.
+export function mapPinRecord(point,cell,layout){
+ const {marker,columnBits,rowBits,edgeBits,tooltipBits,cellSize,artSize,tooltipWidth,tooltipGap}=layout.pin;
+ const col=cell%layout.columns,row=Math.floor(cell/layout.columns);
+ const x=col*cellSize,z=row*cellSize;
+ const artX=Math.min(layout.width-artSize,Math.max(0,x+(cellSize-artSize)/2));
+ const encode=(names,enabled)=>[...names].map((name,index)=>enabled(index)?name:'_').join('');
+ const edges=[!col,col===layout.columns-1,!row,row===layout.rows-1];
+ const tooltip=[artX+artSize+tooltipGap+tooltipWidth>layout.width,z>=layout.height/2];
+ const flags=encode(columnBits,i=>col & (1<<i))+encode(rowBits,i=>row & (1<<i))
+  +encode(edgeBits,i=>edges[i])+encode(tooltipBits,i=>tooltip[i]);
+ return marker+flags+mapDetails(point);
+}
+
 export function mapDetails(point){
  if(!point)return '';
  if(point.type==='province')return `${point.name}\nCapital: ${point.capital||'None'}\nCombined Development: ${point.development}`;

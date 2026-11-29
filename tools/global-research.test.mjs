@@ -6,6 +6,26 @@ import * as R from '../packs/behavior/scripts/global-research.js';
 import * as E from '../packs/behavior/scripts/settlement-economy.js';
 import {refreshProtection} from '../packs/behavior/scripts/settlement-effects.js';
 import {MAP_POI_GLYPHS} from '../packs/behavior/scripts/settlement-map.js';
+const realmLayout=CHARTER_LAYOUT.realmRows;
+function realmRows(form,scope){
+ const tag=realmLayout.tags[scope];
+ return form.buttons.flatMap((record,index)=>{
+  if(!record.startsWith(tag))return [];
+  let offset=tag.length+2;
+  const data=Buffer.from(record);
+  const fields=realmLayout.fieldWidths.map(width=>{
+   const field=data.subarray(offset,offset+width).toString('utf8').replace(/(?:§r)* *$/,'');
+   offset+=width;
+   return field;
+  });
+  const roadTier=realmLayout.roadTiers[Number(record[tag.length])-1];
+  return [{index,fields,roadTier,action:record[tag.length+1]==='1',icon:form.icons[index]}];
+ });
+}
+const mapLayout=CHARTER_LAYOUT.settlementMap;
+const {marker:pinMarker,columnBits,rowBits,edgeBits,tooltipBits}=mapLayout.pin;
+const pinPrefixLength=pinMarker.length+columnBits.length+rowBits.length+edgeBits.length+tooltipBits.length;
+const pinText=record=>record.startsWith(pinMarker)?record.slice(pinPrefixLength):'';
 const hour=3600000;
 const fresh=(now=0)=>R.migrateResearch({productionVersion:2,developmentVersion:2,villages:{},global:{},stock:{},roads:{},economyAt:now});
 const reload=s=>R.migrateResearch(JSON.parse(JSON.stringify(s)));
@@ -417,10 +437,9 @@ test('The Charter transports Prospecting previews and the Waystone owns the Real
  const waystone=h.forms[1];
  assert.equal(waystone.heading,'JF_CHARTER|Waystone');
  for(const scope of ['mine','all']){
-  assert.ok(waystone.text.includes(`[JF:row:${scope}:0]`));
-  const base=layout.realmRows.base+layout.realmRows.scopes.indexOf(scope)*8;
-  assert.equal(waystone.buttons[base],'Dornwick');assert.equal(waystone.buttons[base+1],'Jagsby');
-  assert.ok(waystone.icons[base].startsWith('textures/ui/frontier/settlement_icons/'));
+  const [row]=realmRows(waystone,scope);
+  assert.deepEqual(row.fields.slice(0,2),['Dornwick','Jagsby']);
+  assert.ok(row.icon.startsWith('textures/ui/frontier/settlement_icons/'));
  }
  assert.ok(form.text.includes('[JF:prospectLocked]'));
  for(const slot of [0,1]){
@@ -498,21 +517,22 @@ test('Production sends item images, aligned bonus percentages and whole stock co
 test('Directory road button starts one Trail and returns to the same settlement list',async()=>{
  const s=fresh(Date.now());s.villages.a={...village(),name:'Alpha',owner:{id:'p',name:'Builder'},roads:1};
  s.villages.b={...village(100),id:'b',name:'Beta',owner:{id:'p',name:'Builder'},developmentValue:250,census:{realmPowerTenths:null,minimumPowerTenths:20}};
- let clicked=false;const h=await runtime(s,form=>{if(!clicked){clicked=true;return {canceled:false,selection:CHARTER_LAYOUT.realmRows.base+CHARTER_LAYOUT.realmRows.stride+6};}return {canceled:true};});
+ let clicked=false;const h=await runtime(s,form=>{if(!clicked){clicked=true;return {canceled:false,selection:realmRows(form,"mine")[1].index};}return {canceled:true};});
  h.player.dimension={id:'minecraft:overworld'};h.player.location={x:0,y:64,z:0};
  h.api.open(h.player,'a','Realm','global',0,'mine');await new Promise(resolve=>setImmediate(resolve));
- const index=CHARTER_LAYOUT.realmRows.base+CHARTER_LAYOUT.realmRows.stride;
- assert.equal(h.forms[0].buttons[index],'Beta');assert.equal(h.forms[0].buttons[index+1],'Builder');
- assert.equal(h.forms[0].buttons[index+2],'100, 64, 0');assert.equal(h.forms[0].buttons[index+3],'100 blocks');
- assert.equal(h.forms[0].buttons[index+4],'2');assert.ok(h.forms[0].text.includes('[JF:directoryAction:mine:1]'));
- assert.equal(h.forms[0].icons[index],'textures/ui/frontier/settlement_icons/hamlet');
+ const row=realmRows(h.forms[0],'mine')[1];
+ assert.deepEqual(row.fields.slice(0,5),['Beta','Builder','100, 64, 0','100 blocks','2']);
+ assert.equal(row.action,true);
+ assert.equal(row.icon,'textures/ui/frontier/settlement_icons/hamlet');
  const roads=Object.values(h.read().roads);assert.equal(roads.length,1);assert.equal(roads[0].from,'a');assert.equal(roads[0].to,'b');assert.equal(roads[0].targetLevel,1);
- assert.equal(h.forms.length,2);assert.ok(h.forms[1].text.includes('[JF:realm:mine]'));assert.equal(h.forms[1].buttons[index+5],'Building');assert.equal(h.forms[1].text.includes('[JF:directoryAction:mine:1]'),false);
+ assert.equal(h.forms.length,2);assert.ok(h.forms[1].text.includes('[JF:realm:mine]'));
+ const refreshed=realmRows(h.forms[1],'mine')[1];
+ assert.equal(refreshed.fields[5],'Building');assert.equal(refreshed.action,false);
  h.api.establishDirectoryRoad(h.player,'a','b',0,'mine');assert.equal(Object.values(h.read().roads).length,1);
  assert.equal(Object.values(h.read().roads)[0].targetLevel,1);
 });
 test('Both settlement directories can send an outgoing route on an existing road',async()=>{
- for(const [scope,scopeIndex] of [['mine',0],['all',1]]){
+ for(const scope of ['mine','all']){
   const s=fresh(Date.now()),owner={id:'p',name:'Builder'};
   s.villages.a={...village(),name:'Alpha',owner,roads:1,developmentValue:387.5};
   s.villages.b={...village(100),id:'b',name:'Beta',owner};
@@ -520,11 +540,10 @@ test('Both settlement directories can send an outgoing route on an existing road
   s.roads.old={from:'a',to:'b',level:1,distance:100};
   s.roads.savedKey={from:'c',to:'a',level:1,distance:200};
   s.tradeRouteVersion=1;s.tradeRoutes={a:'old',c:'savedKey'};
-  const layout=CHARTER_LAYOUT.realmRows,index=layout.base+2*layout.stride+scopeIndex*8;
   let clicked=false;
   const h=await runtime(s,form=>{
    if(!clicked&&form.text.includes('[JF:realm:'+scope+']')){
-    clicked=true;return {canceled:false,selection:index+6};
+    clicked=true;return {canceled:false,selection:realmRows(form,scope)[2].index};
    }
    return {canceled:true};
   });
@@ -533,13 +552,12 @@ test('Both settlement directories can send an outgoing route on an existing road
   assert.equal(h.forms[0].buttons[CHARTER_LAYOUT.data.developmentActual],'3.875');
   h.api.open(h.player,'a','Realm','global',0,scope);
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(h.forms[1].buttons[index+6],'Send Route');
-  assert.ok(h.forms[1].text.includes('[JF:directoryAction:'+scope+':2]'));
+  assert.equal(realmRows(h.forms[1],scope)[2].fields[6],'Send Route');
   assert.deepEqual(h.read().tradeRoutes,{a:'savedKey',c:'savedKey'});
   assert.deepEqual(Object.keys(h.read().roads),['old','savedKey']);
   assert.ok(h.forms[2].text.includes('[JF:realm:'+scope+']'));
-  assert.equal(h.forms[2].buttons[index+5],'Sending');
-  assert.equal(h.forms[2].buttons[index+6],'');
+  assert.equal(realmRows(h.forms[2],scope)[2].fields[5],'Sending');
+  assert.equal(realmRows(h.forms[2],scope)[2].fields[6],'');
   h.update(saved=>saved.villages.a.developmentValue=399.99);
   h.api.open(h.player,'a','Overview');
   assert.equal(h.forms[3].buttons[CHARTER_LAYOUT.data.developmentValue],'Development 3');
@@ -573,11 +591,11 @@ test('Scrollable Realm collections include every settlement and road beyond the 
  h.update(state=>{delete state.villages.none;});
  h.api.open(h.player,'v00','Realm','global',0,'roads');
  const form=h.forms[0],layout=CHARTER_LAYOUT.realmRows;
- assert.equal((form.text.match(/\[JF:row:mine:/g)||[]).length,40);
- assert.equal((form.text.match(/\[JF:row:all:/g)||[]).length,40);
- assert.equal((form.text.match(/\[JF:row:roads:/g)||[]).length,39);
- assert.equal(form.buttons[layout.base+38*layout.stride+16],'Village 39');
- assert.equal(form.buttons.length,layout.base+39*layout.stride+16);
+ assert.equal(realmRows(form,'mine').length,40);
+ assert.equal(realmRows(form,'all').length,40);
+ assert.equal(realmRows(form,'roads').length,39);
+ assert.equal(realmRows(form,'roads').at(-1).fields[0],'Village 39');
+ assert.equal(form.buttons.length,layout.base+119);
  for(const key of ['minePrev','mineNext','allPrev','allNext','roadsPrev','roadsNext'])assert.equal(CHARTER_LAYOUT.actions[key],undefined);
  assert.equal(form.buttons.some(text=>text.startsWith('Page ')),false);
 });
@@ -604,19 +622,18 @@ test('Compact road records show the upgrade icon and days, with a direct Travel 
  s.villages.b={...village(100),id:'b',name:'Beta',owner:{id:'p',name:'Builder'}};
  s.roads.r={from:'a',to:'b',level:1,targetLevel:2,distance:100,startedTick:0,durationTicks:60000,finishTick:60000};
  const h=await runtime(s,undefined,{gameTick:()=>12000});h.api.open(h.player,'a','Realm');
- const base=CHARTER_LAYOUT.realmRows.base+16,form=h.forms[0];
- assert.equal(form.buttons[base],'Beta');assert.equal(form.buttons[base+1],'Builder');assert.equal(form.buttons[base+2],'100 blocks');
- assert.equal(form.buttons[base+4],'');assert.equal(form.buttons[base+5],'> 5.5 days');
- assert.equal(form.icons[base+6],'textures/ui/frontier/road_icons/road');assert.equal(form.icons[base+7],undefined);
- assert.ok(form.text.includes('[JF:travel:roads:0]'));assert.equal(form.text.includes('[JF:travel_disabled:roads:0]'),false);
+ const [row]=realmRows(h.forms[0],'roads');
+ assert.deepEqual(row.fields.slice(0,3),['Beta','Builder','100 blocks']);
+ assert.equal(row.fields[5],'> 5.5 days');
+ assert.equal(row.roadTier,'road');
+ assert.ok(row.action);
 });
 
 test('The Waystone road icons are inert and the header opens road management',async()=>{
  const s=fresh(Date.now());s.villages.a={...village(),name:'Alpha',roads:1};
  s.villages.b={...village(100),id:'b',name:'Beta'};
  s.roads.r={from:'a',to:'b',level:1,distance:100};
- const {realmRows}=CHARTER_LAYOUT;
- const selections=[realmRows.base+16+6,realmRows.manageRoads];
+ const selections=[realmLayout.base-1,realmLayout.manageRoads];
  const h=await runtime(s,()=>selections.length?{selection:selections.shift()}:{canceled:true});
  h.api.open(h.player,'a','Realm');
  await new Promise(resolve=>setImmediate(resolve));
@@ -643,8 +660,7 @@ test('Per-row Travel uses the completed road while upgrades remain pending',asyn
   const s=fresh(Date.now());s.villages.a={...village(),name:'Alpha',roads:2};
   s.villages.b={...village(100),id:'b',name:'Beta'};
   s.roads.savedKey={from:'a',to:'b',level:1,distance:100,...(upgrading?{targetLevel:2,startedTick:0,durationTicks:60000,finishTick:60000}:{})};
-  const index=CHARTER_LAYOUT.realmRows.base+16+7;
-  const h=await runtime(s,()=>({canceled:false,selection:index}));
+  const h=await runtime(s,form=>({canceled:false,selection:realmRows(form,'roads')[0].index}));
   h.slots[0]={typeId:'minecraft:bread',amount:64};
   h.player.dimension={id:'minecraft:overworld'};h.player.location={x:0,y:64,z:0};
   const arrivals=[];h.player.teleport=location=>arrivals.push(location);
@@ -678,13 +694,12 @@ test('New roads omit Travel and insufficient food never charges or teleports',as
  for(const level of [0,1]){
   const s=fresh(Date.now());s.villages.a={...village(),name:'Alpha',roads:1};s.villages.b={...village(100),id:'b',name:'Beta'};
   s.roads.r={from:'a',to:'b',level,distance:100,...(!level?{targetLevel:1,startedTick:0,durationTicks:60000,finishTick:60000}:{})};
-  const index=CHARTER_LAYOUT.realmRows.base+16+7;
-  const h=await runtime(s,()=>({canceled:false,selection:index}));
+  const h=await runtime(s,form=>({canceled:false,selection:realmRows(form,'roads')[0].index}));
   h.player.dimension={id:'minecraft:overworld'};h.player.location={x:0,y:64,z:0};h.player.teleport=()=>assert.fail('Must not teleport');
   const before=JSON.stringify(h.slots);
   h.api.open(h.player,'a','Realm');await new Promise(resolve=>setImmediate(resolve));
   assert.equal(JSON.stringify(h.slots),before);
-  assert.equal(h.forms[0].text.includes('[JF:travel:roads:0]'),Boolean(level));
+  assert.equal(realmRows(h.forms[0],'roads')[0].action,Boolean(level));
   if(level)assert.ok(h.messages.some(text=>text.includes('Need')&&text.includes('corndogs')));
  }
 });
@@ -711,7 +726,7 @@ test('both ends of the same Highway quote and charge their own local research ef
   const arrivals=[];h.player.teleport=location=>arrivals.push(location);
   const row=h.api.roadNetworkOverview(h.read(),s.villages[departure]).rows[0];assert.equal(row.cost,price);
   h.api.open(h.player,departure,'Realm');
-  assert.equal(h.forms[0].buttons[CHARTER_LAYOUT.realmRows.base+16+3],price);
+  assert.equal(realmRows(h.forms[0],'roads')[0].fields[3],price);
   h.api.travelRoad(h.player,departure,'r');assert.equal(arrivals.length,1);assert.equal(h.slots[0].amount,10-breadUsed);
  }
 });
@@ -847,10 +862,10 @@ test('New Trails and road upgrades show their target icon and greater-than six-d
   const s=fresh(Date.now());s.villages.a={...village(),name:'Alpha',roads:3};s.villages.b={...village(1551),id:'b',name:'Beta'};
   s.roads.r={from:'a',to:'b',level,targetLevel:level+1,distance:1551,startedTick:0,durationTicks:144000,finishTick:144000,timingVersion:1};
   const h=await runtime(s);h.api.open(h.player,'a','Realm');
-  const base=CHARTER_LAYOUT.realmRows.base+16;
-  assert.equal(h.forms[0].buttons[base+5],'> 6 days');assert.equal(h.forms[0].buttons[base+4],'');
-  assert.equal(h.forms[0].icons[base+6],'textures/ui/frontier/road_icons/'+(level?'road':'trail'));
-  assert.equal(h.forms[0].text.includes('[JF:travel:roads:0]'),Boolean(level));
+  const [row]=realmRows(h.forms[0],'roads');
+  assert.equal(row.fields[5],'> 6 days');assert.equal(row.fields[4],'');
+  assert.equal(row.roadTier,level?'road':'trail');
+  assert.equal(realmRows(h.forms[0],'roads')[0].action,Boolean(level));
  }
 });
 
@@ -862,13 +877,13 @@ test('Upgrade travel charges the current tier before completion and the new tier
   const h=await runtime(s,undefined,{gameTick:()=>tick});h.slots[0]={typeId:'minecraft:bread',amount:64};
   h.player.dimension={id:'minecraft:overworld'};h.player.location={x:0,y:64,z:0};
   let arrivals=0;h.player.teleport=()=>arrivals++;
-  h.api.open(h.player,'a','Realm');const base=CHARTER_LAYOUT.realmRows.base+16;
-  assert.equal(h.forms[0].buttons[base+3],'16 corndogs');assert.ok(h.forms[0].text.includes('[JF:travel:roads:0]'));
-  assert.equal(h.forms[0].icons[base+6],'textures/ui/frontier/road_icons/road');
+  h.api.open(h.player,'a','Realm');
+  assert.equal(realmRows(h.forms[0],'roads')[0].fields[3],'16 corndogs');assert.ok(realmRows(h.forms[0],'roads')[0].action);
+  assert.equal(realmRows(h.forms[0],'roads')[0].roadTier,'road');
   h.api.travelRoad(h.player,'a','r');assert.equal(h.slots[0].amount,57);assert.equal(h.read().roads.r.level,1);
   tick=143999;assert.equal(h.api.roadNetworkOverview(h.read(),h.read().villages.a).rows[0].cost,'16 corndogs');
   tick=144000;h.api.open(h.player,'a','Realm');
-  assert.equal(h.forms.at(-1).buttons[base+3],research===3?'11 corndogs':'16 corndogs');
+  assert.equal(realmRows(h.forms.at(-1),'roads')[0].fields[3],research===3?'11 corndogs':'16 corndogs');
   h.api.travelRoad(h.player,'a','r');assert.equal(h.slots[0].amount,research===3?52:50);assert.equal(arrivals,2);
   assert.equal(h.read().roads.r.level,2);assert.equal(h.read().roads.r.targetLevel,undefined);
  }
@@ -907,10 +922,10 @@ test('Research cards omit redundant status and prompts for locked or completed t
 test('Road display leaves the completed-tier caption empty while retaining upgrade countdowns',async()=>{
  const s=fresh(Date.now());s.global.innovation=3;s.villages.a={...village(),name:'Alpha',roads:3};s.villages.b={...village(1551),id:'b',name:'Beta'};
  s.roads.r={from:'a',to:'b',level:1,distance:1551};
- const h=await runtime(s);h.api.open(h.player,'a','Realm');const base=CHARTER_LAYOUT.realmRows.base+16;
- assert.equal(h.forms[0].buttons[base+4],'');assert.equal(h.forms[0].buttons[base+5],'');
+ const h=await runtime(s);h.api.open(h.player,'a','Realm');
+ assert.equal(realmRows(h.forms[0],'roads')[0].fields[4],'');assert.equal(realmRows(h.forms[0],'roads')[0].fields[5],'');
  h.update(state=>Object.assign(state.roads.r,{targetLevel:2,startedTick:0,durationTicks:144000,finishTick:144000,timingVersion:1}));
- h.api.open(h.player,'a','Realm');assert.equal(h.forms.at(-1).buttons[base+4],'');assert.equal(h.forms.at(-1).buttons[base+5],'> 6 days');
+ h.api.open(h.player,'a','Realm');assert.equal(realmRows(h.forms.at(-1),'roads')[0].fields[4],'');assert.equal(realmRows(h.forms.at(-1),'roads')[0].fields[5],'> 6 days');
 });
 
 test('Map Table reads fresh map data separately from the Charter and never scans or changes research',async()=>{
@@ -925,7 +940,7 @@ test('Map Table reads fresh map data separately from the Charter and never scans
  assert.equal(form.heading,'JF_CHARTER|SettlementMap');assert.match(form.buttons.slice(m.pinBase,m.pinBase+m.cells).join('\n'),/Map home/);
  assert.match(form.buttons.slice(m.pinBase,m.pinBase+m.cells).join('\n'),/Development:/);assert.deepEqual(h.read(),prior);
  h.update(s=>{s.villages.a.name='Renamed';s.villages.b={...village(1000),name:'Second',id:'b'};});
- h.api.openSettlementMap(h.player,'a');assert.ok(h.forms.at(-1).buttons.slice(m.pinBase,m.pinBase+m.cells).some(text=>text.startsWith('Second\n')));
+ h.api.openSettlementMap(h.player,'a');assert.ok(h.forms.at(-1).buttons.slice(m.pinBase,m.pinBase+m.cells).some(text=>pinText(text).startsWith('Second\n')));
  assert.equal(h.forms.at(-1).buttons[m.headerName],'[JF:data:overview]Renamed');
  assert.match(h.forms.at(-1).buttons.slice(m.pinBase,m.pinBase+m.cells).join('\n'),/Renamed/);
  h.update(s=>delete s.villages.a);h.api.openSettlementMap(h.player,'a');assert.ok(!h.forms.at(-1).buttons.slice(m.pinBase,m.pinBase+m.cells).join('\n').includes('Renamed'));
@@ -953,7 +968,7 @@ test('Map controls retain zoom and dimensions; closing the map returns to play',
  respond=form=>{respond=()=>({canceled:true});return {selection:form.buttons.findIndex((text,i)=>i>=m.pinBase&&i<m.pinBase+m.cells&&text.includes('Map home'))};};
  h.api.openSettlementMap(h.player,'a');await flush();assert.equal(h.forms.length,previousCount+1,'Marker data must not open a replacement or a cluster chooser');
  respond=()=>{respond=()=>({canceled:true});return {selection:m.dimension};};
- h.api.openSettlementMap(h.player,'a');await flush();assert.ok(h.forms.at(-1).buttons.slice(m.pinBase,m.pinBase+m.cells).some(text=>text.startsWith('End\n')));
+ h.api.openSettlementMap(h.player,'a');await flush();assert.ok(h.forms.at(-1).buttons.slice(m.pinBase,m.pinBase+m.cells).some(text=>pinText(text).startsWith('End\n')));
  respond=()=>{respond=()=>({canceled:true});return {selection:m.back};};
  const beforeClose=h.forms.length;
  h.api.openSettlementMap(h.player,'a');await flush();assert.equal(h.forms.length,beforeClose+1);
@@ -973,34 +988,27 @@ test('Hover records include coordinates, biome, Development and owner; world spa
  assert.deepEqual(h.read(),before,'Spawn is never registered as a settlement or written to world state');
 });
 
-test('A single unowned settlement supplies exactly one Realm row creation marker',async()=>{
- const h=await runtime();h.api.open(h.player,'none','Realm');
- const form=h.forms.at(-1),markers=form.text.match(/\[JF:row:(mine|all|roads):\d+\]/g)||[];
- assert.deepEqual(markers,['[JF:row:all:0]']);
- const source=await readFile(new URL('../packs/resource/ui/jagsby_frontier/charter.json',import.meta.url),'utf8');
- const ui=JSON.parse(source);
- for(const scope of ['mine','all','roads']){
-  const gates=Object.assign({},...ui['jf_realm_'+scope+'_rows'].controls);
-  for(const [key,gate]of Object.entries(gates)){
-   const slot=Number(key.slice(3)),marker=`[JF:row:${scope}:${slot}]`;
-   const creation=gate.bindings.find(b=>b.target_property_name==='#visible');
-   assert.ok(creation.source_property_name.includes(marker));
-   assert.equal(gate.type,'panel');assert.equal('precached_grid_item_count' in gate,false);
-   if(form.text.includes(marker))assert.equal(scope,'all');
-  }
- }
+test('A single unowned settlement supplies exactly one Realm row record',async()=>{
+ const name='🏘'.repeat(24);
+ const h=await runtime();h.update(s=>s.villages.none.name=name);h.api.open(h.player,'none','Realm');
+ const form=h.forms.at(-1);
+ assert.deepEqual(realmRows(form,'all').map(row=>row.fields.slice(0,2)),[[name,'Unclaimed']]);
+ assert.equal(realmRows(form,'mine').length,0);
+ assert.equal(realmRows(form,'roads').length,0);
+ assert.equal(form.buttons.length,realmLayout.base+1);
 });
 
 test('Spawn hover record and tier textures are shipped as inert map data without altering settlement totals',async()=>{
  const s=fresh(Date.now());s.villages.a={...village(),id:'a',name:'City',census:{realmPowerTenths:200}};
  const h=await runtime(s,()=>({canceled:true}),{spawnLocation:()=>({x:20,y:73,z:-50})});
+ h.update(state=>{delete state.villages.none;});
  const before=h.read();h.api.openSettlementMap(h.player,'a');const f=h.forms.at(-1),m=CHARTER_LAYOUT.settlementMap;
- const spawnIndex=f.buttons.indexOf('World spawn\nX 20, Y 73, Z -50');
+ const spawnIndex=f.buttons.findIndex(record=>pinText(record)==='World spawn\nX 20, Y 73, Z -50');
  assert.ok(spawnIndex>=m.pinBase&&spawnIndex<m.pinBase+m.cells);
  assert.equal(f.icons[spawnIndex],'textures/ui/frontier/map_markers/world_spawn');
  const index=f.buttons.findIndex((text,i)=>i>=m.pinBase&&i<m.pinBase+m.cells&&text.includes('City'));
  assert.ok(index>=0);assert.equal(f.icons[index],'textures/ui/frontier/poi_markers/village');
- assert.equal(f.buttons.length,Math.max(index,spawnIndex)+1);assert.equal(m.bounds,undefined);
+ assert.equal(f.buttons.length,m.pinBase+2);assert.equal(m.bounds,undefined);
  assert.deepEqual(h.read(),before);
 });
 
@@ -1012,12 +1020,12 @@ test('The Diplomacy form sends clustered icons in the village tooltip and ships 
  ]});
  h.api.openSettlementMap(h.player,'a',{x:0,z:0,span:4096});
  const form=h.forms.at(-1),layout=CHARTER_LAYOUT.settlementMap;
- const poi=form.buttons.findIndex((text,index)=>index>=layout.pinBase&&index<layout.pinBase+layout.cells&&text.startsWith('Stronghold\n'));
- const villagePin=form.buttons.findIndex((text,index)=>index>=layout.pinBase&&index<layout.pinBase+layout.cells&&text.startsWith('Alpha\n'));
+ const poi=form.buttons.findIndex((text,index)=>index>=layout.pinBase&&index<layout.pinBase+layout.cells&&pinText(text).startsWith('Stronghold\n'));
+ const villagePin=form.buttons.findIndex((text,index)=>index>=layout.pinBase&&index<layout.pinBase+layout.cells&&pinText(text).startsWith('Alpha\n'));
  assert.equal(form.icons[poi],'textures/ui/frontier/poi_markers/stronghold');
  assert.equal(form.icons[villagePin],'textures/ui/frontier/poi_markers/village');
  assert.ok(form.buttons[villagePin].endsWith('\n§f'+MAP_POI_GLYPHS['textures/ui/frontier/poi_markers/trial_chambers']));
- assert.ok(!form.buttons.some(text=>text.startsWith('Trial Chamber\n')));
+ assert.ok(!form.buttons.some(text=>pinText(text).startsWith('Trial Chamber\n')));
  assert.ok(form.buttons.length<layout.pinBase+layout.cells);
  assert.ok(form.text.includes('[JF:province:x:120]'));
  assert.ok(form.text.includes('[JF:province:z:75]'));
@@ -1139,10 +1147,10 @@ test('Diplomacy map line toggles act independently and survive viewport changes'
   assert.doesNotMatch(form.text,/\[JF:province:/);
   assert.ok(zoneIcons(form).length>0);
   for(const index of [...m.zoneEdges.x,...m.zoneEdges.z]){
-   if(form.icons[index])assert.equal(form.buttons[index],'[JF:zone]');
+   if(form.icons[index]?.startsWith('textures/ui/frontier/zone_spans/'))assert.equal(form.buttons[index],'[JF:zone]');
   }
  }
- const markerInfo=form=>form.buttons.slice(m.pinBase,m.pinBase+m.cells).filter(Boolean);
+ const markerInfo=form=>form.buttons.map(pinText).filter(Boolean);
  assert.deepEqual(markerInfo(initial),markerInfo(zones));
  assert.deepEqual(m.xTicks.map(i=>initial.buttons[i]),m.xTicks.map(i=>zones.buttons[i]));
  assert.deepEqual(flags(nether),['','']);
@@ -1168,7 +1176,7 @@ test('The first minus press shows province icons with no capital, and Fit restor
  for(const form of [zoomed,refreshed]){
   const index=form.icons.indexOf(provinceIcon);
   assert.ok(index>=0);
-  assert.equal(form.buttons[index],'Alderwatch\nCapital: None\nCombined Development: 0');
+  assert.equal(pinText(form.buttons[index]),'Alderwatch\nCapital: None\nCombined Development: 0');
   assert.match(form.text,/\[JF:provinceView\]/);
  }
  assert.deepEqual(fitted.icons,initial.icons);

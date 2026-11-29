@@ -247,8 +247,9 @@ test('opening uses cached results; Survey refreshes villagers and nearby biomes'
   await interact({canceled:true},waystone);
   assert.equal(forms.at(-1).heading,'JF_CHARTER|Waystone');
   assert.match(forms.at(-1).text,/\[JF:realm:roads\]/);
-  assert.match(forms.at(-1).text,/\[JF:row:all:0\]/);
-  assert.match(forms.at(-1).text,/\[JF:row:mine:0\]/);
+  const {tags,base}=CHARTER_LAYOUT.realmRows;
+  assert.deepEqual(forms.at(-1).records.slice(base).map(record=>record.slice(0,tags.all.length)),
+    [tags.mine,tags.mine,tags.all,tags.all]);
   assert.doesNotMatch(forms.at(-1).text,/\[JF:(?:tab|research|provinceView):/);
   assert.equal(forms.at(-1).records[0],'[JF:data:overview]Oakfield');
 

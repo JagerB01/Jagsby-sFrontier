@@ -86,7 +86,9 @@ test('the main router uses ordinary panels and matches the road picker only to R
   assert.deepEqual(Object.keys(routes),Object.keys(expected));
   for(const [key,predicate] of Object.entries(expected)){
     const route=routes[key];
-    assert.deepEqual(route,{bindings:[
+    assert.deepEqual(route,{
+      ...(/^(waystone|map)@/.test(key)?{visible:false,enabled:false}:{}),
+      bindings:[
       {binding_name:'#title_text',binding_type:'none'},
       ...['#visible','#enabled'].map(target_property_name=>({
         binding_type:'view',source_property_name:predicate,target_property_name,
@@ -477,52 +479,42 @@ test('Prospecting scrolls all discovered choices with a shared header Survey and
  assert.ok(header.header_survey.offset[0]+header.header_survey.size[0]<=header.header_rename.offset[0]);
  for(const removed of ['biomePrev','biomeNext'])assert.equal(CHARTER_LAYOUT.actions[removed],undefined);
 });
-test('Realm scrolling rows use explicit collection indices and the established column layout',async()=>{
+test('Each Waystone list uses a native factory and a single fixed-height row template',async()=>{
  const ui=await loadUI();
  const {CHARTER_LAYOUT:layout}=await import('../packs/behavior/scripts/charter-layout.js');
- for(const [scopeIndex,scope] of layout.realmRows.scopes.entries()){
+ for(const scope of layout.realmRows.scopes){
   const pane=children(ui['jf_realm_'+scope+'_content']);
   assert.ok(pane['entries@common.scrolling_panel']);assert.equal(pane.prev,undefined);assert.equal(pane.next,undefined);
   const list=ui['jf_realm_'+scope+'_rows'];
-  assert.equal(list.factory,undefined,'Do not reintroduce the broken dynamic factory');
   assert.deepEqual(list.size,[251,'100%c']);
-  const rows=children(list);assert.equal(Object.keys(rows).length,layout.realmRows.limit);
-  for(const slot of [0,1,39,layout.realmRows.limit-1]){
-   const row=rows['row'+slot],fields=children(row);
-   assert.equal(row.type,'panel');assert.ok(row.bindings.some(binding=>binding.target_property_name==='#visible'&&binding.source_property_name.includes('[JF:row:'+scope+':'+slot+']')));
-   const base=layout.realmRows.base+slot*layout.realmRows.stride+scopeIndex*8;
-   for(const [field,offset] of [['name',0],['owner',1],...(scope==='roads'?[['distance',2],['cost',3],['time',5]]:[['coordinates',2],['distance',3],['development',4],['status',5]])]){
-    const wrapper=fields[field];assert.equal(wrapper.type,'stack_panel');assert.equal(wrapper.collection_name,'form_buttons');
-    const record=Object.values(wrapper.controls[0])[0];assert.equal(record.collection_index,base+offset);
-    const raw=ui['jf_realm_'+scope+'_'+field];assert.equal(raw.text,'#form_button_text');
-    assert.equal(raw.bindings.some(binding=>binding.binding_type==='view'),false);
-   }
-   assert.equal(Object.values(fields.icon.controls[0])[0].collection_index,base);
-   if(scope==='roads'){
-    assert.deepEqual(row.size,[251,33]);
-    assert.equal(Object.values(fields.tier_icon.controls[0])[0].collection_index,base+6);
-    assert.equal(Object.values(fields.travel.controls[0])[0].collection_index,base+7);
-    assert.equal(fields.travel_disabled,undefined);
-    assert.ok(fields.travel.bindings.some(binding=>binding.source_property_name?.includes('[JF:travel:roads:'+slot+']')));
-    assert.ok(fields.name.offset[0]<fields.distance.offset[0]);assert.ok(fields.distance.offset[0]<fields.cost.offset[0]);
-    assert.ok(fields.cost.offset[0]<fields.tier_icon.offset[0]);assert.ok(fields.tier_icon.offset[0]<fields.travel.offset[0]);
-    assert.equal(fields.current_icon,undefined);assert.equal(fields.next_icon,undefined);
-   }else{
-    assert.equal(fields.coordinates.offset[1],fields.name.offset[1]);assert.equal(fields.owner.offset[1],fields.distance.offset[1]);
-    assert.equal(Object.values(fields.directory_action.controls[0])[0].collection_index,base+6);
-    assert.ok(fields.directory_action.bindings.some(binding=>binding.source_property_name?.includes('[JF:directoryAction:'+scope+':'+slot+']')));
-   }
+  assert.equal(list.type,'stack_panel');assert.equal(list.collection_name,'form_buttons');
+  assert.equal(list.controls,undefined);
+  assert.deepEqual(list.factory,{name:'buttons',control_ids:{button:`jagsby_frontier.jf_realm_${scope}_row`}});
+  assert.deepEqual(list.bindings,[{
+   binding_name:'#form_button_contents',binding_name_override:'#collection_length',binding_condition:'always_when_visible',
+  }]);
+  const road=scope==='roads';
+  const row=ui['jf_realm_'+scope+'_row'],fields=children(row);
+  assert.equal(row.type,'panel');assert.deepEqual(row.size,[251,road?33:32]);
+  assert.ok(row.bindings.some(b=>b.target_property_name==='#visible'&&b.source_property_name.includes(layout.realmRows.tags[scope])));
+  assert.doesNotMatch(JSON.stringify(row),/collection_index|grid_item_template|maximum_grid_items/);
+  for(const [field,index] of [['name',0],['owner',1],...(road?[['distance',2],['cost',3],['time',5]]:[['coordinates',2],['distance',3],['development',4],['status',5]])]){
+   const value=fields[field];
+   const start=layout.realmRows.tags[scope].length+2+layout.realmRows.fieldWidths.slice(0,index).reduce((sum,n)=>sum+n,0);
+   const stop=start+layout.realmRows.fieldWidths[index];
+   assert.equal(value.text,'#text');
+   assert.ok(value.bindings.some(b=>b.source_property_name===`(('%.${stop}s' * #form_button_text) - ('%.${start}s' * #form_button_text))`));
+   assert.ok(value.offset[1]+value.size[1]<=row.size[1]);
   }
-  const button=template(ui,scope==='roads'?'jf_realm_travel':'jf_realm_directory_action_'+scope);
-  const faces=children(button);
+  const actionName=road?'jf_realm_travel':'jf_realm_directory_action_'+scope;
+  const action=template(ui,actionName),faces=children(action);
   assert.deepEqual(Object.keys(faces),['default','hover','pressed','caption']);
   for(const state of ['default','hover','pressed']){
-   assert.equal(faces[state].type,'image');
-   assert.equal(faces[state].controls,undefined);
+   assert.equal(faces[state].type,'image');assert.equal(faces[state].controls,undefined);
   }
   const {caption}=faces;
   assert.equal(caption.text_alignment,'center');assert.deepEqual(caption.offset,[0,0]);
-  assert.equal(caption.text,scope==='roads'?'Travel':'#form_button_text');
+  assert.equal(caption.text,road?'Travel':'#text');
  }
 });
 
@@ -687,49 +679,30 @@ test('Fresh tab groups have exactly one selected default and refresh markers sel
 });
 
 test('Road bars label Travel Cost and Road, with the countdown beneath the tier icon',async()=>{
- const ui=await loadUI(),row=children(ui.jf_realm_roads_rows).row0,fields=children(row);
+ const ui=await loadUI(),row=ui.jf_realm_roads_row,fields=children(row);
  assert.equal(fields.cost_label.text,'Travel Cost');assert.equal(fields.road_label.text,'Road');
  assert.deepEqual(row.size,[251,33]);assert.deepEqual(fields.cost.size,[44,12]);
- assert.ok(fields.road_label.offset[1]+fields.road_label.size[1]<=fields.tier_icon.offset[1]);
- assert.ok(fields.time.offset[1]>=fields.tier_icon.offset[1]+fields.tier_icon.size[1]);
+ assert.ok(fields.road_label.offset[1]+fields.road_label.size[1]<=fields.tier_trail.offset[1]);
+ assert.ok(fields.time.offset[1]>=fields.tier_trail.offset[1]+fields.tier_trail.size[1]);
  assert.ok(fields.time.offset[1]+fields.time.size[1]<=row.size[1]);
 });
 
 test('Road heading and enlarged icon are centered between price and Travel with no tier caption',async()=>{
- const ui=await loadUI(),row=children(ui.jf_realm_roads_rows).row0,fields=children(row);
- const left=fields.cost.offset[0]+fields.cost.size[0],right=fields.travel.offset[0],center=(left+right)/2;
+ const ui=await loadUI(),row=ui.jf_realm_roads_row,fields=children(row);
+ const left=fields.cost.offset[0]+fields.cost.size[0],right=fields['travel@jagsby_frontier.jf_realm_travel'].offset[0],center=(left+right)/2;
  assert.equal(fields.road_label.offset[0]+fields.road_label.size[0]/2,center);
- assert.equal(fields.tier_icon.offset[0]+fields.tier_icon.size[0]/2,center);
- assert.deepEqual(fields.tier_icon.size,[20,20]);assert.deepEqual(ui.jf_realm_road_tier_icon.size,[20,20]);
+ assert.equal(fields.tier_trail.offset[0]+fields.tier_trail.size[0]/2,center);
+ assert.deepEqual(fields.tier_trail.size,[20,20]);
  assert.equal(fields.status,undefined);assert.equal(ui.jf_realm_roads_status,undefined);
- assert.ok(fields.road_label.offset[1]+fields.road_label.size[1]<=fields.tier_icon.offset[1]);
- assert.ok(fields.tier_icon.offset[1]+fields.tier_icon.size[1]<=fields.time.offset[1]);
-});
-
-test('Realm lists use ordinary fixed-height rows without native grids or custom allocation bindings',async()=>{
- const ui=await loadUI(),{CHARTER_LAYOUT:layout}=await import('../packs/behavior/scripts/charter-layout.js');
- for(const scope of layout.realmRows.scopes){
-  const list=ui['jf_realm_'+scope+'_rows'];assert.equal(list.type,'stack_panel');
-  for(const [key,row]of Object.entries(children(list))){
-   const marker=`[JF:row:${scope}:${Number(key.slice(3))}]`;
-   assert.equal(row.type,'panel');assert.equal(row.grid_item_template,undefined);
-   assert.equal(row.collection_name,undefined);assert.equal(row.maximum_grid_items,undefined);
-   assert.equal(row.size[1],scope==='roads'?33:32);
-   assert.equal(row.button_mappings,undefined);
-   assert.ok(row.bindings.some(b=>b.source_control_name==='jf_waystone_state'&&b.target_property_name==='#visible'&&b.source_property_name.includes(marker)));
-   const fields=children(row);
-   for(const field of ['icon','name','owner',...(scope==='roads'?['distance','cost','time','tier_icon','travel']:['coordinates','distance','development','status','directory_action'])]){
-    assert.ok(fields[field].offset[1]+fields[field].size[1]<=row.size[1],`${scope} ${field} must fit`);
-   }
-  }
- }
+ assert.ok(fields.road_label.offset[1]+fields.road_label.size[1]<=fields.tier_trail.offset[1]);
+ assert.ok(fields.tier_trail.offset[1]+fields.tier_trail.size[1]<=fields.time.offset[1]);
 });
 
 test('Waystone lists scroll independently of focus and only their real actions are selectable',async()=>{
  const ui=await loadUI(),{CHARTER_LAYOUT:layout}=await import('../packs/behavior/scripts/charter-layout.js');
  const nativeRecord=scope=>Object.values(scope.controls[0])[0];
  const tabs=children(ui.jf_realm_content);
- for(const [scopeIndex,scope]of layout.realmRows.scopes.entries()){
+ for(const scope of layout.realmRows.scopes){
   const scroll=children(ui['jf_realm_'+scope+'_content'])['entries@common.scrolling_panel'];
   assert.equal(scroll.$scrolling_content,'jagsby_frontier.jf_realm_'+scope+'_rows');
   assert.deepEqual(scroll.$scrolling_pane_size,['100%','100%']);
@@ -739,23 +712,20 @@ test('Waystone lists scroll independently of focus and only their real actions a
   assert.deepEqual(scroll.$scrolling_panel_base_button_mappings.map(mapping=>[mapping.from_button_id,mapping.to_button_id]),
    [['button.turn_up','button.scroll_up'],['button.turn_down','button.scroll_down']]);
   assert.equal(tabs['jf_realm_tab_'+scope].focus_change_down,undefined);
-  const rows=children(ui['jf_realm_'+scope+'_rows']);
-  for(let slot=0;slot<layout.realmRows.limit;slot++){
-   const row=rows['row'+slot],fields=children(row);
-   assert.equal(row.type,'panel');
-   for(const property of ['focus_identifier','focus_enabled','hover_enabled','default_control','hover_control','button_mappings']){
-    assert.equal(row[property],undefined,scope+' rows must be display-only');
-   }
-   assert.equal(fields.tier_action,undefined);
-   assert.equal(fields.travel_disabled,undefined);
-   for(const field of ['surface','icon','name','owner','tier_icon']){
-    if(fields[field])assert.equal(fields[field].button_mappings,undefined);
-   }
-   const action=nativeRecord(fields[scope==='roads'?'travel':'directory_action']);
-   assert.equal(action.focus_change_left,'jf_realm_focus_'+scope);
-   assert.equal(action.focus_change_up,undefined);
-   const base=layout.realmRows.base+slot*layout.realmRows.stride+scopeIndex*8;
-   assert.equal(action.collection_index,base+(scope==='roads'?7:6));
+  const row=ui['jf_realm_'+scope+'_row'],fields=children(row);
+  for(const property of ['focus_identifier','focus_enabled','hover_enabled','default_control','hover_control','button_mappings']){
+   assert.equal(row[property],undefined,scope+' rows must be display-only');
+  }
+  for(const [name,field] of Object.entries(fields)){
+   if(!/^(travel|directory_action)@/.test(name))assert.equal(field.button_mappings,undefined);
+  }
+  const actionKey=scope==='roads'?'travel@jagsby_frontier.jf_realm_travel':
+   `directory_action@jagsby_frontier.jf_realm_directory_action_${scope}`;
+  const action=fields[actionKey];
+  assert.equal(action.focus_change_left,'jf_realm_focus_'+scope);
+  assert.equal(action.collection_index,undefined,'The native factory supplies the action index');
+  for(const target of ['#visible','#enabled']){
+   assert.ok(action.bindings.some(binding=>binding.target_property_name===target&&binding.source_property_name.endsWith(" = '1')")));
   }
  }
  const action=template(ui,'jf_realm_travel');

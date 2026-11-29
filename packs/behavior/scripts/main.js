@@ -6,14 +6,14 @@ import { sampleTradingRanks } from "./villager-trade-bridge.js";
 import { CHARTER_LAYOUT } from "./charter-layout.js";
 import { settlementName, biomeName, powerValue, tradeRouteSummary, developmentRateText } from "./settlement-overview.js";
 import { settlementTier } from "./settlement-tiers.js";
-import { ownerName, ownerRecord, claimSettlement, settlementDirectory, directoryRoadState } from "./settlement-realm.js";
+import { ownerName, ownerRecord, claimSettlement, settlementDirectory, directoryRoadState, waystoneRowRecord } from "./settlement-realm.js";
 import { displayMenu } from "./menu-display.js";
 import { GUARD_HORSE, isFrontierGuard, isTownGuard, joinGuardSquad, removeGuardFromSquad, replaceGuardInSquad, townGuardLimit } from "./frontier-guards.js";
 import { startVillagerGuards } from "./villager-guards.js";
 import { GUARD_COLORS, handleGuardEgg, playerGuardColor, refreshGuardColor, selectGuardColor } from "./guard-colors.js";
 import { isTownPatrol, nearestTownPost, townGuardPatrol, townGuardSettlement } from "./town-guard-posts.js";
 import { fillTownGuardSlot, recordTownGuardDeath, retireTownGuards, validateTownGuard } from "./town-watch.js";
-import { mapSnapshot, moveMap, mapDetails, mapProvinceMarkers, mapZoneEdges } from "./settlement-map.js";
+import { mapSnapshot, moveMap, mapDetails, mapPinRecord, mapProvinceMarkers, mapZoneEdges } from "./settlement-map.js";
 import { PROVINCE_SIZE, capitalStatus, designateCapital, provinceDevelopment, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
 import { provincialPatrols } from "./provincial-patrols.js";
 import { atStation, bindStation, clearStation, isSettlementStation, MAP_TABLE, WAYSTONE } from "./settlement-stations.js";
@@ -336,8 +336,8 @@ function openWaystone(player,vId,scope='roads',station){
   const roadView=roadNetworkOverview(s,v);
   const directoryIcons=new Map(),handlers=new Map();
   records[data.overview]=`[JF:data:overview]${v.name}`;
-  records[data.roadSummary]=`[JF:data:roadSummary]${roadView.summary}`;
-  records[data.roadDetails]=`[JF:data:roadDetails]${roadView.rows.length?'':roadView.details}`;
+  records[layout.roadSummary]=`[JF:data:roadSummary]${roadView.summary}`;
+  records[layout.roadDetails]=`[JF:data:roadDetails]${roadView.rows.length?'':roadView.details}`;
   const realmMarkers=[];
   if(v.roads&&(roadView.rows.length||all.rows.some(row=>row.canEstablishRoad))){
    realmMarkers.push('[JF:manageRoads]');
@@ -348,26 +348,23 @@ function openWaystone(player,vId,scope='roads',station){
   if(lists.some(rows=>rows.length>layout.limit)){
    player.sendMessage(`§cRealm lists exceed this pack's ${layout.limit}-row layout. Increase the Realm row limit and rebuild the pack; no settlements have been removed.`);return;
   }
-  const put=(index,values)=>{while(records.length<index+values.length)records.push('');values.forEach((value,offset)=>records[index+offset]=String(value??''));};
-  lists.forEach((rows,scopeIndex)=>rows.forEach((row,slot)=>{
-   const scope=layout.scopes[scopeIndex],base=layout.base+slot*layout.stride+scopeIndex*8;
-   realmMarkers.push(`[JF:row:${scope}:${slot}]`);
+  lists.forEach((rows,scopeIndex)=>rows.forEach(row=>{
+   const scope=layout.scopes[scopeIndex],index=records.length;
    if(scope!=='roads'){
     const sending=Boolean(row.sendRoadId&&row.sendRoadId===activeRoute);
     const canSend=Boolean(row.sendRoadId&&!sending);
     const action=row.canEstablishRoad?'Establish\nRoad':canSend?'Send Route':'';
-    put(base,[row.name,row.owner,row.coordinates,row.distanceText,row.development,sending?'Sending':action?'':row.roadStatus,action,'']);
-    directoryIcons.set(base,row.icon);
-    if(action)realmMarkers.push(`[JF:directoryAction:${scope}:${slot}]`);
-    if(row.canEstablishRoad)handlers.set(base+6,()=>establishDirectoryRoad(player,vId,row.id,0,scope,station));
-    if(canSend)handlers.set(base+6,()=>changeTradeRoute(player,vId,row.sendRoadId,scope,station));
+    const fields=[row.name,row.owner,row.coordinates,row.distanceText,row.development,sending?'Sending':action?'':row.roadStatus,action];
+    records.push(waystoneRowRecord(layout,scope,fields,action));
+    directoryIcons.set(index,row.icon);
+    if(row.canEstablishRoad)handlers.set(index,()=>establishDirectoryRoad(player,vId,row.id,0,scope,station));
+    else if(canSend)handlers.set(index,()=>changeTradeRoute(player,vId,row.sendRoadId,scope,station));
    }else{
-    put(base,[row.name,row.owner,row.distance,row.cost==='Unavailable'?'—':row.cost,'',row.time,'','']);
-    directoryIcons.set(base,row.villageTexture);
-    directoryIcons.set(base+6,row.nextTexture||row.texture);
+    const fields=[row.name,row.owner,row.distance,row.cost==='Unavailable'?'—':row.cost,'',row.time,''];
+    records.push(waystoneRowRecord(layout,scope,fields,row.canTravel,row.nextTexture||row.texture));
+    directoryIcons.set(index,row.villageTexture);
     if(row.canTravel){
-     realmMarkers.push(`[JF:travel:roads:${slot}]`);
-     handlers.set(base+7,()=>travelRoad(player,vId,row.roadId,station));
+     handlers.set(index,()=>travelRoad(player,vId,row.roadId,station));
     }
    }
   }));
@@ -388,17 +385,10 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station){
   let spawn=null;
   try{spawn=world.getDefaultSpawnLocation();}catch(error){console.warn(`Frontier map spawn: ${error}`);}
   const snapshot=mapSnapshot(villages,requested,selectedId,spawn,readSurveyedPois(world),provinces),layout=CHARTER_LAYOUT.settlementMap;
-  // Fixed controls come first. Stop sending pin records after the last
-  // occupied cell unless optional zone line records follow the pins.
+  // Fixed controls and optional zone edges come before the occupied cells.
   const records=Array(layout.pinBase).fill('');
   records[layout.headerName]=`[JF:data:overview]${villages[vid]?.name||'Diplomacy Map'}`;
   const textures=new Map();
-  snapshot.cells.forEach(([point],cell)=>{
-   if(!point)return;
-   const index=layout.pinBase+cell;
-   records[index]=mapDetails(point);
-   textures.set(index,point.texture);
-  });
   const labels={back:'Close',fit:'Fit',zoomOut:'-',zoomIn:'+',west:'<',east:'>',north:'N',south:'S',dimension:'Dimension',refresh:'Refresh'};
   if(station&&vid&&snapshot.viewport.dimension==='minecraft:overworld'
      &&capitalStatus({villages,provinces},vid,player.id).province?.capitalId===vid)labels.poiTravel='POI Travel';
@@ -421,6 +411,11 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station){
    records[index]='[JF:zone]';
    textures.set(index,`textures/ui/frontier/zone_spans/${axis}_${start}_${end}`);
   }
+  snapshot.cells.forEach(([point],cell)=>{
+   if(!point)return;
+   textures.set(records.length,point.texture);
+   records.push(mapPinRecord(point,cell,layout));
+  });
   const body=(snapshot.provinceView?'[JF:provinceView]':'')+mapProvinceMarkers(snapshot,layout.width,layout.height);
   const form=new ActionFormData().title(pageTitle('SettlementMap')).body(body);
   for(let index=0;index<records.length;index++){
