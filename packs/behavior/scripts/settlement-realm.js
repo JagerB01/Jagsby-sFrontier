@@ -38,22 +38,7 @@ export function settlementDirectory(villages, player, requestedPage = 0, mine = 
  return {count:settlements.length,rows,empty:mine?'You do not own any settlements yet.':'No settlements registered.'};
 }
 
-function menuField(value, width) {
- let text='',remaining=width;
- for(const character of String(value??'')){
-  const point=character.codePointAt(0);
-  const bytes=point<=0x7f?1:point<=0x7ff?2:point<=0xffff?3:4;
-  if(bytes>remaining)break;
-  text+=character;
-  remaining-=bytes;
- }
- // Formatting resets fill most padding without widening the visible text.
- return text+'§r'.repeat(Math.floor(remaining/3))+' '.repeat(remaining%3);
-}
-
-export function waystoneRowRecord(layout,scope,fields,action,roadTexture) {
+export function waystoneRowRecord(layout,scope,text,action,roadTexture) {
  const tier=roadTexture?.split('/').pop();
- const code=layout.roadTiers.indexOf(tier)+1;
- return layout.tags[scope]+code+(action?'1':'0')+
-  layout.fieldWidths.map((width,index)=>menuField(fields[index],width)).join('');
+ return layout.tags[scope]+(layout.actions[action]??'')+(layout.roadTiers[tier]??'')+text;
 }

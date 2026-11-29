@@ -11,21 +11,27 @@ function realmRows(form,scope){
  const tag=realmLayout.tags[scope];
  return form.buttons.flatMap((record,index)=>{
   if(!record.startsWith(tag))return [];
-  let offset=tag.length+2;
-  const data=Buffer.from(record);
-  const fields=realmLayout.fieldWidths.map(width=>{
-   const field=data.subarray(offset,offset+width).toString('utf8').replace(/(?:§r)* *$/,'');
-   offset+=width;
-   return field;
-  });
-  const roadTier=realmLayout.roadTiers[Number(record[tag.length])-1];
-  return [{index,fields,roadTier,action:record[tag.length+1]==='1',icon:form.icons[index]}];
+  const action=Object.keys(realmLayout.actions).find(key=>record.includes(realmLayout.actions[key]));
+  const roadTier=Object.keys(realmLayout.roadTiers).find(key=>record.includes(realmLayout.roadTiers[key]));
+  const text=[tag,...Object.values(realmLayout.actions),...Object.values(realmLayout.roadTiers)]
+   .reduce((value,marker)=>value.replace(marker,''),record);
+  const [heading,owner,location,detail,time='']=text.split('\n');
+  const name=heading.replace(/^§e|§r$/g,'');
+  const [coordinates,distance]=location.split(' · ');
+  const [development,status='']=detail.replace('Development ','').split(' · ');
+  const actionLabel={send:'Send Route',establish:'Establish\nRoad'}[action]||'';
+  const fields=scope==='roads'
+   ?[name,owner,location.replace('Distance: ',''),detail.replace('Travel cost: ',''),'',time,'']
+   :[name,owner,coordinates,distance,development,status,actionLabel];
+  return [{index,fields,roadTier,action:Boolean(action),icon:form.icons[index]}];
  });
 }
 const mapLayout=CHARTER_LAYOUT.settlementMap;
-const {marker:pinMarker,columnBits,rowBits,edgeBits,tooltipBits}=mapLayout.pin;
-const pinPrefixLength=pinMarker.length+columnBits.length+rowBits.length+edgeBits.length+tooltipBits.length;
-const pinText=record=>record.startsWith(pinMarker)?record.slice(pinPrefixLength):'';
+const {point:pinMarker,province:provincePinMarker,tagLength,xBits,zBits,edgeBits,tooltipBits}=mapLayout.item;
+const itemPrefixLength=tagLength+xBits.length+zBits.length+edgeBits.length+tooltipBits.length;
+const pinText=record=>record.startsWith(pinMarker)||record.startsWith(provincePinMarker)?record.slice(itemPrefixLength):'';
+const mapOverlays=(form,kind)=>form.buttons.filter(record=>
+ Object.values(mapLayout.item.lines[kind]).some(tag=>record.startsWith(tag)));
 const hour=3600000;
 const fresh=(now=0)=>R.migrateResearch({productionVersion:2,developmentVersion:2,villages:{},global:{},stock:{},roads:{},economyAt:now});
 const reload=s=>R.migrateResearch(JSON.parse(JSON.stringify(s)));
@@ -1008,7 +1014,7 @@ test('Spawn hover record and tier textures are shipped as inert map data without
  assert.equal(f.icons[spawnIndex],'textures/ui/frontier/map_markers/world_spawn');
  const index=f.buttons.findIndex((text,i)=>i>=m.pinBase&&i<m.pinBase+m.cells&&text.includes('City'));
  assert.ok(index>=0);assert.equal(f.icons[index],'textures/ui/frontier/poi_markers/village');
- assert.equal(f.buttons.length,m.pinBase+2);assert.equal(m.bounds,undefined);
+ assert.equal(f.buttons.length,m.pinBase+mapOverlays(f,'province').length+2);assert.equal(m.bounds,undefined);
  assert.deepEqual(h.read(),before);
 });
 
@@ -1027,8 +1033,7 @@ test('The Diplomacy form sends clustered icons in the village tooltip and ships 
  assert.ok(form.buttons[villagePin].endsWith('\n§f'+MAP_POI_GLYPHS['textures/ui/frontier/poi_markers/trial_chambers']));
  assert.ok(!form.buttons.some(text=>pinText(text).startsWith('Trial Chamber\n')));
  assert.ok(form.buttons.length<layout.pinBase+layout.cells);
- assert.ok(form.text.includes('[JF:province:x:120]'));
- assert.ok(form.text.includes('[JF:province:z:75]'));
+ assert.ok(mapOverlays(form,'province').length>0);
  h.api.openSettlementMap(h.player,'a',{dimension:'minecraft:nether',x:0,z:0,span:4096});
  assert.equal(h.forms.at(-1).text,'');
 });
@@ -1135,19 +1140,21 @@ test('Diplomacy map line toggles act independently and survive viewport changes'
  const [initial,both,zones,panned,refreshed,fitted,nether,returned,neither]=h.forms;
  const flags=form=>[form.buttons[m.provinceLines],form.buttons[m.zoneLines]];
  assert.deepEqual(flags(initial),['Province Lines: On','Zone Lines: Off']);
- assert.match(initial.text,/\[JF:province:/);
+ assert.ok(mapOverlays(initial,'province').length>0);
  const zoneIcons=form=>form.icons.filter(icon=>icon?.startsWith('textures/ui/frontier/zone_spans/'));
  assert.equal(zoneIcons(initial).length,0);
  assert.ok(initial.buttons.length<m.pinBase+m.cells);
  assert.deepEqual(flags(both),['Province Lines: On','Zone Lines: On']);
- assert.match(both.text,/\[JF:province:/);
+ assert.deepEqual(mapOverlays(initial,'province'),mapOverlays(both,'province'));
  assert.deepEqual(zoneIcons(both),['textures/ui/frontier/zone_spans/x_0_25']);
  for(const form of [zones,panned,refreshed,fitted,returned]){
   assert.deepEqual(flags(form),['Province Lines: Off','Zone Lines: On']);
-  assert.doesNotMatch(form.text,/\[JF:province:/);
+  assert.deepEqual(mapOverlays(form,'province'),[]);
   assert.ok(zoneIcons(form).length>0);
-  for(const index of [...m.zoneEdges.x,...m.zoneEdges.z]){
-   if(form.icons[index]?.startsWith('textures/ui/frontier/zone_spans/'))assert.equal(form.buttons[index],'[JF:zone]');
+  const zoneRecords=mapOverlays(form,'zone');
+  assert.equal(zoneRecords.length,zoneIcons(form).length);
+  for(const [index,icon] of form.icons.entries()){
+   if(icon?.startsWith('textures/ui/frontier/zone_spans/'))assert.ok(zoneRecords.includes(form.buttons[index]));
   }
  }
  const markerInfo=form=>form.buttons.map(pinText).filter(Boolean);

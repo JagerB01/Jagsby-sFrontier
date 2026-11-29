@@ -39,89 +39,28 @@ export const CHARTER_LAYOUT = {
     "poiTravel": 26,
     "headerName": 27,
     "pinBase": 28,
-    "pin": {
-      "marker": "[pin]",
-      "columnBits": "ABCDEF",
-      "rowBits": "GHIJK",
-      "edgeBits": "LMNO",
-      "tooltipBits": "PQ",
+    "item": {
+      "point": "[pin]",
+      "province": "[prv]",
+      "tagLength": 5,
+      "lines": {
+        "province": {
+          "x": "[pxl]",
+          "z": "[pzl]"
+        },
+        "zone": {
+          "x": "[zxl]",
+          "z": "[zzl]"
+        }
+      },
+      "xBits": "ABCDEFGH",
+      "zBits": "IJKLMNOP",
+      "edgeBits": "QRST",
+      "tooltipBits": "UV",
       "cellSize": 6,
       "artSize": 16,
       "tooltipWidth": 108,
       "tooltipGap": 4
-    },
-    "zoneEdges": {
-      "x": [
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52,
-        53,
-        54,
-        55,
-        56,
-        57,
-        58,
-        59,
-        60,
-        61,
-        62,
-        63,
-        64,
-        65,
-        66,
-        67,
-        68
-      ],
-      "z": [
-        69,
-        70,
-        71,
-        72,
-        73,
-        74,
-        75,
-        76,
-        77,
-        78,
-        79,
-        80,
-        81,
-        82,
-        83,
-        84,
-        85,
-        86,
-        87,
-        88,
-        89,
-        90,
-        91,
-        92,
-        93,
-        94
-      ]
     }
   },
   "data": {
@@ -418,19 +357,15 @@ export const CHARTER_LAYOUT = {
       "all": "[JF:A]",
       "roads": "[JF:R]"
     },
-    "fieldWidths": [
-      96,
-      72,
-      40,
-      26,
-      12,
-      36,
-      24
-    ],
-    "roadTiers": [
-      "trail",
-      "road",
-      "highway"
-    ]
+    "actions": {
+      "travel": "[JF:travel]",
+      "establish": "[JF:establish]",
+      "send": "[JF:send]"
+    },
+    "roadTiers": {
+      "trail": "[JF:tier:trail]",
+      "road": "[JF:tier:road]",
+      "highway": "[JF:tier:highway]"
+    }
   }
 };

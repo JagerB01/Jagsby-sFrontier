@@ -13,7 +13,7 @@ import { startVillagerGuards } from "./villager-guards.js";
 import { GUARD_COLORS, handleGuardEgg, playerGuardColor, refreshGuardColor, selectGuardColor } from "./guard-colors.js";
 import { isTownPatrol, nearestTownPost, townGuardPatrol, townGuardSettlement } from "./town-guard-posts.js";
 import { fillTownGuardSlot, recordTownGuardDeath, retireTownGuards, validateTownGuard } from "./town-watch.js";
-import { mapSnapshot, moveMap, mapDetails, mapPinRecord, mapProvinceMarkers, mapZoneEdges } from "./settlement-map.js";
+import { mapSnapshot, moveMap, mapDetails, mapPinRecord, mapLineRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
 import { PROVINCE_SIZE, capitalStatus, designateCapital, provinceDevelopment, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
 import { provincialPatrols } from "./provincial-patrols.js";
 import { atStation, bindStation, clearStation, isSettlementStation, MAP_TABLE, WAYSTONE } from "./settlement-stations.js";
@@ -353,15 +353,18 @@ function openWaystone(player,vId,scope='roads',station){
    if(scope!=='roads'){
     const sending=Boolean(row.sendRoadId&&row.sendRoadId===activeRoute);
     const canSend=Boolean(row.sendRoadId&&!sending);
-    const action=row.canEstablishRoad?'Establish\nRoad':canSend?'Send Route':'';
-    const fields=[row.name,row.owner,row.coordinates,row.distanceText,row.development,sending?'Sending':action?'':row.roadStatus,action];
-    records.push(waystoneRowRecord(layout,scope,fields,action));
+    const action=row.canEstablishRoad?'establish':canSend?'send':'';
+    const status=sending?'Sending':action?'':row.roadStatus;
+    const text=`§e${row.name}§r\n${row.owner}\n${row.coordinates} · ${row.distanceText}\nDevelopment ${row.development}`+
+     (status?` · ${status.replaceAll('\n',' ')}`:'');
+    records.push(waystoneRowRecord(layout,scope,text,action));
     directoryIcons.set(index,row.icon);
     if(row.canEstablishRoad)handlers.set(index,()=>establishDirectoryRoad(player,vId,row.id,0,scope,station));
     else if(canSend)handlers.set(index,()=>changeTradeRoute(player,vId,row.sendRoadId,scope,station));
    }else{
-    const fields=[row.name,row.owner,row.distance,row.cost==='Unavailable'?'—':row.cost,'',row.time,''];
-    records.push(waystoneRowRecord(layout,scope,fields,row.canTravel,row.nextTexture||row.texture));
+    const cost=row.cost==='Unavailable'?'—':row.cost;
+    const text=`§e${row.name}§r\n${row.owner}\nDistance: ${row.distance}\nTravel cost: ${cost}`+(row.time?`\n${row.time}`:'');
+    records.push(waystoneRowRecord(layout,scope,text,row.canTravel?'travel':'',row.nextTexture||row.texture));
     directoryIcons.set(index,row.villageTexture);
     if(row.canTravel){
      handlers.set(index,()=>travelRoad(player,vId,row.roadId,station));
@@ -406,17 +409,20 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station){
   layout.zTicks.forEach((index,i)=>{
     records[index]=String(Math.round(b.minZ+(b.maxZ-b.minZ)*i/(layout.zTicks.length-1)));
   });
+  for(const {axis,pixel} of mapProvinceLines(snapshot,layout.width,layout.height)){
+   records.push(mapLineRecord('province',axis,pixel,layout));
+  }
   for(const {axis,line,start,end} of mapZoneEdges(snapshot)){
-   const index=layout.zoneEdges[axis][line];
-   records[index]='[JF:zone]';
-   textures.set(index,`textures/ui/frontier/zone_spans/${axis}_${start}_${end}`);
+   const extent=axis==='x'?layout.width:layout.height;
+   textures.set(records.length,`textures/ui/frontier/zone_spans/${axis}_${start}_${end}`);
+   records.push(mapLineRecord('zone',axis,Math.min(line*layout.item.cellSize,extent-1),layout));
   }
   snapshot.cells.forEach(([point],cell)=>{
    if(!point)return;
    textures.set(records.length,point.texture);
    records.push(mapPinRecord(point,cell,layout));
   });
-  const body=(snapshot.provinceView?'[JF:provinceView]':'')+mapProvinceMarkers(snapshot,layout.width,layout.height);
+  const body=snapshot.provinceView?'[JF:provinceView]':'';
   const form=new ActionFormData().title(pageTitle('SettlementMap')).body(body);
   for(let index=0;index<records.length;index++){
    form.button(records[index]??'',textures.get(index));

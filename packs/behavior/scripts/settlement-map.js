@@ -72,11 +72,13 @@ export function mapZoneEdges({viewport,bounds:{minX,maxX,minZ,maxZ}}){
  }
  return [...edges.values()];
 }
-export function mapProvinceMarkers({viewport,bounds},width,height){
- if(viewport.dimension!=='minecraft:overworld'||!viewport.showProvinces)return '';
+export function mapProvinceLines({viewport,bounds},width,height){
+ if(viewport.dimension!=='minecraft:overworld'||!viewport.showProvinces)return [];
  const {minX,maxX,minZ,maxZ}=bounds;
- return provinceLinePixels(minX,maxX,width).map(x=>`[JF:province:x:${x}]`).join('')+
-        provinceLinePixels(minZ,maxZ,height).map(z=>`[JF:province:z:${z}]`).join('');
+ return [
+  ...provinceLinePixels(minX,maxX,width).map(pixel=>({axis:'x',pixel})),
+  ...provinceLinePixels(minZ,maxZ,height).map(pixel=>({axis:'z',pixel})),
+ ];
 }
 function provincePoints(points,state) {
  const provinces=new Map();
@@ -208,19 +210,27 @@ function coordinates(point){
  return `X ${point.x}, Y ${point.y??'?'}, Z ${point.z}`;
 }
 
-// The native factory supplies only occupied cells. The fixed-length ASCII
-// prefix carries placement flags without changing the Unicode tooltip text.
+// Spacers in the native factory read these flags to place each map item.
+function positionFlags(value,names){
+ return [...names].map((name,index)=>value & (1<<index)?name:'_').join('');
+}
+
 export function mapPinRecord(point,cell,layout){
- const {marker,columnBits,rowBits,edgeBits,tooltipBits,cellSize,artSize,tooltipWidth,tooltipGap}=layout.pin;
+ const {xBits,zBits,edgeBits,tooltipBits,cellSize,artSize,tooltipWidth,tooltipGap}=layout.item;
  const col=cell%layout.columns,row=Math.floor(cell/layout.columns);
  const x=col*cellSize,z=row*cellSize;
  const artX=Math.min(layout.width-artSize,Math.max(0,x+(cellSize-artSize)/2));
  const encode=(names,enabled)=>[...names].map((name,index)=>enabled(index)?name:'_').join('');
  const edges=[!col,col===layout.columns-1,!row,row===layout.rows-1];
  const tooltip=[artX+artSize+tooltipGap+tooltipWidth>layout.width,z>=layout.height/2];
- const flags=encode(columnBits,i=>col & (1<<i))+encode(rowBits,i=>row & (1<<i))
+ const flags=positionFlags(x,xBits)+positionFlags(z,zBits)
   +encode(edgeBits,i=>edges[i])+encode(tooltipBits,i=>tooltip[i]);
- return marker+flags+mapDetails(point);
+ return (point.type==='province'?layout.item.province:layout.item.point)+flags+mapDetails(point);
+}
+
+export function mapLineRecord(kind,axis,pixel,{item}){
+ return item.lines[kind][axis]+positionFlags(axis==='x'?pixel:0,item.xBits)
+  +positionFlags(axis==='z'?pixel:0,item.zBits)+'_'.repeat(item.edgeBits.length+item.tooltipBits.length);
 }
 
 export function mapDetails(point){

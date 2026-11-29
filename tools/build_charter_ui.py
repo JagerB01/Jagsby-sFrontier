@@ -848,21 +848,20 @@ def build():
     ui["jf_diplomacy_content"] = {"type": "panel", "size": [257, 158], "controls": diplomacy_controls}
     realm_controls = [research_tab("roads", 0, "realm", "Road Networks"), research_tab("mine", 1, "realm", "My Settlements"), research_tab("all", 2, "realm", "All Settlements")]
     manage_roads_index = 1
-    field_widths = [96, 72, 40, 26, 12, 36, 24]
     realm_layout = {
         "base": 4, "limit": 128, "manageRoads": manage_roads_index, "roadSummary": 2, "roadDetails": 3,
         "scopes": ["mine", "all", "roads"],
         "tags": {"mine": "[JF:M]", "all": "[JF:A]", "roads": "[JF:R]"},
-        "fieldWidths": field_widths, "roadTiers": ["trail", "road", "highway"],
+        "actions": {"travel": "[JF:travel]", "establish": "[JF:establish]", "send": "[JF:send]"},
+        "roadTiers": {tier: f"[JF:tier:{tier}]" for tier in ("trail", "road", "highway")},
     }
     realm_record_bindings = [
         {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
         {"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"},
     ]
 
-    def record_slice(start, width):
-        # Use ASCII tags and fixed byte offsets, matching the server encoder.
-        return f"(('%.{start + width}s' * #form_button_text) - ('%.{start}s' * #form_button_text))"
+    def contains(marker):
+        return f"(not ((#form_button_text - '{marker}') = #form_button_text))"
 
     ui["jf_realm_icon"] = image("frontier/settlement_icons/outpost", [24, 24], layer=8)
     ui["jf_realm_icon"]["keep_ratio"] = True
@@ -880,14 +879,12 @@ def build():
     def row_present(marker):
         return condition("(not ((#form_text - '" + marker + "') = #form_text))", "#form_text")
 
-    def realm_action(name, caption, size, scale=0.7, caption_bindings=None):
+    def realm_action(name, caption, size, scale=0.7):
         width, height = size
         button = copy.deepcopy(GENERATED_CONTROLS["jf_action_rename@common.button"])
         details = {"binding_type": "collection_details", "binding_collection_name": "form_buttons"}
         text = label(caption, [width - 6, height - 6], scale=scale)
         text.update({"text_alignment": "center", "anchor_from": "center", "anchor_to": "center"})
-        if caption_bindings:
-            text.update({"localize": False, "bindings": caption_bindings})
         # Only the artwork changes when the button is hovered or pressed.
         button.update({"size": size, "bindings": [details], "controls": [
             *[control(state, image(button_texture(width, height, state), size))
@@ -897,68 +894,49 @@ def build():
         ui[name + "@common.button"] = button
 
     realm_action("jf_realm_manage_roads", "Manage Roads", [84, 17], scale=0.8)
-    realm_action("jf_realm_travel", "Travel", [43, 22])
     for scope in realm_layout["scopes"]:
         road = scope == "roads"
-        height = 33 if road else 32
+        height = 42
         tag = realm_layout["tags"][scope]
-        tag_end = len(tag)
-        row_present_expr = f"(('%.{tag_end}s' * #form_button_text) = '{tag}')"
-        field_start = tag_end + 2
-        field_specs = [
-            ("name", 0, [32 if road else 33, 2], [56 if road else 76, 12], 0.75, WHEAT),
-            ("owner", 1, [32 if road else 33, 15], [56 if road else 76, 12], 0.65, SILVER),
-        ]
-        if road:
-            field_specs += [
-                ("distance", 2, [91, 15], [38, 12], 0.6, IVORY),
-                ("cost", 3, [132, 15], [44, 12], 0.6, IVORY),
-                ("time", 5, [176, 25], [29, 7], 0.5, SILVER),
-            ]
-        else:
-            field_specs += [
-                ("coordinates", 2, [112, 2], [62, 12], 0.65, IVORY),
-                ("distance", 3, [112, 15], [62, 12], 0.65, IVORY),
-                ("development", 4, [177, 15], [23, 12], 0.65, IVORY),
-                ("status", 5, [201, 4], [47, 24], 0.65, IVORY),
-            ]
+        row_present_expr = contains(tag)
         fields = [
             control("surface", image("frontier/palette_panel", [251, height - 1], color=[0.82, 0.82, 0.82])),
-            control("icon@jagsby_frontier.jf_realm_icon", {"offset": [3, 3]}),
+            control("icon@jagsby_frontier.jf_realm_icon", {"offset": [3, 8]}),
         ]
-        for field, index, offset, size, scale, color in field_specs:
-            start = field_start + sum(field_widths[:index])
-            text = label("#text", size, offset, color, scale)
-            text["localize"] = False
-            text["bindings"] = realm_record_bindings + [view(record_slice(start, field_widths[index]), "#text")]
-            if field in ("status", "time"):
-                text["text_alignment"] = "center"
-            fields.append(control(field, text))
+        markers = [tag, *realm_layout["actions"].values(), *realm_layout["roadTiers"].values()]
+        text_expr = "#form_button_text"
+        for marker in markers:
+            text_expr = f"({text_expr} - '{marker}')"
+        text = label("#text", [141 if road else 165, height - 4], (33, 2), IVORY, 0.65)
+        text.update({"localize": False, "bindings": realm_record_bindings + [view(text_expr, "#text")]})
+        fields.append(control("details", text))
+
         if road:
-            fields.append(control("distance_label", label("Distance", [38, 12], (91, 2), SILVER, 0.6)))
-            fields.append(control("cost_label", label("Travel Cost", [44, 12], (132, 2), SILVER, 0.6)))
-            for code, tier in enumerate(realm_layout["roadTiers"], 1):
-                icon = image("frontier/road_icons/" + tier, [20, 20], (180.5, 5), layer=8)
-                icon["bindings"] = realm_record_bindings + [view(f"({record_slice(tag_end, 1)} = '{code}')")]
+            for tier, marker in realm_layout["roadTiers"].items():
+                icon = image("frontier/road_icons/" + tier, [20, 20], (180.5, 8), layer=8)
+                icon["bindings"] = realm_record_bindings + [view(contains(marker))]
                 fields.append(control("tier_" + tier, icon))
-            title = label("Road", [29, 5], (176, 0), SILVER, 0.6)
+            title = label("Road", [29, 7], (176, 1), SILVER, 0.6)
             title["text_alignment"] = "center"
             fields.append(control("road_label", title))
-            action_template = "jf_realm_travel"
-            action_offset = [205, 5]
-        else:
-            fields.append(control("dev_label", label("Dev", [23, 12], (177, 2), SILVER, 0.65)))
-            action_template = "jf_realm_directory_action_" + scope
-            action_offset = [201, 4]
-            caption = record_slice(field_start + sum(field_widths[:-1]), field_widths[-1])
-            realm_action(action_template, "#text", [47, 24], scale=0.65,
-                         caption_bindings=realm_record_bindings + [view(caption, "#text")])
-        action_present = f"({record_slice(tag_end + 1, 1)} = '1')"
-        fields.append(control(("travel" if road else "directory_action") + "@jagsby_frontier." + action_template, {
-            "anchor_from": "top_left", "anchor_to": "top_left", "offset": action_offset,
-            "focus_change_left": "jf_realm_focus_" + scope,
-            "bindings": realm_record_bindings + [view(action_present, prop) for prop in ("#visible", "#enabled")],
-        }))
+
+        actions = (
+            [("travel", "Travel", [205, 10], [43, 22])]
+            if road else [
+                ("establish", "Establish\nRoad", [201, 9], [47, 24]),
+                ("send", "Send Route", [201, 9], [47, 24]),
+            ]
+        )
+        for action_key, caption, offset, size in actions:
+            action_template = "jf_realm_action_" + action_key
+            if action_template + "@common.button" not in ui:
+                realm_action(action_template, caption, size, scale=0.65)
+            predicate = contains(realm_layout["actions"][action_key])
+            fields.append(control(action_key + "@jagsby_frontier." + action_template, {
+                "anchor_from": "top_left", "anchor_to": "top_left", "offset": offset,
+                "focus_change_left": "jf_realm_focus_" + scope,
+                "bindings": realm_record_bindings + [view(predicate, prop) for prop in ("#visible", "#enabled")],
+            }))
         row_template = "jf_realm_" + scope + "_row"
         ui[row_template] = {
             "type": "panel", "size": [251, height], "controls": fields,

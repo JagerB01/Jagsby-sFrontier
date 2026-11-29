@@ -5,7 +5,12 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.155](downloads/Jagsbys_Frontier_v0.0.155.mcaddon?raw=true)
+[Download Frontier 0.0.156](downloads/Jagsbys_Frontier_v0.0.156.mcaddon?raw=true)
+
+Version 0.0.156 corrects positioning for the dynamic Map Table pins and both
+line overlays. Waystone entries show settlement and road details in a text
+block, with a separate Travel, Establish Road, or Send Route button when the
+action is available. Pins, lines, and rows still come from populated records.
 
 Version 0.0.155 builds Map Table pins and Waystone rows from the entries sent
 by the server. The Map Table sends only occupied pin positions. The Waystone
@@ -584,10 +589,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.155.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.156.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.155_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.156_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and
