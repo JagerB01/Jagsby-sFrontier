@@ -7,6 +7,14 @@ prototype. **This is not a completed implementation of the specification**.
 
 [Download Frontier 0.0.150](downloads/Jagsbys_Frontier_v0.0.150.mcaddon?raw=true)
 
+[Download the 0.0.151 menu timing test](downloads/Jagsbys_Frontier_v0.0.151_Menu_Latency_Test.mcaddon?raw=true).
+In a test copy of the world, time each block from click to visible menu on
+0.0.150, then repeat with both timing test packs enabled. Keep the same blocks,
+device, and pack order. Each block shows its name and “Menu timing test” in the
+diagnostic build. The interaction and form data are identical to 0.0.150, with
+small screens replacing the three regular layouts. Close each screen with X or
+Back. To return to normal menus, switch back to both 0.0.150 packs.
+
 The **Village Charter** opens on Overview and keeps Research, Production, and
 Diplomacy. The **Waystone** opens Road Networks, My Settlements, and All
 Settlements. The **Map Table** opens the Diplomacy Map on Fit. Place the Waystone or
