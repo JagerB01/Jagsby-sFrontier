@@ -12,6 +12,13 @@ a layout template and use simpler tooltips. Waystone actions share one label
 across button states, and Charter buttons drop unused panels. These changes
 reduce the work in the shared menu layout.
 
+[Download the 0.0.153 menu routing test](downloads/Jagsbys_Frontier_v0.0.153_Menu_Routing_Test.mcaddon?raw=true).
+This experimental build uses the full 0.0.152 menus and tries to construct
+only the station screen you open. Use both test packs in a copy of the world.
+Compare the Village Charter, Waystone, and Map Table against 0.0.152 with the
+same pack order. The test changes client routing, and native rendering still
+needs an in-game check.
+
 [Download the 0.0.151 menu timing test](downloads/Jagsbys_Frontier_v0.0.151_Menu_Latency_Test.mcaddon?raw=true).
 In a test copy of the world, time each block from click to visible menu on
 0.0.150, then repeat with both timing test packs enabled. Keep the same blocks,

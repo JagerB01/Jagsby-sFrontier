@@ -56,28 +56,35 @@ def encode(data):
     return (json.dumps(data, indent=2) + "\n").encode()
 
 
-def build():
+def build_variant(baseline_path, output, version, label, description, transform_ui):
     entries = []
-    with zipfile.ZipFile(BASELINE) as baseline:
+    version_name = ".".join(map(str, version))
+    with zipfile.ZipFile(baseline_path) as baseline:
         for name in baseline.namelist():
             with zipfile.ZipFile(io.BytesIO(baseline.read(name))) as pack:
                 files = {path: pack.read(path) for path in pack.namelist()}
             manifest = json.loads(files["manifest.json"])
             header = manifest["header"]
-            assert header["version"] == [0, 0, 150]
-            header["name"] = "Jagsby's Frontier 0.0.151 [Menu Latency Test]"
-            header["description"] = "Timing comparison for the Village Charter, Waystone and Map Table. Based on Frontier 0.0.150."
+            assert header["version"] < version
+            header["name"] = f"Jagsby's Frontier {version_name} [{label}]"
+            header["description"] = description
             for entry in [header, *manifest["modules"], *manifest.get("dependencies", [])]:
                 if "uuid" in entry:
-                    entry["version"] = VERSION
+                    entry["version"] = version
             files["manifest.json"] = encode(manifest)
             if CHARTER_UI in files:
-                ui = probe_ui(json.loads(files[CHARTER_UI]))
+                ui = transform_ui(json.loads(files[CHARTER_UI]))
                 validate_ui(ui, CHARTER_UI)
                 files[CHARTER_UI] = encode(ui)
             entries.append((name, archive(files.items())))
-    OUTPUT.write_bytes(archive(entries))
-    print(f"Built {OUTPUT}")
+    output.write_bytes(archive(entries))
+    print(f"Built {output}")
+
+
+def build():
+    build_variant(BASELINE, OUTPUT, VERSION, "Menu Latency Test",
+                  "Timing comparison for the Village Charter, Waystone and Map Table. Based on Frontier 0.0.150.",
+                  probe_ui)
 
 
 if __name__ == "__main__":
