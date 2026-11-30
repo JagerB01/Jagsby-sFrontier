@@ -862,9 +862,6 @@ def build():
     def contains(marker):
         return f"(not ((#form_button_text - '{marker}') = #form_button_text))"
 
-    def realm_row_view(expression, target="#visible"):
-        return {**view(expression, target, "entry_details"), "resolve_sibling_scope": True}
-
     ui["jf_realm_icon"] = image("frontier/solid", [24, 24], layer=8)
     ui["jf_realm_icon"].pop("texture")
     ui["jf_realm_icon"].update({"visible": False, "keep_ratio": True, "property_bag": {"#texture": ""}})
@@ -912,18 +909,14 @@ def build():
         for marker in markers:
             text_expr = f"({text_expr} - '{marker}')"
         text = label("#text", [141 if road else 165, height - 4], (33, 2), IVORY, 0.65)
-        # Read the factory record on the first open, even while the row is
-        # hidden waiting for its data. All row gates share this local binding.
         text.update({"localize": False, "property_bag": {"#form_button_text": "", "#text": ""},
-                     "bindings": [realm_record_bindings[0],
-                                  {**realm_record_bindings[1], "binding_condition": "always"},
-                                  view(text_expr, "#text")]})
+                     "bindings": [*realm_record_bindings, view(text_expr, "#text")]})
         fields.append(control("entry_details", text))
 
         if road:
             for tier, marker in realm_layout["roadTiers"].items():
                 icon = image("frontier/road_icons/" + tier, [20, 20], (180.5, 8), layer=8)
-                icon.update({"visible": False, "bindings": [realm_row_view(contains(marker))]})
+                icon["bindings"] = [*realm_record_bindings, view(contains(marker))]
                 fields.append(control("tier_" + tier, icon))
             title = label("Road", [29, 7], (176, 1), SILVER, 0.6)
             title["text_alignment"] = "center"
@@ -944,13 +937,14 @@ def build():
             fields.append(control(action_key + "@jagsby_frontier." + action_template, {
                 "anchor_from": "top_left", "anchor_to": "top_left", "offset": offset,
                 "focus_change_left": "jf_realm_focus_" + scope,
-                "visible": False, "enabled": False,
-                "bindings": [realm_record_bindings[0], *[realm_row_view(predicate, prop) for prop in ("#visible", "#enabled")]],
+                "bindings": [*realm_record_bindings, *[view(predicate, prop) for prop in ("#visible", "#enabled")]],
             }))
         row_template = "jf_realm_" + scope + "_row"
         ui[row_template] = {
-            "type": "panel", "size": [251, height], "visible": False, "controls": fields,
-            "bindings": [realm_row_view(row_present_expr)],
+            "type": "panel", "size": [251, height], "controls": fields,
+            # A factory item must test its own record. Reading a child of a
+            # hidden row can leave the whole row hidden on the first screen.
+            "bindings": [*realm_record_bindings, view(row_present_expr)],
         }
         ui["jf_realm_" + scope + "_rows"] = {
             "type": "stack_panel", "orientation": "vertical", "size": [251, "100%c"],
@@ -1083,7 +1077,7 @@ def build():
         elif isinstance(value, list):
             for child in value: bind_static_list_state(child, provider)
     for key, value in ui.items():
-        if key == "jf_waystone" or (key.startswith("jf_realm_") and not key.endswith("_row")):
+        if key == "jf_waystone" or key.startswith("jf_realm_"):
             bind_static_list_state(value, "jf_waystone_state")
         elif key.startswith(("jf_prospect_", "jf_prospecting_", "jf_data_prospectInfo", "jf_action_prospectSelect")):
             bind_static_list_state(value, "jf_menu_state")

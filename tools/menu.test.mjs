@@ -542,17 +542,19 @@ test('Each Waystone list uses a native factory and a single fixed-height row tem
   const road=scope==='roads';
   const row=ui['jf_realm_'+scope+'_row'],fields=children(row);
   assert.equal(row.type,'panel');assert.deepEqual(row.size,[251,42]);
-  assert.equal(row.visible,false,'Do not draw slots before their records arrive');
-  assert.deepEqual(row.bindings,[{
+  const recordBindings=[
+   {binding_type:'collection_details',binding_collection_name:'form_buttons'},
+   {binding_name:'#form_button_text',binding_type:'collection',binding_collection_name:'form_buttons'},
+  ];
+  assert.deepEqual(row.bindings,[...recordBindings,{
    binding_type:'view',source_property_name:`(not ((#form_button_text - '${layout.realmRows.tags[scope]}') = #form_button_text))`,
-   target_property_name:'#visible',source_control_name:'entry_details',resolve_sibling_scope:true,
+   target_property_name:'#visible',
   }]);
   assert.doesNotMatch(JSON.stringify(row),/collection_index|grid_item_template|maximum_grid_items/);
   const detail=fields.entry_details;
   assert.equal(detail.text,'#text');
   assert.deepEqual(detail.property_bag,{'#form_button_text':'','#text':''});
-  assert.ok(detail.bindings.some(binding=>binding.binding_type==='collection'&&binding.binding_name==='#form_button_text'
-    &&binding.binding_condition==='always'),'The row reads its record without a tab switch');
+  assert.deepEqual(detail.bindings.slice(0,2),recordBindings);
   assert.ok(detail.bindings.some(binding=>binding.target_property_name==='#text'&&binding.source_property_name.includes(layout.realmRows.tags[scope])));
   assert.doesNotMatch(JSON.stringify(row),/%.\d+s/);
   assert.ok(detail.offset[1]+detail.size[1]<=row.size[1]);
@@ -582,8 +584,7 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
   if(value.type==='toggle')return; // User-controlled radio state must stay live.
   for(const binding of value.bindings||[]){
    if(binding.binding_type==='collection'||binding.binding_type==='collection_details'){
-    const nativeRowDetails=provider==='jf_waystone_state'&&value.property_bag?.['#text']===''&&binding.binding_name==='#form_button_text';
-    assert.equal(binding.binding_condition,nativeRowDetails?'always':undefined);
+    assert.equal(binding.binding_condition,undefined);
     collectionBindings++;
    }
    if(binding.binding_type==='view'&&['#visible','#enabled'].includes(binding.target_property_name)&&binding.source_property_name.includes('#form_text')){
@@ -595,16 +596,10 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
  }
  for(const [key,value]of Object.entries(ui))if(/^(jf_realm_|jf_prospect_|jf_prospecting_|jf_data_prospectInfo|jf_action_prospectSelect)/.test(key)&&!key.startsWith('jf_realm_tab_'))check(value,key.startsWith('jf_realm_')?'jf_waystone_state':'jf_menu_state');
  assert.ok(markerBindings>0);assert.ok(collectionBindings>0);
- let liveStateBindings=0,liveRowBindings=0;
+ let liveStateBindings=0;
  function countLive(value){
   if(!value||typeof value!=='object')return;
   for(const binding of value.bindings||[])if(binding.binding_condition==='always'){
-   if(binding.binding_type==='collection'){
-    liveRowBindings++;
-    assert.equal(binding.binding_name,'#form_button_text');
-    assert.equal(value.property_bag['#form_button_text'],'');
-    continue;
-   }
    liveStateBindings++;
    assert.equal(binding.binding_type,'none');
    assert.ok(['#toggle_state','#form_text'].includes(binding.binding_name));
@@ -613,7 +608,6 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
  }
  countLive(ui);
  assert.equal(liveStateBindings,15);
- assert.equal(liveRowBindings,3,'Only the shared record readers need to bind while hidden');
 });
 
 test('Controller can enter and navigate Prospecting and Realm rows even without an available action',async()=>{
@@ -775,13 +769,12 @@ test('Waystone lists scroll independently of focus and only their real actions a
   for(const name of scope==='roads'?['travel']:['establish','send']){
    const action=fields[`${name}@jagsby_frontier.jf_realm_action_${name}`];
    assert.equal(action.focus_change_left,'jf_realm_focus_'+scope);
-   assert.equal(action.visible,false);
-   assert.equal(action.enabled,false);
    assert.equal(action.collection_index,undefined,'The native factory supplies the action index');
+   assert.deepEqual(action.bindings.slice(0,2),row.bindings.slice(0,2));
    for(const target of ['#visible','#enabled']){
     assert.ok(action.bindings.some(binding=>binding.target_property_name===target&&
       binding.source_property_name.includes(layout.realmRows.actions[name])&&
-      binding.source_control_name==='entry_details'&&binding.resolve_sibling_scope===true));
+      binding.source_control_name===undefined));
    }
   }
  }

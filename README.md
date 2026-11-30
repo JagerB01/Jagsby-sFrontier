@@ -5,7 +5,10 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.164](downloads/Jagsbys_Frontier_v0.0.164.mcaddon?raw=true)
+[Download Frontier 0.0.165](downloads/Jagsbys_Frontier_v0.0.165.mcaddon?raw=true)
+
+Version 0.0.165 has each Waystone row read its own form record for the
+settlement details, road artwork and available actions.
 
 Version 0.0.164 removes the repeated mount and threat-tag scans. Dismounted
 Lancers become foot Lancers and empty guard mounts disappear. Retaliation
@@ -615,10 +618,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.164.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.165.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.164_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.165_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and

@@ -23948,7 +23948,6 @@
       251,
       42
     ],
-    "visible": false,
     "controls": [
       {
         "surface": {
@@ -24019,8 +24018,7 @@
             {
               "binding_name": "#form_button_text",
               "binding_type": "collection",
-              "binding_collection_name": "form_buttons",
-              "binding_condition": "always"
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
@@ -24039,26 +24037,25 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_mine",
-          "visible": false,
-          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#enabled",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
+              "target_property_name": "#enabled"
             }
           ]
         }
@@ -24072,26 +24069,25 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_mine",
-          "visible": false,
-          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#enabled",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
+              "target_property_name": "#enabled"
             }
           ]
         }
@@ -24099,11 +24095,18 @@
     ],
     "bindings": [
       {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
         "binding_type": "view",
         "source_property_name": "(not ((#form_button_text - '[JF:M]') = #form_button_text))",
-        "target_property_name": "#visible",
-        "source_control_name": "entry_details",
-        "resolve_sibling_scope": true
+        "target_property_name": "#visible"
       }
     ]
   },
@@ -24231,7 +24234,6 @@
       251,
       42
     ],
-    "visible": false,
     "controls": [
       {
         "surface": {
@@ -24302,8 +24304,7 @@
             {
               "binding_name": "#form_button_text",
               "binding_type": "collection",
-              "binding_collection_name": "form_buttons",
-              "binding_condition": "always"
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
@@ -24322,26 +24323,25 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_all",
-          "visible": false,
-          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
-              "target_property_name": "#enabled",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:establish]') = #form_button_text))",
+              "target_property_name": "#enabled"
             }
           ]
         }
@@ -24355,26 +24355,25 @@
             9
           ],
           "focus_change_left": "jf_realm_focus_all",
-          "visible": false,
-          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
-              "target_property_name": "#enabled",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:send]') = #form_button_text))",
+              "target_property_name": "#enabled"
             }
           ]
         }
@@ -24382,11 +24381,18 @@
     ],
     "bindings": [
       {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
         "binding_type": "view",
         "source_property_name": "(not ((#form_button_text - '[JF:A]') = #form_button_text))",
-        "target_property_name": "#visible",
-        "source_control_name": "entry_details",
-        "resolve_sibling_scope": true
+        "target_property_name": "#visible"
       }
     ]
   },
@@ -24627,7 +24633,6 @@
       251,
       42
     ],
-    "visible": false,
     "controls": [
       {
         "surface": {
@@ -24698,8 +24703,7 @@
             {
               "binding_name": "#form_button_text",
               "binding_type": "collection",
-              "binding_collection_name": "form_buttons",
-              "binding_condition": "always"
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
@@ -24726,14 +24730,20 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "layer": 8,
-          "visible": false,
           "bindings": [
+            {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:tier:trail]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
             }
           ]
         }
@@ -24755,14 +24765,20 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "layer": 8,
-          "visible": false,
           "bindings": [
+            {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:tier:road]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
             }
           ]
         }
@@ -24784,14 +24800,20 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "layer": 8,
-          "visible": false,
           "bindings": [
+            {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:tier:highway]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
             }
           ]
         }
@@ -24832,26 +24854,25 @@
             10
           ],
           "focus_change_left": "jf_realm_focus_roads",
-          "visible": false,
-          "enabled": false,
           "bindings": [
             {
               "binding_type": "collection_details",
               "binding_collection_name": "form_buttons"
             },
             {
-              "binding_type": "view",
-              "source_property_name": "(not ((#form_button_text - '[JF:travel]') = #form_button_text))",
-              "target_property_name": "#visible",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
             },
             {
               "binding_type": "view",
               "source_property_name": "(not ((#form_button_text - '[JF:travel]') = #form_button_text))",
-              "target_property_name": "#enabled",
-              "source_control_name": "entry_details",
-              "resolve_sibling_scope": true
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#form_button_text - '[JF:travel]') = #form_button_text))",
+              "target_property_name": "#enabled"
             }
           ]
         }
@@ -24859,11 +24880,18 @@
     ],
     "bindings": [
       {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
         "binding_type": "view",
         "source_property_name": "(not ((#form_button_text - '[JF:R]') = #form_button_text))",
-        "target_property_name": "#visible",
-        "source_control_name": "entry_details",
-        "resolve_sibling_scope": true
+        "target_property_name": "#visible"
       }
     ]
   },
