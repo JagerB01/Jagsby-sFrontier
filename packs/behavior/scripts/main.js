@@ -33,10 +33,24 @@ import {productionView} from "./production-display.js";
 import {canonicalBiome,eligibleBiome,productionAllocations} from "./biome-resources.js";
 const roadTimers=new Map();
 const pendingSurveys=new Map();
+const seasonDevelopmentCrossings = new WeakMap();
+function emitSeasonMilestone(village, milestone){
+ const ownerId = village?.owner?.id;
+ if(!ownerId)return;
+ try{
+  system.sendScriptEvent("jagsby_frontier:season_milestone",JSON.stringify({ownerId,milestone}));
+ }catch(error){console.warn(`Frontier season milestone: ${error}`);}
+}
+function accountWithSeasonMilestones(s){
+ const belowFive=Object.values(s.villages).filter(v=>v.owner?.id&&development(v)<5);
+ const result=accountEconomy(s);
+ seasonDevelopmentCrossings.set(s,belowFive.filter(v=>development(v)>=5));
+ return result;
+}
 function gameTick(){return world.getAbsoluteTime?.()??0;}
 function gameDay(){return Math.floor(gameTick()/24000);}
 function accounted(){
- const s=state();const result=accountEconomy(s);
+ const s=state();const result=accountWithSeasonMilestones(s);
  if(!result.complete){save(s);throw Error('Offline accounting is catching up; reopen the charter to continue.');}
  normalizeRoadTimers(s,gameTick());completeRoads(s,gameTick());save(s);return s;
 }
@@ -60,7 +74,12 @@ function state(){
  // Never overwrite corrupt data with a new empty world.
  return raw?JSON.parse(raw):{villages:{},global:{},stock:{},lastTick:Date.now()};
 }
-function save(s){world.setDynamicProperty(KEY,JSON.stringify(s));scheduleRoads(s);}
+function save(s){
+ world.setDynamicProperty(KEY,JSON.stringify(s));
+ for(const village of seasonDevelopmentCrossings.get(s)??[])emitSeasonMilestone(village,"development_5");
+ seasonDevelopmentCrossings.delete(s);
+ scheduleRoads(s);
+}
 function id(loc){return `${Math.floor(loc.x)},${Math.floor(loc.y)},${Math.floor(loc.z)}`;}
 function getBiome(dim,loc){try{return dim.getBiome(loc).id;}catch(e){return "unknown";}}
 async function refreshVillage(vId){
@@ -88,7 +107,7 @@ if(!s.villages[k]){
   const reason=foundingReason(s,zoneAt(block.location));
   if(reason){creator?.sendMessage('§e'+reason);return null;}
   const native=canonicalBiome(getBiome(block.dimension,block.location));
-  s.villages[k]={nativeBiome:native,productionMode:'unassigned',id:k,location:{...block.location},dimension:block.dimension.id,name:`Settlement ${Object.keys(s.villages).length+1}`,owner:creator?ownerRecord(creator):null,biome:native,secondary:null,available:[],efficiency:0,hearth:0,biomeUnlocked:false};save(s);
+  s.villages[k]={nativeBiome:native,productionMode:'unassigned',id:k,location:{...block.location},dimension:block.dimension.id,name:`Settlement ${Object.keys(s.villages).length+1}`,owner:creator?ownerRecord(creator):null,biome:native,secondary:null,available:[],efficiency:0,hearth:0,biomeUnlocked:false};save(s);emitSeasonMilestone(s.villages[k],"established");
 }return s.villages[k];}
 function cap(s){return capacity(s);}
 function total(s){return stockTotal(s);}
@@ -168,7 +187,7 @@ function contributeResearchCard(player,vid,key,shown,view){
 function recoverResearch(player){
   const s=state(),tx=s.pendingResearch;
   if(!tx||tx.playerId!==player.id)return;
-  const result=accountEconomy(s);
+  const result=accountWithSeasonMilestones(s);
   if(!result.complete){save(s);throw Error('Offline accounting is catching up; reopen the charter to continue.');}
   const target=tx.scope==='local'?s.villages[tx.vid]:null;
   if(tx.scope==='local'&&(!target||(tx.level!==undefined&&researchLevel(target,tx.key)!==tx.level)||(tx.revision!==undefined&&target.localResearch.revision!==tx.revision)))throw Error('Saved local payment requires manual recovery; research changed');
@@ -183,6 +202,7 @@ function recoverResearch(player){
   else if(legacyLocalCost!==undefined)eligible=researchRequirement(target,tx.key,s)?0:Math.min(tx.amount,legacyLocalCost-target.localResearch.progress[tx.key]);
   else eligible=target?localContribution(target,tx.key,tx.material,tx.amount,s):contribution(s,tx.key,tx.material,tx.amount);
   if(eligible!==tx.amount)throw Error('Saved payment does not match current research; nothing further removed');
+  const hadProspecting=tx.key==="biome"&&target?.biomeUnlocked;
   const inv=player.getComponent('minecraft:inventory')?.container;if(!inv)return;
   // Refuse ambiguous recovery rather than consuming different items or crediting twice.
   for(const entry of tx.slots){
@@ -211,6 +231,7 @@ function recoverResearch(player){
   if(legacyStorage)migrateResearch(s);
   if(legacyLocalCost!==undefined)migrateLocalResearch(target,s);
   save(s);
+  if(tx.key==="biome"&&!hadProspecting&&target?.biomeUnlocked)emitSeasonMilestone(target,"resource_prospecting");
   player.sendMessage(`§aContributed ${tx.amount} toward ${tx.scope==='local'?ECONOMY_CONFIG.research[tx.key].name:DEFINITIONS[tx.key].name}.`);
 }
 
