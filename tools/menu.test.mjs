@@ -124,7 +124,6 @@ test('the main router uses ordinary panels and matches the road picker only to R
     'charter@jagsby_frontier.jf_dashboard':"(#title_text = 'JF_CHARTER|Dashboard')",
     'waystone@jagsby_frontier.jf_waystone':"(#title_text = 'JF_CHARTER|Waystone')",
     'map@jagsby_frontier.jf_settlement_map':"(#title_text = 'JF_CHARTER|SettlementMap')",
-    'poi_picker@jagsby_frontier.jf_poi_picker':"(#title_text = 'JF_CHARTER|POITravel')",
     'picker@jagsby_frontier.jf_picker':"(#title_text = 'JF_CHARTER|Roads')",
   };
   assert.deepEqual(Object.keys(routes),Object.keys(expected));
@@ -139,9 +138,7 @@ test('the main router uses ordinary panels and matches the road picker only to R
       })),
     ]});
   }
-  for(const picker of ['jf_picker_content','jf_poi_picker_content']){
-    assert.equal(children(ui[picker]).choices.bindings[0].binding_condition,'always_when_visible');
-  }
+  assert.equal(children(ui.jf_picker_content).choices.bindings[0].binding_condition,'always_when_visible');
 });
 
 test('record bindings use collection-capable stack panels and explicitly indexed native children',async()=>{
@@ -624,8 +621,8 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
  }
  countLive(ui);
  assert.equal(liveStateBindings,15);
- assert.equal(liveRowBindings,4,'Only the shared record readers need to bind while hidden');
- assert.equal(liveFactoryBindings,4,'Only Map Table and Waystone factories share an active count reader');
+ assert.equal(liveRowBindings,3,'Only the shared record readers need to bind while hidden');
+ assert.equal(liveFactoryBindings,3,'Only the Waystone factories share an active count reader');
 });
 
 test('Controller can enter and navigate Prospecting and Realm rows even without an available action',async()=>{

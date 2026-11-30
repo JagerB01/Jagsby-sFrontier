@@ -256,12 +256,11 @@ test('opening uses cached results; Survey refreshes villagers and nearby biomes'
   assert.doesNotMatch(forms.at(-1).text,/\[JF:(?:tab|research|provinceView):/);
   assert.equal(forms.at(-1).records[0],'[JF:data:overview]Oakfield');
 
-  const {poiTravel,fit,headerName}=CHARTER_LAYOUT.settlementMap;
+  const {fit,headerName,pinBase,item}=CHARTER_LAYOUT.settlementMap;
   player.location=table.location;
   await interact({canceled:true},table);
   assert.equal(forms.at(-1).heading,'JF_CHARTER|SettlementMap');
   assert.equal(forms.at(-1).records[headerName],'[JF:data:overview]Oakfield');
-  assert.equal(forms.at(-1).records[poiTravel],'');
   saved=JSON.parse(properties.get('jagsby_frontier:state_v1'));
   saved.villages[sourceId].developmentValue=2500;
   saved.provinces={'0,0':{capitalId:sourceId}};
@@ -274,21 +273,12 @@ test('opening uses cached results; Survey refreshes villagers and nearby biomes'
   assert.deepEqual(forms.at(-2).records,forms.at(-1).records,'The first view matches pressing Fit');
   assert.equal(forms.at(-2).text,forms.at(-1).text);
   assert.doesNotMatch(forms.at(-1).text,/\[JF:(?:tab|research|realm):/);
-  let bread=5;
-  player.getComponent=()=>({container:{size:1,getItem:()=>({typeId:'minecraft:bread',amount:bread}),
-    setItem:(_,item)=>{bread=item?.amount??0;}}});
-  const choices=[poiTravel,0,0];
-  player.tryTeleport=()=>false;
-  await interact(choices.map(selection=>({selection})),table);
-  assert.equal(bread,5,'Failed POI travel restores the fare');
-  assert.equal(forms.at(-2).records.length,2,'Destinations in a different province are excluded');
-  assert.equal(forms.at(-1).records[0],'Travel · 4 corndogs');
-  let arrival;
-  player.tryTeleport=(position,options)=>{arrival={position,options};return true;};
-  await interact(choices.map(selection=>({selection})),table);
-  assert.deepEqual(arrival.position,{x:500.5,y:64,z:100.5});
-  assert.equal(arrival.options.checkForBlocks,true);
-  assert.equal(bread,3);
+  const map=forms.at(-1);
+  assert.ok(!map.records.includes('POI Travel'),'Capital Map Tables do not offer the travel button');
+  const data=map.records.slice(pinBase);
+  assert.ok(data.some(record=>record.startsWith(item.point)&&record.includes('Oakfield')));
+  assert.ok(data.some(record=>record.startsWith(item.point)&&record.includes('Stronghold')));
+  assert.ok(data.some(record=>record.startsWith(item.lines.province.x)));
   delete globalThis.__frontierTest;
 });
 test('80-block radius includes villagers beyond the old 64-block limit and excludes farther ones',()=>{

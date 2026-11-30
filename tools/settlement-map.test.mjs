@@ -138,20 +138,16 @@ test('Map UI keeps indexed controls and allocates the pin layer from the native 
  assert.deepEqual(pins.size,[240,150]);assert.equal(pins.controls,undefined);
  assert.deepEqual(pins.property_bag,{'#collection_length':0});
  assert.deepEqual(pins.factory,{name:'buttons',control_ids:{button:'jagsby_frontier.jf_map_item_slot'}});
- assert.deepEqual(map.jf_map_record_count,{
-  type:'panel',size:[1,1],property_bag:{'#form_button_contents':0},
-  bindings:[{binding_name:'#form_button_contents',binding_type:'none',binding_condition:'always_when_visible'}],
- });
  assert.deepEqual(pins.bindings,[{
-  binding_type:'view',source_control_name:'jf_map_record_count',source_property_name:'#form_button_contents',
-  target_property_name:'#collection_length',binding_condition:'always',
+  binding_name:'#form_button_contents',binding_name_override:'#collection_length',
  }]);
  assert.deepEqual(ui.jf_map_item_slot.size,[0,0]);
- const mapRecord=children(ui.jf_map_item_slot).map_record;
- assert.equal(mapRecord.visible,false);
- assert.deepEqual(mapRecord.property_bag,{'#form_button_text':''});
- assert.ok(mapRecord.bindings.some(b=>b.binding_name==='#form_button_text'&&b.binding_type==='collection'&&b.binding_condition==='always'));
+ assert.ok(ui.jf_map_item_slot.bindings.some(b=>b.binding_name==='#form_button_text'&&b.binding_type==='collection'));
+ assert.ok(children(ui.jf_map_item_slot).position_z);
  assert.doesNotMatch(JSON.stringify(ui.jf_map_pin),/collection_index|maximum_grid_items/);
+ assert.equal(L.settlementMap.poiTravel,undefined);
+ assert.equal(L.settlementMap.headerName,L.settlementMap.zTicks.at(-1)+1);
+ assert.doesNotMatch(JSON.stringify(ui.jf_settlement_map),/poiTravel/);
  assert.ok(!Object.keys(grid).some(name=>/^cell\d+$/.test(name)));
  for(const [axis,ticks] of [['x',L.settlementMap.xTicks],['z',L.settlementMap.zTicks]]){
   ticks.forEach((index,i)=>{
@@ -173,8 +169,7 @@ test('Map UI keeps indexed controls and allocates the pin layer from the native 
  assert.equal(text.size[1],'default');
  assert.equal(text.font_type,'unicode');
  assert.deepEqual(text.offset,[6,5]);
- assert.ok(text.bindings.some(b=>b.source_control_name==='map_record'&&b.target_property_name==='#text'));
- assert.ok(marker.bindings.some(b=>b.source_control_name==='map_record'&&b.target_property_name==='#visible'));
+ assert.ok(text.bindings.some(b=>b.binding_name==='#form_button_text'&&b.binding_type==='collection'));
  const code=await readFile(new URL('../packs/behavior/scripts/settlement-map.js',import.meta.url),'utf8');
  for(const forbidden of ['runInterval','runTimeout','getBlock','getEntities','setDynamicProperty'])assert.ok(!code.includes(forbidden));
 });
@@ -268,7 +263,7 @@ test('All 1,000 cells keep their marker positions with centered hover art and on
  const [width,height]=map.grid.size;
  const [artWidth]=art.size;
  const [tooltipWidth]=ui.jf_map_pin_details.size;
- const zStack=children(children(ui.jf_map_item_slot).map_record).position_z;
+ const zStack=children(ui.jf_map_item_slot).position_z;
  const xStack=children(zStack).position_x;
  assert.equal(xStack.orientation,'horizontal');assert.equal(zStack.orientation,'vertical');
  function stackedPosition(stack,bits,axis,record){
@@ -276,8 +271,6 @@ test('All 1,000 cells keep their marker positions with centered hover art and on
   return [...bits].reduce((size,flag,index)=>{
    const spacer=spacers[`space_${index}`];
    const predicate=spacer.bindings.find(binding=>binding.target_property_name==='#visible');
-   assert.equal(spacer.visible,false,'Unused spacers must not push pins outside the first layout');
-   assert.equal(predicate.source_control_name,'map_record');
    assert.ok(predicate.source_property_name.includes(` - '${flag}')`));
    return size+(record.slice(pinLayout.tagLength,prefixLength).includes(flag)?spacer.size[axis]:0);
   },0);
@@ -370,7 +363,7 @@ test('Zone lines trace clipped squares with a single image per row or column',as
  assert.deepEqual(mapZoneEdges(mapSnapshot({},{...view,dimension:'minecraft:nether'})),[]);
  const ui=JSON.parse(await readFile(new URL('../packs/resource/ui/jagsby_frontier/charter.json',import.meta.url)));
  const map=children(ui.jf_settlement_map);
- const y=children(children(ui.jf_map_item_slot).map_record).position_z;
+ const y=children(ui.jf_map_item_slot).position_z;
  const layers=children(children(children(y).position_x).art);
  for(const [axis,pixel] of [['x',60],['z',18],['x',239],['z',149]]){
   const record=mapLineRecord('zone',axis,pixel,layout);

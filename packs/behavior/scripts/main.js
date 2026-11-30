@@ -13,11 +13,10 @@ import { startVillagerGuards } from "./villager-guards.js";
 import { GUARD_COLORS, handleGuardEgg, playerGuardColor, refreshGuardColor, selectGuardColor } from "./guard-colors.js";
 import { isTownPatrol, nearestTownPost, townGuardPatrol, townGuardSettlement } from "./town-guard-posts.js";
 import { fillTownGuardSlot, recordTownGuardDeath, retireTownGuards, validateTownGuard } from "./town-watch.js";
-import { mapSnapshot, moveMap, mapDetails, mapPinRecord, mapLineRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
+import { mapSnapshot, moveMap, mapPinRecord, mapLineRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
 import { PROVINCE_SIZE, capitalStatus, designateCapital, provinceDevelopment, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
 import { provincialPatrols } from "./provincial-patrols.js";
 import { atStation, bindStation, clearStation, isSettlementStation, MAP_TABLE, WAYSTONE } from "./settlement-stations.js";
-import { provincialDestinations, withPoiArrival } from "./provincial-travel.js";
 import { CLAPPING_EMOTE, POI_KEY, POI_RADIUS, readSurveyedPois, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from "./poi-survey.js";
 
 
@@ -414,8 +413,6 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
   records[layout.headerName]=`[JF:data:overview]${villages[vid]?.name||'Diplomacy Map'}`;
   const textures=new Map();
   const labels={back:'Close',fit:'Fit',zoomOut:'-',zoomIn:'+',west:'<',east:'>',north:'N',south:'S',dimension:'Dimension',refresh:'Refresh'};
-  if(station&&vid&&snapshot.viewport.dimension==='minecraft:overworld'
-     &&capitalStatus({villages,provinces},vid,player.id).province?.capitalId===vid)labels.poiTravel='POI Travel';
   const {showProvinces,showZones}=snapshot.viewport;
   if(snapshot.viewport.dimension==='minecraft:overworld'){
    labels.provinceLines=`Province Lines: ${showProvinces?'On':'Off'}`;
@@ -459,7 +456,6 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
    }
    const action=Object.keys(labels).find(key=>layout[key]===index);
    if(action==='back')return;
-   if(action==='poiTravel'){openPoiTravel(player,vid,station,()=>show({...snapshot.viewport,page:snapshot.page}));return;}
    if(action==='provinceLines'||action==='zoneLines'){
     const layer=action==='provinceLines'?'showProvinces':'showZones';
     show({...snapshot.viewport,page:snapshot.page,[layer]:!snapshot.viewport[layer]});return;
@@ -473,59 +469,6 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
    if(action)show(moveMap(snapshot.viewport,action));
   }).catch(error=>{console.warn(`Frontier map: ${error}`);player.sendMessage('§cSettlement Map could not open. Please reopen the Map Table.');});
  }catch(error){console.warn(`Frontier map: ${error}`);player.sendMessage('§cSettlement Map could not load. Please reopen the Map Table.');}
-}
-
-function availablePoiTravel(player,vid,station){
- const s=accounted();
- if(!atStation(world,player,s.villages[vid],station,MAP_TABLE))throw Error('Return to the capital’s Map Table to travel.');
- const destinations=provincialDestinations(world,s,vid);
- if(!destinations)throw Error('Provincial Travel departs from the capital.');
- return destinations;
-}
-
-async function openPoiTravel(player,vid,station,back){
- try{
-  const destinations=availablePoiTravel(player,vid,station);
-  const form=new ActionFormData().title(pageTitle('POITravel')).body(destinations.length
-   ?'Choose a discovered landmark in this province.'
-   :'Clap near a landmark to discover it before travelling.');
-  for(const point of destinations){
-   form.button(`${point.name} · X ${point.x}, Z ${point.z}`,point.texture);
-  }
-  form.button('Back to Map');
-  const response=await displayMenu(player,form,system);
-  if(response.canceled)return;
-  const selected=destinations[response.selection];
-  if(!selected){back();return;}
-  const confirm=new ActionFormData().title(pageTitle('POITravel')).body(mapDetails(selected))
-   .button(`Travel · ${corndogCost(selected.foodPoints)}`,selected.texture).button('Back to Destinations');
-  const choice=await displayMenu(player,confirm,system);
-  if(choice.canceled)return;
-  if(choice.selection===1){await openPoiTravel(player,vid,station,back);return;}
-  if(choice.selection===0)await travelToPoi(player,vid,station,selected);
- }catch(error){player.sendMessage(String(error.message||error));}
-}
-
-const pendingPoiTravel=new Set();
-async function travelToPoi(player,vid,station,quoted){
- if(pendingPoiTravel.has(player.id))return;
- pendingPoiTravel.add(player.id);
- try{
-  const validate=()=>{
-   const point=availablePoiTravel(player,vid,station).find(p=>p.id===quoted.id);
-   if(!point)throw Error('That landmark is no longer available from this capital.');
-   if(point.foodPoints!==quoted.foodPoints)throw Error('The travel cost changed. Choose the landmark again.');
-   return point;
-  };
-  const point=validate(),dimension=world.getDimension(point.dimension);
-  await withPoiArrival(world,dimension,point,position=>{
-   validate();
-   payForTravel(player,point.foodPoints,()=>{
-    if(!player.tryTeleport(position,{dimension,checkForBlocks:true}))throw Error('Could not arrive safely at that landmark.');
-   });
-  });
-  player.sendMessage(`Arrived near ${point.name}.`);
- }finally{pendingPoiTravel.delete(player.id);}
 }
 
 let poiSurveyRunning=false;

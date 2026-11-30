@@ -93,26 +93,6 @@
         }
       },
       {
-        "poi_picker@jagsby_frontier.jf_poi_picker": {
-          "bindings": [
-            {
-              "binding_name": "#title_text",
-              "binding_type": "none"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(#title_text = 'JF_CHARTER|POITravel')",
-              "target_property_name": "#visible"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(#title_text = 'JF_CHARTER|POITravel')",
-              "target_property_name": "#enabled"
-            }
-          ]
-        }
-      },
-      {
         "picker@jagsby_frontier.jf_picker": {
           "bindings": [
             {
@@ -26589,278 +26569,6 @@
           "size": [
             244,
             185
-          ],
-          "offset": [
-            0,
-            0
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 8,
-          "font_type": "unicode",
-          "font_size": "normal",
-          "font_scale_factor": 0.75,
-          "color": [
-            0.94,
-            0.92,
-            0.85
-          ],
-          "shadow": false,
-          "bindings": [
-            {
-              "binding_name": "#form_text",
-              "binding_type": "none"
-            }
-          ]
-        }
-      },
-      {
-        "choices": {
-          "type": "stack_panel",
-          "orientation": "vertical",
-          "size": [
-            254,
-            "100%c"
-          ],
-          "collection_name": "form_buttons",
-          "factory": {
-            "name": "buttons",
-            "control_ids": {
-              "button": "jagsby_frontier.jf_choice"
-            }
-          },
-          "bindings": [
-            {
-              "binding_name": "#form_button_contents",
-              "binding_name_override": "#collection_length",
-              "binding_condition": "always_when_visible"
-            }
-          ]
-        }
-      }
-    ]
-  },
-  "jf_poi_picker": {
-    "type": "panel",
-    "size": [
-      380,
-      240
-    ],
-    "controls": [
-      {
-        "frame": {
-          "type": "image",
-          "texture": "textures/ui/frontier/charter_frame",
-          "size": [
-            380,
-            240
-          ],
-          "offset": [
-            0,
-            0
-          ],
-          "keep_ratio": false,
-          "bilinear": false,
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 1
-        }
-      },
-      {
-        "leather": {
-          "type": "image",
-          "texture": "textures/ui/frontier/palette_leather",
-          "size": [
-            347,
-            199
-          ],
-          "offset": [
-            17,
-            29
-          ],
-          "keep_ratio": false,
-          "bilinear": false,
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 2,
-          "color": [
-            0.58,
-            0.58,
-            0.58
-          ]
-        }
-      },
-      {
-        "banner": {
-          "type": "image",
-          "texture": "textures/ui/frontier/palette_leather",
-          "size": [
-            347,
-            25
-          ],
-          "offset": [
-            17,
-            31
-          ],
-          "keep_ratio": false,
-          "bilinear": false,
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 3,
-          "color": [
-            1,
-            1,
-            1
-          ]
-        }
-      },
-      {
-        "banner_rule": {
-          "type": "image",
-          "texture": "textures/ui/frontier/solid",
-          "size": [
-            347,
-            1
-          ],
-          "offset": [
-            17,
-            55
-          ],
-          "keep_ratio": false,
-          "bilinear": false,
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 4,
-          "color": [
-            0.82,
-            0.7,
-            0.44
-          ]
-        }
-      },
-      {
-        "ornament": {
-          "type": "image",
-          "texture": "textures/ui/frontier/harvest_border",
-          "size": [
-            380,
-            240
-          ],
-          "offset": [
-            0,
-            0
-          ],
-          "keep_ratio": false,
-          "bilinear": false,
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 20
-        }
-      },
-      {
-        "title": {
-          "type": "label",
-          "text": "Provincial Travel",
-          "size": [
-            236,
-            17
-          ],
-          "offset": [
-            30,
-            34
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 8,
-          "font_type": "unicode",
-          "font_size": "normal",
-          "font_scale_factor": 1.0,
-          "color": [
-            0.82,
-            0.7,
-            0.44
-          ],
-          "shadow": false
-        }
-      },
-      {
-        "close@common.close_button": {
-          "$close_button_offset": [
-            -7,
-            7
-          ],
-          "layer": 30,
-          "bindings": []
-        }
-      },
-      {
-        "options@common.scrolling_panel": {
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "offset": [
-            104,
-            62
-          ],
-          "size": [
-            257,
-            158
-          ],
-          "layer": 5,
-          "$show_background": false,
-          "$scrolling_content": "jagsby_frontier.jf_poi_picker_content",
-          "$scroll_size": [
-            4,
-            "100% - 4px"
-          ],
-          "$scrolling_pane_size": [
-            "100% - 5px",
-            "100% - 2px"
-          ]
-        }
-      },
-      {
-        "caption": {
-          "type": "label",
-          "text": "Map Table",
-          "size": [
-            88,
-            32
-          ],
-          "offset": [
-            10,
-            65
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "layer": 8,
-          "font_type": "unicode",
-          "font_size": "normal",
-          "font_scale_factor": 0.8,
-          "color": [
-            0.82,
-            0.7,
-            0.44
-          ],
-          "shadow": false
-        }
-      }
-    ]
-  },
-  "jf_poi_picker_content": {
-    "type": "stack_panel",
-    "orientation": "vertical",
-    "size": [
-      254,
-      "100%c"
-    ],
-    "controls": [
-      {
-        "details": {
-          "type": "label",
-          "text": "#form_text",
-          "size": [
-            244,
-            27
           ],
           "offset": [
             0,
@@ -57985,10 +57693,14 @@
     "layer": 8,
     "keep_ratio": false,
     "bilinear": false,
-    "visible": false,
     "bindings": [
       {
         "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
         "binding_collection_name": "form_buttons"
       },
       {
@@ -58006,8 +57718,7 @@
       {
         "binding_type": "view",
         "source_property_name": "(('%.5s' * #form_button_text) = '[pin]')",
-        "target_property_name": "#visible",
-        "source_control_name": "map_record"
+        "target_property_name": "#visible"
       }
     ]
   },
@@ -58027,10 +57738,14 @@
     "layer": 8,
     "keep_ratio": false,
     "bilinear": false,
-    "visible": false,
     "bindings": [
       {
         "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
         "binding_collection_name": "form_buttons"
       },
       {
@@ -58048,8 +57763,7 @@
       {
         "binding_type": "view",
         "source_property_name": "(('%.5s' * #form_button_text) = '[prv]')",
-        "target_property_name": "#visible",
-        "source_control_name": "map_record"
+        "target_property_name": "#visible"
       }
     ],
     "uv": [
@@ -58077,10 +57791,14 @@
     "layer": 20,
     "keep_ratio": false,
     "bilinear": false,
-    "visible": false,
     "bindings": [
       {
         "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
         "binding_collection_name": "form_buttons"
       },
       {
@@ -58098,8 +57816,7 @@
       {
         "binding_type": "view",
         "source_property_name": "(('%.5s' * #form_button_text) = '[prv]')",
-        "target_property_name": "#visible",
-        "source_control_name": "map_record"
+        "target_property_name": "#visible"
       }
     ],
     "uv": [
@@ -58155,10 +57872,18 @@
           "localize": false,
           "bindings": [
             {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
               "binding_type": "view",
               "source_property_name": "(#form_button_text - ('%.36s' * #form_button_text))",
-              "target_property_name": "#text",
-              "source_control_name": "map_record"
+              "target_property_name": "#text"
             }
           ]
         }
@@ -58174,8 +57899,6 @@
     "allow_clipping": false,
     "anchor_from": "top_left",
     "anchor_to": "top_left",
-    "visible": false,
-    "enabled": false,
     "focus_enabled": true,
     "hover_enabled": true,
     "button_mappings": [],
@@ -58184,16 +57907,23 @@
     "pressed_control": "info",
     "bindings": [
       {
-        "binding_type": "view",
-        "source_property_name": "((('%.5s' * #form_button_text) = '[pin]') or (('%.5s' * #form_button_text) = '[prv]'))",
-        "target_property_name": "#visible",
-        "source_control_name": "map_record"
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
       },
       {
         "binding_type": "view",
         "source_property_name": "((('%.5s' * #form_button_text) = '[pin]') or (('%.5s' * #form_button_text) = '[prv]'))",
-        "target_property_name": "#enabled",
-        "source_control_name": "map_record"
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((('%.5s' * #form_button_text) = '[pin]') or (('%.5s' * #form_button_text) = '[prv]'))",
+        "target_property_name": "#enabled"
       }
     ],
     "controls": [
@@ -58241,10 +57971,14 @@
                 "layer": 20,
                 "keep_ratio": false,
                 "bilinear": false,
-                "visible": false,
                 "bindings": [
                   {
                     "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
                     "binding_collection_name": "form_buttons"
                   },
                   {
@@ -58262,8 +57996,7 @@
                   {
                     "binding_type": "view",
                     "source_property_name": "(('%.5s' * #form_button_text) = '[pin]')",
-                    "target_property_name": "#visible",
-                    "source_control_name": "map_record"
+                    "target_property_name": "#visible"
                   }
                 ]
               }
@@ -58294,13 +58027,20 @@
                         1,
                         1
                       ],
-                      "visible": false,
                       "bindings": [
+                        {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
                         {
                           "binding_type": "view",
                           "source_property_name": "(not ((('%.36s' * #form_button_text) - 'c') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58312,13 +58052,20 @@
                         1,
                         2
                       ],
-                      "visible": false,
                       "bindings": [
+                        {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
                         {
                           "binding_type": "view",
                           "source_property_name": "(not ((('%.36s' * #form_button_text) - 'd') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58330,13 +58077,20 @@
                         1,
                         4
                       ],
-                      "visible": false,
                       "bindings": [
+                        {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
                         {
                           "binding_type": "view",
                           "source_property_name": "(not ((('%.36s' * #form_button_text) - 'e') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58348,13 +58102,20 @@
                         1,
                         8
                       ],
-                      "visible": false,
                       "bindings": [
+                        {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
                         {
                           "binding_type": "view",
                           "source_property_name": "(not ((('%.36s' * #form_button_text) - 'f') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58366,13 +58127,20 @@
                         1,
                         16
                       ],
-                      "visible": false,
                       "bindings": [
+                        {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
                         {
                           "binding_type": "view",
                           "source_property_name": "(not ((('%.36s' * #form_button_text) - 'g') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58384,13 +58152,20 @@
                         1,
                         32
                       ],
-                      "visible": false,
                       "bindings": [
+                        {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
                         {
                           "binding_type": "view",
                           "source_property_name": "(not ((('%.36s' * #form_button_text) - 'h') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58402,13 +58177,20 @@
                         1,
                         64
                       ],
-                      "visible": false,
                       "bindings": [
+                        {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
                         {
                           "binding_type": "view",
                           "source_property_name": "(not ((('%.36s' * #form_button_text) - 'j') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58432,13 +58214,20 @@
                               1,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'U') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58450,13 +58239,20 @@
                               2,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'V') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58468,13 +58264,20 @@
                               4,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'W') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58486,13 +58289,20 @@
                               8,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'X') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58504,13 +58314,20 @@
                               16,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'Y') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58522,13 +58339,20 @@
                               32,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'Z') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58540,13 +58364,20 @@
                               64,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'a') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58558,13 +58389,20 @@
                               128,
                               1
                             ],
-                            "visible": false,
                             "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
                               {
                                 "binding_type": "view",
                                 "source_property_name": "(not ((('%.36s' * #form_button_text) - 'b') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
@@ -58604,41 +58442,241 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "allow_clipping": false,
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((('%.5s' * #form_button_text) = '[pin]') or (('%.5s' * #form_button_text) = '[prv]') or (('%.5s' * #form_button_text) = '[pxl]') or (('%.5s' * #form_button_text) = '[pzl]') or (('%.5s' * #form_button_text) = '[zxl]') or (('%.5s' * #form_button_text) = '[zzl]'))",
+        "target_property_name": "#visible"
+      }
+    ],
     "controls": [
       {
-        "map_record": {
-          "type": "panel",
-          "size": [
-            0,
-            0
-          ],
+        "position_z": {
+          "type": "stack_panel",
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "allow_clipping": false,
-          "visible": false,
-          "property_bag": {
-            "#form_button_text": ""
-          },
-          "bindings": [
-            {
-              "binding_type": "collection_details",
-              "binding_collection_name": "form_buttons"
-            },
-            {
-              "binding_name": "#form_button_text",
-              "binding_type": "collection",
-              "binding_collection_name": "form_buttons",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((('%.5s' * #form_button_text) = '[pin]') or (('%.5s' * #form_button_text) = '[prv]') or (('%.5s' * #form_button_text) = '[pxl]') or (('%.5s' * #form_button_text) = '[pzl]') or (('%.5s' * #form_button_text) = '[zxl]') or (('%.5s' * #form_button_text) = '[zzl]'))",
-              "target_property_name": "#visible"
-            }
+          "size": [
+            246,
+            150
           ],
+          "offset": [
+            0,
+            0
+          ],
+          "orientation": "vertical",
           "controls": [
             {
-              "position_z": {
+              "space_0": {
+                "type": "panel",
+                "size": [
+                  1,
+                  1
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'I') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "space_1": {
+                "type": "panel",
+                "size": [
+                  1,
+                  2
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'J') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "space_2": {
+                "type": "panel",
+                "size": [
+                  1,
+                  4
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'K') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "space_3": {
+                "type": "panel",
+                "size": [
+                  1,
+                  8
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'L') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "space_4": {
+                "type": "panel",
+                "size": [
+                  1,
+                  16
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'M') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "space_5": {
+                "type": "panel",
+                "size": [
+                  1,
+                  32
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'N') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "space_6": {
+                "type": "panel",
+                "size": [
+                  1,
+                  64
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'O') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "space_7": {
+                "type": "panel",
+                "size": [
+                  1,
+                  128
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_text",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((('%.36s' * #form_button_text) - 'P') = ('%.36s' * #form_button_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "position_x": {
                 "type": "stack_panel",
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -58647,11 +58685,7 @@
                   246,
                   150
                 ],
-                "offset": [
-                  0,
-                  0
-                ],
-                "orientation": "vertical",
+                "orientation": "horizontal",
                 "controls": [
                   {
                     "space_0": {
@@ -58660,13 +58694,20 @@
                         1,
                         1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'I') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'A') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58675,16 +58716,23 @@
                     "space_1": {
                       "type": "panel",
                       "size": [
-                        1,
-                        2
+                        2,
+                        1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'J') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'B') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58693,16 +58741,23 @@
                     "space_2": {
                       "type": "panel",
                       "size": [
-                        1,
-                        4
+                        4,
+                        1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'K') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'C') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58711,16 +58766,23 @@
                     "space_3": {
                       "type": "panel",
                       "size": [
-                        1,
-                        8
+                        8,
+                        1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'L') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'D') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58729,16 +58791,23 @@
                     "space_4": {
                       "type": "panel",
                       "size": [
-                        1,
-                        16
+                        16,
+                        1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'M') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'E') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58747,16 +58816,23 @@
                     "space_5": {
                       "type": "panel",
                       "size": [
-                        1,
-                        32
+                        32,
+                        1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'N') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'F') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58765,16 +58841,23 @@
                     "space_6": {
                       "type": "panel",
                       "size": [
-                        1,
-                        64
+                        64,
+                        1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'O') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'G') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
@@ -58783,360 +58866,228 @@
                     "space_7": {
                       "type": "panel",
                       "size": [
-                        1,
-                        128
+                        128,
+                        1
                       ],
-                      "visible": false,
                       "bindings": [
                         {
+                          "binding_type": "collection_details",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
+                          "binding_name": "#form_button_text",
+                          "binding_type": "collection",
+                          "binding_collection_name": "form_buttons"
+                        },
+                        {
                           "binding_type": "view",
-                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'P') = ('%.36s' * #form_button_text)))",
-                          "target_property_name": "#visible",
-                          "source_control_name": "map_record"
+                          "source_property_name": "(not ((('%.36s' * #form_button_text) - 'H') = ('%.36s' * #form_button_text)))",
+                          "target_property_name": "#visible"
                         }
                       ]
                     }
                   },
                   {
-                    "position_x": {
-                      "type": "stack_panel",
+                    "art": {
+                      "type": "panel",
+                      "size": [
+                        6,
+                        6
+                      ],
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
                       "allow_clipping": false,
-                      "size": [
-                        246,
-                        150
-                      ],
-                      "orientation": "horizontal",
                       "controls": [
                         {
-                          "space_0": {
-                            "type": "panel",
+                          "province_x": {
+                            "type": "image",
+                            "texture": "textures/ui/frontier/solid",
                             "size": [
                               1,
-                              1
+                              150
                             ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'A') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "space_1": {
-                            "type": "panel",
-                            "size": [
-                              2,
-                              1
-                            ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'B') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "space_2": {
-                            "type": "panel",
-                            "size": [
-                              4,
-                              1
-                            ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'C') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "space_3": {
-                            "type": "panel",
-                            "size": [
-                              8,
-                              1
-                            ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'D') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "space_4": {
-                            "type": "panel",
-                            "size": [
-                              16,
-                              1
-                            ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'E') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "space_5": {
-                            "type": "panel",
-                            "size": [
-                              32,
-                              1
-                            ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'F') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "space_6": {
-                            "type": "panel",
-                            "size": [
-                              64,
-                              1
-                            ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'G') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "space_7": {
-                            "type": "panel",
-                            "size": [
-                              128,
-                              1
-                            ],
-                            "visible": false,
-                            "bindings": [
-                              {
-                                "binding_type": "view",
-                                "source_property_name": "(not ((('%.36s' * #form_button_text) - 'H') = ('%.36s' * #form_button_text)))",
-                                "target_property_name": "#visible",
-                                "source_control_name": "map_record"
-                              }
-                            ]
-                          }
-                        },
-                        {
-                          "art": {
-                            "type": "panel",
-                            "size": [
-                              6,
-                              6
+                            "offset": [
+                              0,
+                              0
                             ],
                             "anchor_from": "top_left",
                             "anchor_to": "top_left",
+                            "color": [
+                              0.66,
+                              0.51,
+                              0.26
+                            ],
+                            "keep_ratio": false,
+                            "bilinear": false,
+                            "layer": 5,
                             "allow_clipping": false,
-                            "controls": [
+                            "bindings": [
                               {
-                                "province_x": {
-                                  "type": "image",
-                                  "texture": "textures/ui/frontier/solid",
-                                  "size": [
-                                    1,
-                                    150
-                                  ],
-                                  "offset": [
-                                    0,
-                                    0
-                                  ],
-                                  "anchor_from": "top_left",
-                                  "anchor_to": "top_left",
-                                  "color": [
-                                    0.66,
-                                    0.51,
-                                    0.26
-                                  ],
-                                  "keep_ratio": false,
-                                  "bilinear": false,
-                                  "layer": 5,
-                                  "allow_clipping": false,
-                                  "visible": false,
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_property_name": "(('%.5s' * #form_button_text) = '[pxl]')",
-                                      "target_property_name": "#visible",
-                                      "source_control_name": "map_record"
-                                    }
-                                  ]
-                                }
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
                               },
                               {
-                                "zone_x": {
-                                  "type": "image",
-                                  "texture": "textures/ui/frontier/solid",
-                                  "size": [
-                                    1,
-                                    150
-                                  ],
-                                  "offset": [
-                                    0,
-                                    0
-                                  ],
-                                  "anchor_from": "top_left",
-                                  "anchor_to": "top_left",
-                                  "color": [
-                                    0.3,
-                                    0.65,
-                                    0.62
-                                  ],
-                                  "keep_ratio": false,
-                                  "bilinear": false,
-                                  "layer": 4,
-                                  "allow_clipping": false,
-                                  "visible": false,
-                                  "bindings": [
-                                    {
-                                      "binding_type": "collection_details",
-                                      "binding_collection_name": "form_buttons"
-                                    },
-                                    {
-                                      "binding_type": "collection",
-                                      "binding_collection_name": "form_buttons",
-                                      "binding_name": "#form_button_texture",
-                                      "binding_name_override": "#texture"
-                                    },
-                                    {
-                                      "binding_type": "collection",
-                                      "binding_collection_name": "form_buttons",
-                                      "binding_name": "#form_button_texture_file_system",
-                                      "binding_name_override": "#texture_file_system"
-                                    },
-                                    {
-                                      "binding_type": "view",
-                                      "source_property_name": "(('%.5s' * #form_button_text) = '[zxl]')",
-                                      "target_property_name": "#visible",
-                                      "source_control_name": "map_record"
-                                    }
-                                  ]
-                                }
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
                               },
                               {
-                                "province_z": {
-                                  "type": "image",
-                                  "texture": "textures/ui/frontier/solid",
-                                  "size": [
-                                    240,
-                                    1
-                                  ],
-                                  "offset": [
-                                    0,
-                                    0
-                                  ],
-                                  "anchor_from": "top_left",
-                                  "anchor_to": "top_left",
-                                  "color": [
-                                    0.66,
-                                    0.51,
-                                    0.26
-                                  ],
-                                  "keep_ratio": false,
-                                  "bilinear": false,
-                                  "layer": 5,
-                                  "allow_clipping": false,
-                                  "visible": false,
-                                  "bindings": [
-                                    {
-                                      "binding_type": "view",
-                                      "source_property_name": "(('%.5s' * #form_button_text) = '[pzl]')",
-                                      "target_property_name": "#visible",
-                                      "source_control_name": "map_record"
-                                    }
-                                  ]
-                                }
-                              },
-                              {
-                                "zone_z": {
-                                  "type": "image",
-                                  "texture": "textures/ui/frontier/solid",
-                                  "size": [
-                                    240,
-                                    1
-                                  ],
-                                  "offset": [
-                                    0,
-                                    0
-                                  ],
-                                  "anchor_from": "top_left",
-                                  "anchor_to": "top_left",
-                                  "color": [
-                                    0.3,
-                                    0.65,
-                                    0.62
-                                  ],
-                                  "keep_ratio": false,
-                                  "bilinear": false,
-                                  "layer": 4,
-                                  "allow_clipping": false,
-                                  "visible": false,
-                                  "bindings": [
-                                    {
-                                      "binding_type": "collection_details",
-                                      "binding_collection_name": "form_buttons"
-                                    },
-                                    {
-                                      "binding_type": "collection",
-                                      "binding_collection_name": "form_buttons",
-                                      "binding_name": "#form_button_texture",
-                                      "binding_name_override": "#texture"
-                                    },
-                                    {
-                                      "binding_type": "collection",
-                                      "binding_collection_name": "form_buttons",
-                                      "binding_name": "#form_button_texture_file_system",
-                                      "binding_name_override": "#texture_file_system"
-                                    },
-                                    {
-                                      "binding_type": "view",
-                                      "source_property_name": "(('%.5s' * #form_button_text) = '[zzl]')",
-                                      "target_property_name": "#visible",
-                                      "source_control_name": "map_record"
-                                    }
-                                  ]
-                                }
-                              },
-                              {
-                                "pin@jagsby_frontier.jf_map_pin": {}
+                                "binding_type": "view",
+                                "source_property_name": "(('%.5s' * #form_button_text) = '[pxl]')",
+                                "target_property_name": "#visible"
                               }
                             ]
                           }
+                        },
+                        {
+                          "zone_x": {
+                            "type": "image",
+                            "texture": "textures/ui/frontier/solid",
+                            "size": [
+                              1,
+                              150
+                            ],
+                            "offset": [
+                              0,
+                              0
+                            ],
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "color": [
+                              0.3,
+                              0.65,
+                              0.62
+                            ],
+                            "keep_ratio": false,
+                            "bilinear": false,
+                            "layer": 4,
+                            "allow_clipping": false,
+                            "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons",
+                                "binding_name": "#form_button_texture",
+                                "binding_name_override": "#texture"
+                              },
+                              {
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons",
+                                "binding_name": "#form_button_texture_file_system",
+                                "binding_name_override": "#texture_file_system"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "(('%.5s' * #form_button_text) = '[zxl]')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "province_z": {
+                            "type": "image",
+                            "texture": "textures/ui/frontier/solid",
+                            "size": [
+                              240,
+                              1
+                            ],
+                            "offset": [
+                              0,
+                              0
+                            ],
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "color": [
+                              0.66,
+                              0.51,
+                              0.26
+                            ],
+                            "keep_ratio": false,
+                            "bilinear": false,
+                            "layer": 5,
+                            "allow_clipping": false,
+                            "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "(('%.5s' * #form_button_text) = '[pzl]')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "zone_z": {
+                            "type": "image",
+                            "texture": "textures/ui/frontier/solid",
+                            "size": [
+                              240,
+                              1
+                            ],
+                            "offset": [
+                              0,
+                              0
+                            ],
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "color": [
+                              0.3,
+                              0.65,
+                              0.62
+                            ],
+                            "keep_ratio": false,
+                            "bilinear": false,
+                            "layer": 4,
+                            "allow_clipping": false,
+                            "bindings": [
+                              {
+                                "binding_type": "collection_details",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_name": "#form_button_text",
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons"
+                              },
+                              {
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons",
+                                "binding_name": "#form_button_texture",
+                                "binding_name_override": "#texture"
+                              },
+                              {
+                                "binding_type": "collection",
+                                "binding_collection_name": "form_buttons",
+                                "binding_name": "#form_button_texture_file_system",
+                                "binding_name_override": "#texture_file_system"
+                              },
+                              {
+                                "binding_type": "view",
+                                "source_property_name": "(('%.5s' * #form_button_text) = '[zzl]')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pin@jagsby_frontier.jf_map_pin": {}
                         }
                       ]
                     }
@@ -61725,248 +61676,6 @@
       }
     ]
   },
-  "jf_map_poiTravel@common.button": {
-    "size": [
-      108,
-      12
-    ],
-    "focus_enabled": true,
-    "hover_enabled": true,
-    "$pressed_button_name": "button.form_button_click",
-    "bindings": [
-      {
-        "binding_type": "collection_details",
-        "binding_collection_name": "form_buttons"
-      },
-      {
-        "binding_name": "#form_button_text",
-        "binding_type": "collection",
-        "binding_collection_name": "form_buttons"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(not (#form_button_text = ''))",
-        "target_property_name": "#visible"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(not (#form_button_text = ''))",
-        "target_property_name": "#enabled"
-      }
-    ],
-    "default_control": "default",
-    "hover_control": "hover",
-    "pressed_control": "pressed",
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.form_button_click",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_ok",
-        "to_button_id": "button.form_button_click",
-        "mapping_type": "focused"
-      }
-    ],
-    "controls": [
-      {
-        "default": {
-          "type": "panel",
-          "size": [
-            108,
-            12
-          ],
-          "controls": [
-            {
-              "face": {
-                "type": "image",
-                "texture": "textures/ui/frontier/button_108x12_default",
-                "size": [
-                  108,
-                  12
-                ],
-                "offset": [
-                  0,
-                  0
-                ],
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "layer": 3,
-                "keep_ratio": false,
-                "bilinear": false
-              }
-            },
-            {
-              "caption": {
-                "type": "label",
-                "text": "#form_button_text",
-                "size": [
-                  104,
-                  10
-                ],
-                "offset": [
-                  2,
-                  3
-                ],
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "layer": 8,
-                "color": [
-                  0.88,
-                  0.91,
-                  0.86
-                ],
-                "font_scale_factor": 0.6,
-                "text_alignment": "center",
-                "bindings": [
-                  {
-                    "binding_type": "collection_details",
-                    "binding_collection_name": "form_buttons"
-                  },
-                  {
-                    "binding_name": "#form_button_text",
-                    "binding_type": "collection",
-                    "binding_collection_name": "form_buttons"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "hover": {
-          "type": "panel",
-          "size": [
-            108,
-            12
-          ],
-          "controls": [
-            {
-              "face": {
-                "type": "image",
-                "texture": "textures/ui/frontier/button_108x12_hover",
-                "size": [
-                  108,
-                  12
-                ],
-                "offset": [
-                  0,
-                  0
-                ],
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "layer": 3,
-                "keep_ratio": false,
-                "bilinear": false
-              }
-            },
-            {
-              "caption": {
-                "type": "label",
-                "text": "#form_button_text",
-                "size": [
-                  104,
-                  10
-                ],
-                "offset": [
-                  2,
-                  3
-                ],
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "layer": 8,
-                "color": [
-                  0.88,
-                  0.91,
-                  0.86
-                ],
-                "font_scale_factor": 0.6,
-                "text_alignment": "center",
-                "bindings": [
-                  {
-                    "binding_type": "collection_details",
-                    "binding_collection_name": "form_buttons"
-                  },
-                  {
-                    "binding_name": "#form_button_text",
-                    "binding_type": "collection",
-                    "binding_collection_name": "form_buttons"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "pressed": {
-          "type": "panel",
-          "size": [
-            108,
-            12
-          ],
-          "controls": [
-            {
-              "face": {
-                "type": "image",
-                "texture": "textures/ui/frontier/button_108x12_pressed",
-                "size": [
-                  108,
-                  12
-                ],
-                "offset": [
-                  0,
-                  0
-                ],
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "layer": 3,
-                "keep_ratio": false,
-                "bilinear": false
-              }
-            },
-            {
-              "caption": {
-                "type": "label",
-                "text": "#form_button_text",
-                "size": [
-                  104,
-                  10
-                ],
-                "offset": [
-                  2,
-                  3
-                ],
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "layer": 8,
-                "color": [
-                  0.88,
-                  0.91,
-                  0.86
-                ],
-                "font_scale_factor": 0.6,
-                "text_alignment": "center",
-                "bindings": [
-                  {
-                    "binding_type": "collection_details",
-                    "binding_collection_name": "form_buttons"
-                  },
-                  {
-                    "binding_name": "#form_button_text",
-                    "binding_type": "collection",
-                    "binding_collection_name": "form_buttons"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
   "jf_map_provinceLines@common.button": {
     "size": [
       90,
@@ -62579,25 +62288,6 @@
         }
       },
       {
-        "jf_map_record_count": {
-          "type": "panel",
-          "size": [
-            1,
-            1
-          ],
-          "property_bag": {
-            "#form_button_contents": 0
-          },
-          "bindings": [
-            {
-              "binding_name": "#form_button_contents",
-              "binding_type": "none",
-              "binding_condition": "always_when_visible"
-            }
-          ]
-        }
-      },
-      {
         "header_name": {
           "type": "stack_panel",
           "orientation": "vertical",
@@ -62615,7 +62305,7 @@
           "controls": [
             {
               "record@jagsby_frontier.jf_data_overview": {
-                "collection_index": 27
+                "collection_index": 26
               }
             }
           ],
@@ -63380,11 +63070,8 @@
                 },
                 "bindings": [
                   {
-                    "binding_type": "view",
-                    "source_control_name": "jf_map_record_count",
-                    "source_property_name": "#form_button_contents",
-                    "target_property_name": "#collection_length",
-                    "binding_condition": "always"
+                    "binding_name": "#form_button_contents",
+                    "binding_name_override": "#collection_length"
                   }
                 ]
               }
@@ -63411,30 +63098,6 @@
             {
               "record@jagsby_frontier.jf_map_nextPage": {
                 "collection_index": 10
-              }
-            }
-          ]
-        }
-      },
-      {
-        "poiTravel": {
-          "type": "stack_panel",
-          "orientation": "vertical",
-          "collection_name": "form_buttons",
-          "size": [
-            108,
-            12
-          ],
-          "offset": [
-            242,
-            221
-          ],
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "controls": [
-            {
-              "record@jagsby_frontier.jf_map_poiTravel": {
-                "collection_index": 26
               }
             }
           ]

@@ -5,10 +5,13 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.161](downloads/Jagsbys_Frontier_v0.0.161.mcaddon?raw=true)
+[Download Frontier 0.0.162](downloads/Jagsbys_Frontier_v0.0.162.mcaddon?raw=true)
 
-Version 0.0.161 initializes Map Table pins and Waystone lists from the
-station form data on open, including when using a controller.
+Version 0.0.162 restores direct Bedrock bindings for Map Table pins and
+boundary lines and removes the POI Travel button.
+
+Version 0.0.161 changed how the Map Table and Waystone initialized their
+records. The Map Table change caused pins and lines to disappear in-game.
 
 Version 0.0.160 adds MineScape season hooks for founding a settlement,
 reaching Development 5, and unlocking Resource Prospecting.
@@ -99,9 +102,6 @@ coordinates until renamed. The detailed map uses the Capital icon, and the
 first press of − shows centered Province icons for squares with settlements or
 landmarks. Province tooltips list the capital and combined Development.
 The Provinces tab shows Provincial Patrols and Provincial Travel tiers.
-At the capital's Map Table, choose **POI Travel** and select a discovered
-landmark in the province. Food fares fall by 30% at 25 combined Development and
-55% at 50. A road-linked settlement's Waystone provides the return trip.
 In a province with a capital and at least 15 combined Development, each natural
 surface spawn of a cow, pig, sheep, chicken, zombie or skeleton has a 5% chance
 to be replaced by a patrol outside settlement survey areas. Patrols take the
@@ -608,10 +608,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.161.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.162.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.161_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.162_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and

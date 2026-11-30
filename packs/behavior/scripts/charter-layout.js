@@ -36,9 +36,8 @@ export const CHARTER_LAYOUT = {
       24,
       25
     ],
-    "poiTravel": 26,
-    "headerName": 27,
-    "pinBase": 28,
+    "headerName": 26,
+    "pinBase": 27,
     "item": {
       "point": "[pin]",
       "province": "[prv]",

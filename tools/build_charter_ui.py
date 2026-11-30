@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from build_guard_entities import GUARD_COLORS
 from build_ui_art import build as build_ui_art, button_texture
-from build_settlement_map import MAP_LAYOUT, build_map_ui, station_record_count, station_record_factory
+from build_settlement_map import MAP_LAYOUT, build_map_ui
 
 ROOT = Path(__file__).resolve().parents[1]
 RP = ROOT / "packs/resource"
@@ -430,6 +430,24 @@ def local_tree():
     return {"type": "panel", "size": [254, 131], "controls": controls}
 
 
+def station_record_count():
+    # Read from the visible station, outside any collection or scrolling pane.
+    return {"type": "panel", "size": [1, 1], "property_bag": {"#form_button_contents": 0},
+            "bindings": [{"binding_name": "#form_button_contents", "binding_type": "none",
+                          "binding_condition": "always_when_visible"}]}
+
+
+def station_record_factory(template, count_control):
+    return {
+        "collection_name": "form_buttons",
+        "property_bag": {"#collection_length": 0},
+        "factory": {"name": "buttons", "control_ids": {"button": "jagsby_frontier." + template}},
+        "bindings": [{"binding_type": "view", "source_control_name": count_control,
+                      "source_property_name": "#form_button_contents", "target_property_name": "#collection_length",
+                      "binding_condition": "always"}],
+    }
+
+
 def build():
     build_ui_art()
     GENERATED_CONTROLS.clear()
@@ -439,7 +457,6 @@ def build():
         ("charter", "jf_dashboard", "Dashboard"),
         ("waystone", "jf_waystone", "Waystone"),
         ("map", "jf_settlement_map", "SettlementMap"),
-        ("poi_picker", "jf_poi_picker", "POITravel"),
         ("picker", "jf_picker", "Roads"),
     ]
     # The native form collection supplies action records. Keep the screen
@@ -1007,7 +1024,7 @@ def build():
     ]}
     GENERATED_CONTROLS["jf_data_overview"]["color"] = list(WHEAT)
     picker = copy.deepcopy(frame)
-    # Road management and Provincial Travel each build their own choice list.
+    # Road management builds its own choice list.
     picker.append(control("options@common.scrolling_panel", {
         "anchor_from": "top_left", "anchor_to": "top_left", "offset": [104, 62],
         "size": [257, 158], "layer": 5, "$show_background": False,
@@ -1026,17 +1043,6 @@ def build():
             "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length",
                           "binding_condition": "always_when_visible"}],
         })]}
-    poi_picker = copy.deepcopy(picker)
-    next(item["title"] for item in poi_picker if "title" in item)["text"] = "Provincial Travel"
-    next(item["caption"] for item in poi_picker if "caption" in item)["text"] = "Map Table"
-    next(item["options@common.scrolling_panel"] for item in poi_picker if "options@common.scrolling_panel" in item)[
-        "$scrolling_content"] = "jagsby_frontier.jf_poi_picker_content"
-    ui["jf_poi_picker"] = {"type": "panel", "size": [380, 240], "controls": poi_picker}
-    poi_details = copy.deepcopy(details)
-    poi_details["size"] = [244, 27]
-    ui["jf_poi_picker_content"] = {**ui["jf_picker_content"], "controls": [
-        control("details", poi_details), copy.deepcopy(ui["jf_picker_content"]["controls"][-1]),
-    ]}
     # The native choice factory supplies the real form record index.
     picker_template = copy.deepcopy(GENERATED_CONTROLS["jf_action_rename@common.button"])
     picker_template["size"] = [254, 21]
