@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from build_guard_entities import GUARD_COLORS
 from build_ui_art import build as build_ui_art, button_texture
-from build_settlement_map import build_map_ui, MAP_LAYOUT
+from build_settlement_map import MAP_LAYOUT, build_map_ui, station_record_count, station_record_factory
 
 ROOT = Path(__file__).resolve().parents[1]
 RP = ROOT / "packs/resource"
@@ -955,11 +955,7 @@ def build():
         }
         ui["jf_realm_" + scope + "_rows"] = {
             "type": "stack_panel", "orientation": "vertical", "size": [251, "100%c"],
-            "collection_name": "form_buttons",
-            "property_bag": {"#collection_length": 0},
-            "factory": {"name": "buttons", "control_ids": {"button": "jagsby_frontier." + row_template}},
-            "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length",
-                          "binding_condition": "always_when_visible"}],
+            **station_record_factory(row_template, "jf_waystone_record_count"),
         }
         scroll = control("entries@common.scrolling_panel", {
             "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 12 if road else 0],
@@ -997,6 +993,7 @@ def build():
     manage_roads["bindings"] = row_present("[JF:manageRoads]")
     ui["jf_waystone"] = {"type": "panel", "size": [380, 240], "controls": [
         *[copy.deepcopy(item) for item in frame if "title" not in item],
+        control("jf_waystone_record_count", station_record_count()),
         control("jf_waystone_state", copy.deepcopy(menu_state["jf_menu_state"])),
         overview_value("header_name", DATA["overview"], [30, 34], [185, 12], scale=1.0),
         control("subtitle", label("Waystone", [185, 8], (30, 46), SILVER, 0.65)),
