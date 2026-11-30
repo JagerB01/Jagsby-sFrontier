@@ -364,7 +364,18 @@ test('Town patrols use the nearest charter in the same dimension and the exact h
   assert.equal(nearestTownPost(villages, dimension.id, {x: 80.01, y: 54, z: 0}), undefined);
   assert.deepEqual(nearestTownPost(villages, dimension.id, {x: -70, y: 54, z: 0}), villages.b);
 
-  const patrol = townGuardPatrol({getDimension: () => dimension}, () => villages);
+  let boundaryCheck;
+  const stopped = [];
+  const patrol = townGuardPatrol({getDimension: () => dimension}, () => villages, {
+    runInterval(callback, ticks) {
+      assert.equal(ticks, 1200);
+      assert.equal(boundaryCheck, undefined);
+      boundaryCheck = callback;
+      return 1;
+    },
+    clearRun: handle => stopped.push(handle),
+  });
+  assert.equal(boundaryCheck, undefined);
   const properties = new Map(), teleports = [];
   const entity = {
     id: 'town-1', typeId: id('town_swordsman'), dimension, location: {x: 100, y: 65, z: 0},
@@ -380,17 +391,20 @@ test('Town patrols use the nearest charter in the same dimension and the exact h
     },
   };
   patrol.track(entity);
+  patrol.track(entity);
   assert.deepEqual(JSON.parse(properties.get(id('town_guard_post'))), village);
-  patrol.tick();
+  boundaryCheck();
   assert.ok(entity.location.x < 80, 'legacy patrol returns within the charter boundary');
   entity.location = {x: 70, y: 65, z: 0};
-  patrol.tick();
+  boundaryCheck();
   entity.location = {x: 80, y: 65, z: 0};
-  patrol.tick();
+  boundaryCheck();
   assert.equal(teleports.length, 1);
   entity.location = {x: 80.1, y: 65, z: 0};
-  patrol.tick();
+  boundaryCheck();
   assert.deepEqual(teleports.at(-1), {x: 70, y: 65, z: 0});
+  patrol.untrack(entity.id);
+  assert.deepEqual(stopped, [1], 'Unloading the last guard cancels the boundary timer');
 });
 
 test('Town horse returns with its rider when teleporting dismounts the rider', () => {
@@ -416,13 +430,144 @@ test('Town horse returns with its rider when teleporting dismounts the rider', (
   horse.tryTeleport = function (location) { this.location = location; mounted = false; return true; };
   bindTownPost(horse, post);
   bindTownPost(rider, post);
-  const patrol = townGuardPatrol({getDimension: () => dimension}, () => ({}));
+  let boundaryCheck;
+  const patrol = townGuardPatrol({getDimension: () => dimension}, () => ({}), {
+    runInterval(callback) { boundaryCheck = callback; return 1; },
+  });
   patrol.track(rider);
   patrol.track(horse);
-  patrol.tick();
+  boundaryCheck();
   assert.ok(horse.location.x < 80);
   assert.deepEqual(rider.location, horse.location);
   assert.equal(mounted, true);
+});
+
+function guardEvents() {
+  const subscriptions = new Map(), timeouts = new Map(), scheduled = [], intervals = [], replacements = [];
+  const entities = new Map();
+  let nextHandle = 0;
+  const afterEvents = Object.fromEntries([
+    'dataDrivenEntityTrigger', 'entitySpawn', 'entityLoad', 'entityHurt', 'entityDie',
+    'playerSpawn', 'worldLoad', 'playerGameModeChange', 'effectAdd',
+  ].map(name => {
+    const handlers = [];
+    subscriptions.set(name, handlers);
+    return [name, {subscribe: (handler, filter) => handlers.push({handler, filter})}];
+  }));
+  startVillagerGuards({
+    afterEvents, beforeEvents: {playerInteractWithEntity: {subscribe() {}}, entityHurt: {subscribe() {}}},
+    getEntity: entityId => entities.get(entityId),
+  }, {
+    run: callback => scheduled.push(callback),
+    runInterval: (_, delay) => intervals.push(delay),
+    runTimeout(callback, delay) {
+      const handle = ++nextHandle;
+      timeouts.set(handle, {callback, delay});
+      return handle;
+    },
+    clearRun: handle => timeouts.delete(handle),
+  }, undefined, {onReplacement: (...pair) => replacements.push(pair)});
+  return {
+    intervals, timeouts, entities, replacements,
+    dispatch(name, data) {
+      for (const {handler, filter} of subscriptions.get(name)) {
+        if (filter?.eventTypes && !filter.eventTypes.includes(data.eventId)) continue;
+        const type = (data.entity ?? data.hurtEntity)?.typeId;
+        if (filter?.entityTypes && !filter.entityTypes.includes(type)) continue;
+        handler(data);
+      }
+    },
+    flush: () => scheduled.splice(0).forEach(callback => callback()),
+    expire(handle) {
+      const job = timeouts.get(handle);
+      timeouts.delete(handle);
+      job.callback();
+    },
+  };
+}
+
+test('Rider exit retires the horse and dismount converts its Lancer once', async () => {
+  for (const prefix of ['', 'town_']) {
+    const horseType = id(prefix + 'guard_horse'), riderType = id(prefix + 'horse_lancer');
+    const mount = (await json(`behavior/entities/guards/${prefix}guard_horse.json`))['minecraft:entity'];
+    const rider = (await json(`behavior/entities/guards/${prefix}horse_lancer.json`))['minecraft:entity'];
+    const exit = mount.components['minecraft:rideable'].on_rider_exit_event;
+    assert.equal(exit, id('rider_left'));
+    assert.ok(mount.events[exit]);
+    assert.ok(rider.components['minecraft:environment_sensor'].triggers.some(trigger => trigger.event === 'mn:on_stop_riding_horse'));
+    assert.equal(rider.component_groups['mn:seek_mount'], undefined);
+
+    const runtime = guardEvents();
+    assert.deepEqual(runtime.intervals, [100, 100, 100]);
+    let mounted = true;
+    const horse = {typeId: horseType, isValid: true, hasTag: () => false,
+      getComponent: () => ({getRiders: () => mounted ? [lancer] : []}),
+      remove() { this.isValid = false; }};
+    let foot, hp;
+    const lancer = {typeId: riderType, isValid: true, nameTag: 'Harbor Guard', hasTag: () => false,
+      location: {x: 1, y: 2, z: 3},
+      getComponent(key) { return key === 'minecraft:riding' ? (mounted ? {entityRidingOn: horse} : undefined) : {currentValue: 7}; },
+      remove() { this.isValid = false; },
+      dimension: {spawnEntity(type, position, options) {
+        assert.equal(type, id(prefix + 'lancer'));
+        assert.deepEqual(position, lancer.location);
+        assert.deepEqual(options, {spawnEvent: 'mn:spawn_hired'});
+        assert.equal(foot, undefined);
+        foot = {getComponent: () => ({effectiveMax: 20, setCurrentValue: value => {hp = value;}})};
+        return foot;
+      }},
+    };
+    runtime.dispatch('entitySpawn', {entity: horse});
+    runtime.dispatch('entityLoad', {entity: lancer});
+    assert.deepEqual([...runtime.timeouts.values()].map(job => job.delay), [21, 21]);
+    for (const handle of [...runtime.timeouts.keys()]) runtime.expire(handle);
+    const dismount = () => {
+      runtime.dispatch('dataDrivenEntityTrigger', {entity: horse, eventId: exit});
+      runtime.dispatch('dataDrivenEntityTrigger', {entity: lancer, eventId: 'mn:on_stop_riding_horse'});
+    };
+    dismount();
+    runtime.flush();
+    assert.deepEqual(runtime.replacements, [], 'An immediate reseat preserves the mounted team');
+    mounted = false;
+    dismount();
+    dismount();
+    runtime.flush();
+    assert.equal(horse.isValid, false);
+    assert.equal(lancer.isValid, false);
+    assert.equal(foot.nameTag, lancer.nameTag);
+    assert.equal(hp, 7);
+    assert.deepEqual(runtime.replacements, [[horse], [lancer, foot]]);
+    assert.equal(runtime.timeouts.size, 0);
+  }
+});
+
+test('A hit starts one threat expiry and a later hit replaces the timer', () => {
+  const runtime = guardEvents(), tag = 'mn_threat', tags = new Set();
+  const attacker = {id: 'attacker', typeId: 'minecraft:player', isValid: true, location: {},
+    getComponent() {}, getGameMode: () => 'Survival', getEffect() {},
+    dimension: {getEntities: () => [{id: 'defender'}]},
+    addTag: name => tags.add(name), hasTag: name => tags.has(name), removeTag: name => tags.delete(name),
+  };
+  runtime.entities.set(attacker.id, attacker);
+  const hit = () => runtime.dispatch('entityHurt', {
+    hurtEntity: {id: 'villager', typeId: 'minecraft:villager_v2'}, damageSource: {damagingEntity: attacker},
+  });
+  assert.equal(runtime.timeouts.size, 0);
+  hit();
+  const [initial] = runtime.timeouts.keys();
+  assert.equal(tags.has(tag), true);
+  assert.equal(runtime.timeouts.get(initial).delay, 480);
+  hit();
+  const [refreshed] = runtime.timeouts.keys();
+  assert.equal(runtime.timeouts.size, 1);
+  assert.notEqual(refreshed, initial);
+  runtime.expire(refreshed);
+  assert.equal(tags.has(tag), false);
+  hit();
+  runtime.entities.delete(attacker.id);
+  runtime.expire([...runtime.timeouts.keys()][0]);
+  runtime.dispatch('entityLoad', {entity: attacker});
+  assert.equal(tags.has(tag), false, 'An attacker who unloaded before expiry loses the tag on reload');
 });
 
 test('Sanctuary recruits the unlocked roles within the RP cap and preserves slots across unloads', () => {

@@ -4,6 +4,7 @@ import { charterKey } from './charter-placement.js';
 
 const POST = 'jagsby_frontier:town_guard_post';
 const INSET = 5;
+const BOUNDARY_CHECK_TICKS = 1200;
 // Older town guards could roam 48 blocks from any placement within the survey.
 const LEGACY_REACH = CENSUS_RADIUS + 48;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -81,8 +82,37 @@ function isUnavailable(error) {
   return ['LocationInUnloadedChunkError', 'LocationOutOfWorldBoundariesError', 'InvalidEntityError'].includes(error?.name);
 }
 
-export function townGuardPatrol(world, villages) {
+export function townGuardPatrol(world, villages, system) {
   const loaded = new Map();
+  let boundaryTimer;
+  function untrack(id) {
+    if (!loaded.delete(id) || loaded.size || boundaryTimer === undefined) return;
+    system.clearRun(boundaryTimer);
+    boundaryTimer = undefined;
+  }
+
+  function checkBoundary() {
+    for (const [id, entry] of loaded) {
+      const {entity, post} = entry;
+      if (!entity.isValid) {
+        untrack(id);
+        continue;
+      }
+      try {
+        const mount = entity.getComponent('minecraft:riding')?.entityRidingOn;
+        if (mount?.isValid && mount.typeId === 'jagsby_frontier:town_guard_horse' && loaded.has(mount.id)) continue;
+        const range = distance(entity.location, post.location);
+        if (entity.dimension.id === post.dimension && range <= CENSUS_RADIUS) {
+          if (range <= CENSUS_RADIUS - INSET && entity.isOnGround && !entity.isInWater) entry.inside = entity.location;
+          continue;
+        }
+        returnToPost(entry, world.getDimension(post.dimension));
+      } catch (error) {
+        if (!isUnavailable(error)) console.warn(`Frontier town guard patrol: ${error}`);
+      }
+    }
+  }
+
   return {
     track(entity) {
       const saved = readTownPost(entity);
@@ -90,31 +120,12 @@ export function townGuardPatrol(world, villages) {
       if (!post) return;
       if (!saved) bindTownPost(entity, post);
       loaded.set(entity.id, {entity, post, inside: loaded.get(entity.id)?.inside});
+      boundaryTimer ??= system.runInterval(checkBoundary, BOUNDARY_CHECK_TICKS);
     },
+    untrack,
     *guards() {
       for (const {entity} of loaded.values()) {
         if (entity.isValid && isTownGuard(entity)) yield entity;
-      }
-    },
-    tick() {
-      for (const [id, entry] of loaded) {
-        const {entity, post} = entry;
-        if (!entity.isValid) {
-          loaded.delete(id);
-          continue;
-        }
-        try {
-          const mount = entity.getComponent('minecraft:riding')?.entityRidingOn;
-          if (mount?.isValid && mount.typeId === 'jagsby_frontier:town_guard_horse' && loaded.has(mount.id)) continue;
-          const range = distance(entity.location, post.location);
-          if (entity.dimension.id === post.dimension && range <= CENSUS_RADIUS) {
-            if (range <= CENSUS_RADIUS - INSET && entity.isOnGround && !entity.isInWater) entry.inside = entity.location;
-            continue;
-          }
-          returnToPost(entry, world.getDimension(post.dimension));
-        } catch (error) {
-          if (!isUnavailable(error)) console.warn(`Frontier town guard patrol: ${error}`);
-        }
       }
     },
   };

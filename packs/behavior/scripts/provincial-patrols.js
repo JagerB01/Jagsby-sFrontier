@@ -211,11 +211,7 @@ export function provincialPatrols(world, readState, tickNow, random = Math.rando
       const [id, patrol] = entry;
       const member = patrol.guards.find(({id}) => id === entity.id);
       if (entity.id === patrol.mount || member?.typeId === 'jagsby_frontier:horse_lancer') {
-        if (entity.id !== patrol.mount) {
-          const horse = livingEntity(world, patrol.mount);
-          horse?.setProperty(GUIDE, 0);
-          horse?.setDynamicProperty(PATROL, undefined);
-        }
+        if (entity.id !== patrol.mount) livingEntity(world, patrol.mount)?.remove();
         delete patrol.mount;
       }
       patrol.guards = patrol.guards.filter(({id}) => id !== entity.id);

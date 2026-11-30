@@ -131,7 +131,7 @@ test('opening uses cached results; Survey refreshes villagers and nearby biomes'
       getDimension: id => dimensions.get(id), getPlayers: () => [], getDefaultSpawnLocation: () => ({x:0,y:64,z:0}),
       getDynamicProperty: key => properties.get(key),
       setDynamicProperty: (key,value) => properties.set(key,value) },
-    system: { beforeEvents: {startup: {subscribe(fn){handlers.startup=fn;}}}, run: fn => queued.push(fn), runInterval: (fn,ticks) => {assert.ok([10,100,120].includes(ticks));intervals.push(fn);},
+    system: { beforeEvents: {startup: {subscribe(fn){handlers.startup=fn;}}}, run: fn => queued.push(fn), runInterval: (fn,ticks) => {assert.ok([100,120].includes(ticks));intervals.push(fn);},
       runTimeout: fn => {rankWaits++;fn();} },
     Form, RenameForm,
   };

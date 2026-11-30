@@ -1,7 +1,7 @@
 // Villager Guards v1.4.9 behavior script from the supplied addon.
 // Frontier keeps its entity IDs and Charter spawn limits. The healer and
 // camel variants are excluded. Core combat, defense and riding use the original logic.
-export function startVillagerGuards(world, system, ItemStack, {inCharter, onReplacement}) {
+export function startVillagerGuards(world, system, BlockVolume, {inCharter, onReplacement}) {
     if (!world.afterEvents.dataDrivenEntityTrigger) return;
 
     // ---- Configuracao ---------------------------------------------------------
@@ -14,6 +14,10 @@ export function startVillagerGuards(world, system, ItemStack, {inCharter, onRepl
     const TOWN_LANCER = "jagsby_frontier:town_lancer";
     const TOWN_HORSE_LANCER = "jagsby_frontier:town_horse_lancer";
     const MOUNTED_LANCERS = [HORSE_LANCER_TYPE, TOWN_HORSE_LANCER];
+    const MOUNT_TYPE = "jagsby_frontier:guard_horse";
+    const MOUNT_TYPES = [MOUNT_TYPE, "jagsby_frontier:town_guard_horse"];
+    const MOUNT_FAMILY = "frontier_guard_mount";
+    const RIDER_INIT_TICKS = 20;
     const JUGGERNAUTS = [JUGGERNAUT_TYPE, "jagsby_frontier:town_juggernaut"];
     const BASE_DEFENDERS = [...GUARD_TYPES, HORSE_LANCER_TYPE];
     const DEFENDERS = [...BASE_DEFENDERS, ...BASE_DEFENDERS.map(type => type.replace(":", ":town_"))];
@@ -190,7 +194,7 @@ export function startVillagerGuards(world, system, ItemStack, {inCharter, onRepl
             } catch (e) {
                 console.warn(`[Villager_Guards] erro ao garantir os cavaleiros: ${e}`);
             }
-        }, 20);
+        }, RIDER_INIT_TICKS);
     }
 
     function trySpawnGuard(villager) {
@@ -275,7 +279,7 @@ export function startVillagerGuards(world, system, ItemStack, {inCharter, onRepl
     const THREAT_TAG = "mn_threat";
     const THREAT_TICKS = 480;           // 24 s
     const THREAT_RADIUS = 20;           // so marca o agressor se houver guarda ate esta distancia (blocos)
-    const threats = new Map();          // id da entidade -> tick em que expira
+    const threats = new Map();          // entity ID to pending expiry callback
     const DIMENSIONS = ["overworld", "nether", "the_end"];
 
     // Quem nunca ganha a tag mn_threat: aldeoes, iron golems e guardas
@@ -314,8 +318,15 @@ export function startVillagerGuards(world, system, ItemStack, {inCharter, onRepl
                     if (found.some((d) => d.id !== hurtEntity?.id)) { near = true; break; }
                 }
                 if (!near) return;
+                const id = attacker.id;
                 attacker.addTag(THREAT_TAG);
-                threats.set(attacker.id, system.currentTick + THREAT_TICKS);
+                const previous = threats.get(id);
+                if (previous !== undefined) system.clearRun(previous);
+                threats.set(id, system.runTimeout(() => {
+                    threats.delete(id);
+                    const entity = world.getEntity(id);
+                    if (entity?.isValid) clearThreat(entity);
+                }, THREAT_TICKS));
             } catch (e) {
                 console.warn(`[Villager_Guards] erro ao marcar agressor: ${e}`);
             }
@@ -323,12 +334,14 @@ export function startVillagerGuards(world, system, ItemStack, {inCharter, onRepl
 
     world.afterEvents.entityHurt.subscribe(
         ({ damageSource, hurtEntity }) => markAggressor(damageSource.damagingEntity, hurtEntity),
-        { entityTypes: ["minecraft:villager_v2", ...DEFENDERS] }
+        { entityTypes: ["minecraft:villager_v2", "minecraft:villager", ...DEFENDERS] }
     );
 
     // Se o agressor morre (ou o jogador renasce), a tag some na hora
     function clearThreat(entity) {
         try {
+            const pending = threats.get(entity.id);
+            if (pending !== undefined) system.clearRun(pending);
             threats.delete(entity.id);
             if (entity.hasTag(THREAT_TAG)) entity.removeTag(THREAT_TAG);
         } catch { /* entidade invalida */ }
@@ -336,26 +349,26 @@ export function startVillagerGuards(world, system, ItemStack, {inCharter, onRepl
     world.afterEvents.entityDie.subscribe(({ deadEntity }) => clearThreat(deadEntity));
     world.afterEvents.playerSpawn.subscribe(({ player }) => clearThreat(player));
 
-    // Remove tags expiradas e tags orfas deixadas por uma sessao anterior
-    system.runInterval(() => {
-        // Limpa entradas expiradas mesmo que a entidade tenha morrido / sido descarregada
-        for (const [id, until] of threats) {
-            if (system.currentTick >= until) threats.delete(id);
-        }
+    function clearOrphanThreat(entity) {
+        if (entity.isValid && !threats.has(entity.id) && entity.hasTag(THREAT_TAG)) clearThreat(entity);
+    }
+    world.afterEvents.entityLoad?.subscribe(({entity}) => clearOrphanThreat(entity));
+    world.afterEvents.playerGameModeChange?.subscribe(({player}) => {
+        if (threats.has(player.id) && isCreative(player)) clearThreat(player);
+    });
+    world.afterEvents.effectAdd?.subscribe(({entity}) => {
+        if (threats.has(entity.id) && hasHero(entity)) clearThreat(entity);
+    });
+    // Retire tags from an earlier pack session, including entities already loaded.
+    world.afterEvents.worldLoad?.subscribe(() => {
         for (const name of DIMENSIONS) {
             let list = [];
             try {
                 list = world.getDimension(name).getEntities({ tags: [THREAT_TAG] });
             } catch { continue; }
-            for (const e of list) {
-                const until = threats.get(e.id);
-                if (until === undefined || system.currentTick >= until || isCreative(e) || hasHero(e)) {
-                    try { e.removeTag(THREAT_TAG); } catch { /* entidade descarregada */ }
-                    threats.delete(e.id);
-                }
-            }
+            for (const entity of list) clearOrphanThreat(entity);
         }
-    }, 40);
+    });
 
     // ---- Esquecer o alvo ------------------------------------------------------------------
     // Entity.target e somente leitura na API de scripts, entao nao da para soltar o alvo por aqui.
@@ -470,156 +483,55 @@ export function startVillagerGuards(world, system, ItemStack, {inCharter, onRepl
         });
     });
 
-    // ---- Guarda lanceiro montado --------------------------------------------------------------
-    // Como o zumbi cavaleiro do jogo: nasce a MONTARIA com o evento "mn:spawn_with_rider", e o
-    // proprio jogo cria o lanceiro e o coloca em cima (componente addrider). Toda a IA (lanca a pe /
-    // montado) e feita por dados na entidade, sem script.
-    const MOUNT_TYPE = "jagsby_frontier:guard_horse";
-    const MOUNT_FAMILY = "frontier_guard_mount";           // familia da montaria
-    const HORSE_COLOR_EVENT = "minecraft:make_white"; // a montaria do lanceiro tem uma unica cor: branca
-    const FREE_HORSE_LIFETIME_TICKS = 9600;  // 8 min: o cavalo solto some se ninguem interagir
-    const FREE_HORSE_TAG = "mn_free_horse";
-    const RIDERLESS_DELAY_TICKS = 160;  // 8 s depois que o lanceiro some, a montaria vira cavalo comum (da tempo de outro lanceiro alcanca-la)
     const ENABLE_MOUNT = true;
-    const MOUNT_CHANCE = 1;             // lanceiros de vila sempre nascem montados (a pe so se nao houver ponto aberto)
+    const MOUNT_CHANCE = 1;
 
-    // ---- Montaria sem cavaleiro vira um cavalo comum ------------------------------------------
-    // A cada 0,25 s o script confere as montarias dos lanceiros. Se uma fica 8 s seguidos sem cavaleiro
-    // (lanceiro morto / desmontado), ela e trocada por um cavalo vanilla branco, domado e selado (o
-    // jogador pode montar, equipar armadura ou tirar/colocar a sela).
-    const riderlessSince = new Map();   // id da montaria -> tick em que ficou sem cavaleiro
-
-    function convertMountToHorse(entity) {
-        const { dimension, location } = entity;
-        const horse = dimension.spawnEntity("minecraft:horse", location, { spawnEvent: "minecraft:spawn_tame_adult" });
-        try { horse.triggerEvent(HORSE_COLOR_EVENT); }
-        catch (e) { console.warn(`[Villager_Guards] nao consegui definir a cor do cavalo: ${e}`); }
-        // Sela: item no slot 0 do inventario + evento que liga o estado "selado"
-        try { horse.getComponent("minecraft:inventory").container.setItem(0, new ItemStack("minecraft:saddle", 1)); }
-        catch (e) { console.warn(`[Villager_Guards] nao consegui colocar a sela no inventario: ${e}`); }
-        try { horse.triggerEvent("minecraft:horse_saddled"); } catch { /* ja selado */ }
-        try { horse.setRotation(entity.getRotation()); } catch { /* opcional */ }
-        if (entity.nameTag) horse.nameTag = entity.nameTag;
-        // Cavalo "solto": some depois de 8 min se nenhum jogador interagir com ele
+    function settleUnmountedGuard(entity) {
+        if (!entity.isValid) return;
         try {
-            horse.addTag(FREE_HORSE_TAG);
-            horse.setDynamicProperty("mn:expires", world.getAbsoluteTime() + FREE_HORSE_LIFETIME_TICKS);
-        } catch (e) {
-            console.warn(`[Villager_Guards] nao consegui marcar o cavalo para sumir: ${e}`);
+            if (MOUNT_TYPES.includes(entity.typeId)) {
+                if (entity.getComponent("minecraft:rideable")?.getRiders().some(rider => rider.isValid)) return;
+                onReplacement(entity);
+                entity.remove();
+                return;
+            }
+            if (entity.getComponent("minecraft:riding")?.entityRidingOn?.isValid) return;
+            const health = entity.getComponent("minecraft:health");
+            if (health?.currentValue <= 0) return;
+            const type = entity.typeId === TOWN_HORSE_LANCER ? TOWN_LANCER : LANCER_TYPE;
+            const plain = entity.dimension.spawnEntity(type, entity.location, { spawnEvent: "mn:spawn_hired" });
+            try {
+                const newHealth = plain.getComponent("minecraft:health");
+                if (health && newHealth) newHealth.setCurrentValue(Math.min(health.currentValue, newHealth.effectiveMax));
+                if (entity.nameTag) plain.nameTag = entity.nameTag;
+                onReplacement(entity, plain);
+            } catch (error) {
+                plain.remove();
+                throw error;
+            }
+            entity.remove();
+        } catch (error) {
+            console.warn(`Frontier mount or Lancer update: ${error}`);
         }
-        onReplacement(entity);
-        entity.remove();
     }
 
-    system.runInterval(() => {
-        const now = system.currentTick;
-        for (const name of DIMENSIONS) {
-            let mounts = [];
-            try {
-                mounts = world.getDimension(name).getEntities({ families: [MOUNT_FAMILY] });
-            } catch { continue; }
-            for (const m of mounts) {
-                try {
-                    const riders = m.getComponent("minecraft:rideable")?.getRiders() ?? [];
-                    if (riders.length > 0) { riderlessSince.delete(m.id); continue; }
-                    const since = riderlessSince.get(m.id) ?? now;
-                    riderlessSince.set(m.id, since);
-                    if (now - since >= RIDERLESS_DELAY_TICKS) {
-                        riderlessSince.delete(m.id);
-                        convertMountToHorse(m);
-                    }
-                } catch (e) {
-                    console.warn(`[Villager_Guards] nao consegui converter a montaria em cavalo: ${e}`);
-                }
-            }
-        }
-    }, 5);
-
-    // ---- Cavalo solto some se ninguem interagir ------------------------------------------------
-    // Qualquer interacao do jogador (montar, abrir o inventario, selar, equipar, dar nome) o torna um
-    // cavalo comum para sempre: a marca e removida e ele nunca mais some sozinho.
-    const keepHorse = (horse) => {
-        try { horse.removeTag(FREE_HORSE_TAG); } catch { /* ignore */ }
-        try { horse.setDynamicProperty("mn:expires", undefined); } catch { /* ignore */ }
-    };
-
-    world.afterEvents.playerInteractWithEntity.subscribe(({ target }) => {
-        try {
-            if (target.hasTag(FREE_HORSE_TAG)) keepHorse(target);
-        } catch { /* entidade invalida */ }
+    world.afterEvents.dataDrivenEntityTrigger.subscribe(({entity}) => {
+        // Let the riding relationship finish updating, including any immediate reseat.
+        system.run(() => settleUnmountedGuard(entity));
+    }, {
+        entityTypes: [...MOUNT_TYPES, ...MOUNTED_LANCERS],
+        eventTypes: ["jagsby_frontier:rider_left", "mn:on_stop_riding_horse"],
     });
 
-    system.runInterval(() => {
-        const now = world.getAbsoluteTime();
-        for (const name of DIMENSIONS) {
-            let horses = [];
-            try {
-                horses = world.getDimension(name).getEntities({ tags: [FREE_HORSE_TAG] });
-            } catch { continue; }
-            for (const h of horses) {
-                try {
-                    const expires = h.getDynamicProperty("mn:expires");
-                    if (typeof expires !== "number" || now < expires) continue;
-                    const ridden = (h.getComponent("minecraft:rideable")?.getRiders().length ?? 0) > 0;
-                    if (ridden) keepHorse(h); else h.remove();
-                } catch (e) {
-                    console.warn(`[Villager_Guards] erro ao remover cavalo solto: ${e}`);
-                }
-            }
+    // Cover old riderless entities, direct summons, and a failed initial mount.
+    // New mounts may need the single ensureRider callback before they are seated.
+    function checkLoadedMount({entity}) {
+        if (entity.isValid && (MOUNT_TYPES.includes(entity.typeId) || MOUNTED_LANCERS.includes(entity.typeId))) {
+            system.runTimeout(() => settleUnmountedGuard(entity), RIDER_INIT_TICKS + 1);
         }
-    }, 100);
-
-    // ele foi derrubado): espera 1 s, procura outra montaria por 8 s (raio de 6 blocos) e, se nao achar, e trocado por um lanceiro comum, mantendo a vida atual.
-    const SEEK_DELAY_TICKS = 10;                              // 0,5 s de espera depois de desmontar, antes de comecar a procurar montaria (nao conta no tempo de busca)
-    const SEARCH_TICKS = 160;                                 // 8 s procurando uma montaria (find_mount, raio 6)
-    const UNMOUNTED_TICKS = SEEK_DELAY_TICKS + SEARCH_TICKS;  // depois disso sem montar, vira lanceiro comum
-    const seekingMount = new Set();                           // ids dos lanceiros que estao com a busca ligada
-    const unmountedSince = new Map();   // id -> tick em que foi visto sem montaria
-
-    system.runInterval(() => {
-        const now = system.currentTick;
-        const alive = new Set();
-        for (const name of DIMENSIONS) {
-            let list = [];
-            try {
-                list = MOUNTED_LANCERS.flatMap((type) => world.getDimension(name).getEntities({ type }));
-            } catch { continue; }
-            for (const l of list) {
-                try {
-                    alive.add(l.id);
-                    if (l.getComponent("minecraft:riding")?.entityRidingOn) {
-                        unmountedSince.delete(l.id);
-                        if (seekingMount.delete(l.id)) { try { l.triggerEvent("mn:stop_seek_mount"); } catch { /* ignore */ } }
-                        continue;
-                    }
-                    const since = unmountedSince.get(l.id) ?? now;
-                    unmountedSince.set(l.id, since);
-                    if (now - since >= SEEK_DELAY_TICKS && !seekingMount.has(l.id)) {
-                        seekingMount.add(l.id);
-                        try { l.triggerEvent("mn:seek_mount"); } catch (e) { console.warn(`[Villager_Guards] nao consegui ligar a busca de montaria: ${e}`); }
-                    }
-                    if (now - since < UNMOUNTED_TICKS) continue;
-                    const hp = l.getComponent("minecraft:health")?.currentValue;
-                    // "mn:spawn_hired": mesmo equipamento sem chance de encantamento do lanceiro montado
-                    const type = l.typeId === TOWN_HORSE_LANCER ? TOWN_LANCER : LANCER_TYPE;
-                    const plain = l.dimension.spawnEntity(type, l.location, { spawnEvent: "mn:spawn_hired" });
-                    if (hp !== undefined) {
-                        try { plain.getComponent("minecraft:health")?.setCurrentValue(Math.min(hp, plain.getComponent("minecraft:health").effectiveMax)); } catch { /* ignore */ }
-                    }
-                    if (l.nameTag) plain.nameTag = l.nameTag;
-                    unmountedSince.delete(l.id);
-                    seekingMount.delete(l.id);
-                    try { onReplacement(l, plain); }
-                    catch (error) { plain.remove(); throw error; }
-                    l.remove();
-                } catch (e) {
-                    console.warn(`[Villager_Guards] erro ao trocar lanceiro montado: ${e}`);
-                }
-            }
-        }
-        for (const id of unmountedSince.keys()) if (!alive.has(id)) unmountedSince.delete(id);
-        for (const id of seekingMount) if (!alive.has(id)) seekingMount.delete(id);
-    }, 5);
+    }
+    world.afterEvents.entitySpawn?.subscribe(checkLoadedMount);
+    world.afterEvents.entityLoad?.subscribe(checkLoadedMount);
 
     // ---- Raids: reforcos de guardas por onda ----------------------------------------------------
     // O jogo nao informa o numero da onda, entao ele e deduzido: todo raider criado para uma raid dispara

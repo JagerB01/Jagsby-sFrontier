@@ -671,7 +671,7 @@ world.afterEvents.playerBreakBlock.subscribe(ev=>{
  for(const [key,road]of Object.entries(s.roads||{}))if(!s.villages[road.from]||!s.villages[road.to])delete s.roads[key];
  save(s);
 });
-const townPatrol=townGuardPatrol(world,()=>state().villages);
+const townPatrol=townGuardPatrol(world,()=>state().villages,system);
 const provincePatrols=provincialPatrols(world,state,gameTick);
 // Visit occupied settlements every six seconds. The villager scan runs once
 // per day; a town guard that loads later can still receive its daily heal.
@@ -699,7 +699,7 @@ system.runInterval(()=>{
  if(changed)save(s);
 },120);
 world.beforeEvents.entityHurt?.subscribe(event=>protectDamage(event,Date.now(),state));
-startVillagerGuards(world,system,ItemStack,{
+startVillagerGuards(world,system,BlockVolume,{
  inCharter: (dimension,location)=>Boolean(nearestTownPost(state().villages,dimension.id,location)),
  onReplacement(previous,next){
   if(next)for(const key of previous.getDynamicPropertyIds()){
@@ -708,7 +708,6 @@ startVillagerGuards(world,system,ItemStack,{
   if(!provincePatrols.replaceEntity(previous,next)&&next)replaceGuardInSquad(world,previous,next);
  },
 });
-system.runInterval(townPatrol.tick,10);
 system.runInterval(()=>{
  try{provincePatrols.tick();}catch(error){console.warn(`Frontier patrol update: ${error}`);}
 },100);
@@ -738,6 +737,7 @@ world.afterEvents.entitySpawn?.subscribe(event=>{
  try{provincePatrols.replace(event);}catch(error){console.warn(`Frontier patrol spawn: ${error}`);}
 });
 world.afterEvents.entityLoad?.subscribe(loadFrontierGuard);
+world.afterEvents.entityRemove?.subscribe(({removedEntityId})=>townPatrol.untrack(removedEntityId));
 world.afterEvents.entityDie?.subscribe(({deadEntity})=>{
  if(isTownGuard(deadEntity))recordTownGuardDeath(deadEntity,gameDay(),state,save);
  else if(isFrontierGuard(deadEntity)||deadEntity.typeId===GUARD_HORSE){

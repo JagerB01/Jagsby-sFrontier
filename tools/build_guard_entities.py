@@ -132,6 +132,8 @@ def behavior_profile(role, prefix):
             goals[STROLL]["y_dist"] = TERRAIN_SEARCH_HEIGHT
     if mount:
         families.append("frontier_guard_mount")
+        components["minecraft:rideable"]["on_rider_exit_event"] = f"{NS}:rider_left"
+        behavior["events"][f"{NS}:rider_left"] = {"remove": {"component_groups": ["mn:with_rider"]}}
         # Commands retain the Frontier mounted-team spawn. SpawnGuard uses
         # the empty event and explicitly seats the rider for rollback on error.
         behavior["events"]["minecraft:entity_spawned"] = {"trigger": "mn:spawn_with_rider"}
@@ -145,6 +147,10 @@ def behavior_profile(role, prefix):
         properties[f"{NS}:squad_leader"] = {"type": "bool", "default": False, "client_sync": True}
         properties[f"{NS}:headband"] = {
             "type": "int", "range": [0, len(GUARD_COLORS) - 1], "default": 0, "client_sync": True}
+        if role == "horse_lancer":
+            behavior["component_groups"].pop("mn:seek_mount")
+            behavior["events"].pop("mn:seek_mount")
+            behavior["events"].pop("mn:stop_seek_mount")
 
     if prefix:
         if not mount:

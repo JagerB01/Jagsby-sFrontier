@@ -77,7 +77,8 @@
             -0.2
           ],
           "lock_rider_rotation": 0
-        }
+        },
+        "on_rider_exit_event": "jagsby_frontier:rider_left"
       },
       "minecraft:behavior.float": {
         "priority": 0,
@@ -180,6 +181,13 @@
     "events": {
       "mn:spawn_with_rider": {
         "add": {
+          "component_groups": [
+            "mn:with_rider"
+          ]
+        }
+      },
+      "jagsby_frontier:rider_left": {
+        "remove": {
           "component_groups": [
             "mn:with_rider"
           ]

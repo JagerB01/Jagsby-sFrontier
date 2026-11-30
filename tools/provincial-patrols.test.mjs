@@ -112,8 +112,7 @@ test('Development 50 creates a mounted Lancer guide and promotes a Juggernaut if
   }
   lancer.isValid = false;
   assert.equal(f.patrol.onDeath(lancer), true);
-  assert.equal(horse.isValid, true, 'The upstream riderless horse lifecycle can release it');
-  assert.equal(horse.getDynamicProperty(id('provincial_patrol')), undefined);
+  assert.equal(horse.isValid, false, 'The guard horse retires when its Lancer dies');
   assert.equal(firstJuggernaut.getDynamicProperty(id('squad_leader')), true);
   assert.equal(firstJuggernaut.getDynamicProperty(id('patrol_guide')), channel);
   assert.equal(firstJuggernaut.events.at(-1), id('patrol_walk'));

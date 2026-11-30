@@ -123,17 +123,6 @@
           "priority": 3
         }
       },
-      "mn:seek_mount": {
-        "minecraft:behavior.find_mount": {
-          "priority": 2,
-          "within_radius": 6,
-          "avoid_water": true,
-          "mount_distance": 2.0,
-          "target_needed": false,
-          "start_delay": 0,
-          "max_failed_attempts": 400
-        }
-      },
       "mn:raid_alert": {
         "minecraft:timer": {
           "looping": false,
@@ -1004,20 +993,6 @@
             }
           }
         ]
-      },
-      "mn:seek_mount": {
-        "add": {
-          "component_groups": [
-            "mn:seek_mount"
-          ]
-        }
-      },
-      "mn:stop_seek_mount": {
-        "remove": {
-          "component_groups": [
-            "mn:seek_mount"
-          ]
-        }
       },
       "mn:raid_alert": {
         "sequence": [
