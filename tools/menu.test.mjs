@@ -524,10 +524,8 @@ test('Each Waystone list uses a native factory and a single fixed-height row tem
  const ui=await loadUI();
  const {CHARTER_LAYOUT:layout}=await import('../packs/behavior/scripts/charter-layout.js');
  const waystone=children(ui.jf_waystone);
- assert.deepEqual(waystone.jf_waystone_record_count,{
-  type:'panel',size:[1,1],property_bag:{'#form_button_contents':0},
-  bindings:[{binding_name:'#form_button_contents',binding_type:'none',binding_condition:'always_when_visible'}],
- });
+ assert.equal(waystone.jf_waystone_record_count,undefined);
+ const mapItems=children(children(ui.jf_settlement_map).grid).items;
  for(const scope of layout.realmRows.scopes){
   const pane=children(ui['jf_realm_'+scope+'_content']);
   assert.ok(pane['entries@common.scrolling_panel']);assert.equal(pane.prev,undefined);assert.equal(pane.next,undefined);
@@ -538,9 +536,9 @@ test('Each Waystone list uses a native factory and a single fixed-height row tem
   assert.deepEqual(list.property_bag,{'#collection_length':0});
   assert.deepEqual(list.factory,{name:'buttons',control_ids:{button:`jagsby_frontier.jf_realm_${scope}_row`}});
   assert.deepEqual(list.bindings,[{
-   binding_type:'view',source_control_name:'jf_waystone_record_count',source_property_name:'#form_button_contents',
-   target_property_name:'#collection_length',binding_condition:'always',
+   binding_name:'#form_button_contents',binding_name_override:'#collection_length',
   }]);
+  assert.deepEqual(list.bindings,mapItems.bindings);
   const road=scope==='roads';
   const row=ui['jf_realm_'+scope+'_row'],fields=children(row);
   assert.equal(row.type,'panel');assert.deepEqual(row.size,[251,42]);
@@ -597,7 +595,7 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
  }
  for(const [key,value]of Object.entries(ui))if(/^(jf_realm_|jf_prospect_|jf_prospecting_|jf_data_prospectInfo|jf_action_prospectSelect)/.test(key)&&!key.startsWith('jf_realm_tab_'))check(value,key.startsWith('jf_realm_')?'jf_waystone_state':'jf_menu_state');
  assert.ok(markerBindings>0);assert.ok(collectionBindings>0);
- let liveStateBindings=0,liveRowBindings=0,liveFactoryBindings=0;
+ let liveStateBindings=0,liveRowBindings=0;
  function countLive(value){
   if(!value||typeof value!=='object')return;
   for(const binding of value.bindings||[])if(binding.binding_condition==='always'){
@@ -605,12 +603,6 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
     liveRowBindings++;
     assert.equal(binding.binding_name,'#form_button_text');
     assert.equal(value.property_bag['#form_button_text'],'');
-    continue;
-   }
-   if(binding.binding_type==='view'){
-    liveFactoryBindings++;
-    assert.equal(binding.target_property_name,'#collection_length');
-    assert.ok(value.factory);
     continue;
    }
    liveStateBindings++;
@@ -622,7 +614,6 @@ test('Scrolling lists resolve late form data and initially hidden indexed record
  countLive(ui);
  assert.equal(liveStateBindings,15);
  assert.equal(liveRowBindings,3,'Only the shared record readers need to bind while hidden');
- assert.equal(liveFactoryBindings,3,'Only the Waystone factories share an active count reader');
 });
 
 test('Controller can enter and navigate Prospecting and Realm rows even without an available action',async()=>{

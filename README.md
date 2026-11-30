@@ -5,7 +5,9 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.162](downloads/Jagsbys_Frontier_v0.0.162.mcaddon?raw=true)
+[Download Frontier 0.0.163](downloads/Jagsbys_Frontier_v0.0.163.mcaddon?raw=true)
+
+Version 0.0.163 restores direct Bedrock bindings for all three Waystone lists.
 
 Version 0.0.162 restores direct Bedrock bindings for Map Table pins and
 boundary lines and removes the POI Travel button.
@@ -608,10 +610,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.162.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.163.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.162_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.163_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and

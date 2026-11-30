@@ -430,24 +430,6 @@ def local_tree():
     return {"type": "panel", "size": [254, 131], "controls": controls}
 
 
-def station_record_count():
-    # Read from the visible station, outside any collection or scrolling pane.
-    return {"type": "panel", "size": [1, 1], "property_bag": {"#form_button_contents": 0},
-            "bindings": [{"binding_name": "#form_button_contents", "binding_type": "none",
-                          "binding_condition": "always_when_visible"}]}
-
-
-def station_record_factory(template, count_control):
-    return {
-        "collection_name": "form_buttons",
-        "property_bag": {"#collection_length": 0},
-        "factory": {"name": "buttons", "control_ids": {"button": "jagsby_frontier." + template}},
-        "bindings": [{"binding_type": "view", "source_control_name": count_control,
-                      "source_property_name": "#form_button_contents", "target_property_name": "#collection_length",
-                      "binding_condition": "always"}],
-    }
-
-
 def build():
     build_ui_art()
     GENERATED_CONTROLS.clear()
@@ -972,7 +954,10 @@ def build():
         }
         ui["jf_realm_" + scope + "_rows"] = {
             "type": "stack_panel", "orientation": "vertical", "size": [251, "100%c"],
-            **station_record_factory(row_template, "jf_waystone_record_count"),
+            "collection_name": "form_buttons",
+            "property_bag": {"#collection_length": 0},
+            "factory": {"name": "buttons", "control_ids": {"button": "jagsby_frontier." + row_template}},
+            "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length"}],
         }
         scroll = control("entries@common.scrolling_panel", {
             "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 12 if road else 0],
@@ -1010,7 +995,6 @@ def build():
     manage_roads["bindings"] = row_present("[JF:manageRoads]")
     ui["jf_waystone"] = {"type": "panel", "size": [380, 240], "controls": [
         *[copy.deepcopy(item) for item in frame if "title" not in item],
-        control("jf_waystone_record_count", station_record_count()),
         control("jf_waystone_state", copy.deepcopy(menu_state["jf_menu_state"])),
         overview_value("header_name", DATA["overview"], [30, 34], [185, 12], scale=1.0),
         control("subtitle", label("Waystone", [185, 8], (30, 46), SILVER, 0.65)),

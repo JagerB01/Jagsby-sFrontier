@@ -24126,11 +24126,8 @@
     },
     "bindings": [
       {
-        "binding_type": "view",
-        "source_control_name": "jf_waystone_record_count",
-        "source_property_name": "#form_button_contents",
-        "target_property_name": "#collection_length",
-        "binding_condition": "always"
+        "binding_name": "#form_button_contents",
+        "binding_name_override": "#collection_length"
       }
     ]
   },
@@ -24412,11 +24409,8 @@
     },
     "bindings": [
       {
-        "binding_type": "view",
-        "source_control_name": "jf_waystone_record_count",
-        "source_property_name": "#form_button_contents",
-        "target_property_name": "#collection_length",
-        "binding_condition": "always"
+        "binding_name": "#form_button_contents",
+        "binding_name_override": "#collection_length"
       }
     ]
   },
@@ -24892,11 +24886,8 @@
     },
     "bindings": [
       {
-        "binding_type": "view",
-        "source_control_name": "jf_waystone_record_count",
-        "source_property_name": "#form_button_contents",
-        "target_property_name": "#collection_length",
-        "binding_condition": "always"
+        "binding_name": "#form_button_contents",
+        "binding_name_override": "#collection_length"
       }
     ]
   },
@@ -26110,25 +26101,6 @@
           ],
           "layer": 30,
           "bindings": []
-        }
-      },
-      {
-        "jf_waystone_record_count": {
-          "type": "panel",
-          "size": [
-            1,
-            1
-          ],
-          "property_bag": {
-            "#form_button_contents": 0
-          },
-          "bindings": [
-            {
-              "binding_name": "#form_button_contents",
-              "binding_type": "none",
-              "binding_condition": "always_when_visible"
-            }
-          ]
         }
       },
       {
