@@ -1003,7 +1003,7 @@ test('Hover records include coordinates, biome, Development and owner; world spa
  assert.deepEqual(h.read(),before,'Spawn is never registered as a settlement or written to world state');
 });
 
-test('Map Table opens locally and Fit returns to the player’s live position and dimension',async()=>{
+test('Map Table opens locally and Fit returns to the opening position and dimension',async()=>{
  const s=fresh(Date.now());
  s.villages.a={...village(5020),id:'a',name:'Local Charter',location:{x:5020,y:64,z:-3990}};
  s.villages.b={...village(25000),id:'b',name:'Far Charter',location:{x:25000,y:64,z:-4000}};
@@ -1024,16 +1024,17 @@ test('Map Table opens locally and Fit returns to the player’s live position an
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(h.forms.length,6);
  const initial=h.forms[0],otherDimension=h.forms.at(-2),fitted=h.forms.at(-1);
- assert.deepEqual([m.xTicks[0],m.xTicks.at(-1)].map(i=>initial.buttons[i]),['X 1928','X 8072']);
- assert.deepEqual([m.zTicks[0],m.zTicks.at(-1)].map(i=>initial.buttons[i]),['-5920','-2080']);
+ assert.deepEqual([m.xTicks[0],m.xTicks.at(-1)].map(i=>initial.buttons[i]),['X 2952','X 7048']);
+ assert.deepEqual([m.zTicks[0],m.zTicks.at(-1)].map(i=>initial.buttons[i]),['-5280','-2720']);
  const pinNames=form=>form.buttons.map(pinText).filter(Boolean).map(record=>record.split('\n')[0]).sort();
  assert.deepEqual(pinNames(initial),['Local Charter','Stronghold']);
  assert.deepEqual(pinNames(otherDimension),['Nether Charter']);
- assert.deepEqual([m.xTicks[0],m.xTicks.at(-1)].map(i=>fitted.buttons[i]),['X -10072','X -3928']);
- assert.deepEqual([m.zTicks[0],m.zTicks.at(-1)].map(i=>fitted.buttons[i]),['7080','10920']);
- assert.deepEqual(pinNames(fitted),['Jungle Temple']);
+ for(const i of [...m.xTicks,...m.zTicks])assert.equal(fitted.buttons[i],initial.buttons[i]);
+ assert.deepEqual(pinNames(fitted),['Local Charter','Stronghold']);
  assert.equal(fitted.text,'');
  assert.equal(fitted.buttons[m.zoneLines],'Zone Lines: On');
+ h.api.openSettlementMap(h.player,'a');
+ assert.deepEqual(pinNames(h.forms.at(-1)),['Jungle Temple'],'A new session captures the new location');
 });
 
 test('A single unowned settlement supplies exactly one Realm row record',async()=>{
@@ -1219,7 +1220,7 @@ test('The first minus press shows province icons with no capital, and Fit restor
  h.api.openSettlementMap(h.player,'a');
  await new Promise(resolve=>setImmediate(resolve));
  const [initial,zoomed,refreshed,fitted]=h.forms;
- const provinceIcon='textures/ui/frontier/province_pins/2_5';
+ const provinceIcon='textures/ui/frontier/province_pins/0_3';
  assert.ok(initial.icons.includes('textures/ui/frontier/poi_markers/village'));
  assert.ok(!initial.icons.includes(provinceIcon));
  for(const form of [zoomed,refreshed]){

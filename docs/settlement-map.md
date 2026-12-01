@@ -80,10 +80,17 @@ matching POI artwork and are shared across the world. Refresh or reopen the
 map after a survey finishes. New Trial Chamber pins require nearby tuff bricks
 and copper grates. Previously saved pins carry over.
 
+After saving new landmark pins, Frontier sends one
+`jagsby_frontier:season_poi_discovered` script event per discovery with the
+surveying player's ID and a POI ID made from the Overworld dimension, landmark
+kind, and saved block coordinates. MineScape 1.6.2 can use these events for
+season credit. The survey also works with Frontier alone.
+
 ## Controls
 
-- Opening the map or pressing **Fit** centers a 6,144 × 3,840 block view on your
-  current position and dimension. The view is three provinces wide.
+- Opening the map or pressing **Fit** centers a 4,096 × 2,560 block view on the
+  position and dimension where you opened the Map Table. The view is two
+  provinces wide.
 - +/− zoom. On controller, D-pad Up/Down also zooms.
 - < / > pan west/east. N/S pan north/south.
 - Dimension cycles through the available dimensions and shows an overview of

@@ -401,15 +401,15 @@ function openWaystone(player,vId,scope='roads',station,stationInteraction=false)
 }
 
 // Map rendering reads the registry and the POIs previously discovered by clapping.
-function openSettlementMap(player,vid,viewport={},selectedId=vid,station,stationInteraction=false){
+function openSettlementMap(player,vid,viewport={},selectedId=vid,station,stationInteraction=false,openingFit){
  try{
   const {villages,provinces}=state();
-  let requested=viewport;
-  if(!viewport.dimension){
+  if(!openingFit){
    const dimension=player.dimension?.id??station?.dimension.id??villages[vid]?.dimension??'minecraft:overworld';
    const center=player.location??station?.location??villages[vid]?.location;
-   requested={dimension,x:center?.x??0,z:center?.z??0,span:MAP_FIT_SPAN,...viewport};
+   openingFit={dimension,x:center?.x??0,z:center?.z??0,span:MAP_FIT_SPAN};
   }
+  const requested=viewport.dimension?viewport:{...openingFit,...viewport};
   let spawn=null;
   try{spawn=world.getDefaultSpawnLocation();}catch(error){console.warn(`Frontier map spawn: ${error}`);}
   const snapshot=mapSnapshot(villages,requested,selectedId,spawn,readSurveyedPois(world),provinces),layout=CHARTER_LAYOUT.settlementMap;
@@ -450,7 +450,7 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
   for(let index=0;index<records.length;index++){
    form.button(records[index]??'',textures.get(index));
   }
-  const show=next=>openSettlementMap(player,vid,{showProvinces,showZones,...next},selectedId,station);
+  const show=next=>openSettlementMap(player,vid,{showProvinces,showZones,...next},selectedId,station,false,openingFit);
   displayMenu(player,form,system,{stationInteraction}).then(response=>{
    if(response.canceled)return;
    const index=response.selection;
@@ -479,10 +479,11 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
 let poiSurveyRunning=false;
 world.afterEvents.playerEmote?.subscribe(({player,personaPieceId})=>{
  if(personaPieceId.toLowerCase()!==CLAPPING_EMOTE)return;
- const {dimension,location}=player;
+ const {id:surveyPlayerId,dimension,location}=player;
  if(dimension.id!=='minecraft:overworld')return;
  if(poiSurveyRunning){player.sendMessage('A landmark survey is already running.');return;}
  const discovered=readSurveyedPois(world);
+ const initialPoiCount=discovered.length;
  const survey=surveyLoadedPois(dimension,location,BlockVolume,discovered,position=>wasPoiPlaced(world,position),type=>Boolean(BlockTypes.get(type)));
  player.sendMessage(`Surveying loaded landmarks within ${POI_RADIUS} blocks…`);
  poiSurveyRunning=true;
@@ -490,7 +491,17 @@ world.afterEvents.playerEmote?.subscribe(({player,personaPieceId})=>{
   try{
    const step=survey.next();
    if(!step.done){system.run(advance);return;}
-   if(step.value)world.setDynamicProperty(POI_KEY,JSON.stringify(discovered));
+   if(step.value){
+    world.setDynamicProperty(POI_KEY,JSON.stringify(discovered));
+    for(const poi of discovered.slice(initialPoiCount)){
+     try{
+      system.sendScriptEvent("jagsby_frontier:season_poi_discovered",JSON.stringify({
+       playerId:surveyPlayerId,
+       poiId:`minecraft:overworld|${poi.kind}|${poi.x},${poi.y},${poi.z}`,
+      }));
+     }catch(error){console.warn(`Frontier season POI discovery: ${error}`);}
+    }
+   }
    poiSurveyRunning=false;
    if(player.isValid)player.sendMessage(step.value?`Added ${step.value} landmark pin(s) to the Settlement Map.`:'No new landmarks found in the loaded survey area.');
   }catch(error){

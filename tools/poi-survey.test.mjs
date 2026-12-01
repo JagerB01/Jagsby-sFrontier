@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { POI_KEY, readSurveyedPois, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from '../packs/behavior/scripts/poi-survey.js';
+import { CLAPPING_EMOTE, POI_KEY, readSurveyedPois, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from '../packs/behavior/scripts/poi-survey.js';
 import { mapDetails, mapSnapshot } from '../packs/behavior/scripts/settlement-map.js';
 
 test('Clap surveys flag villages from bells, skip player placements, and use each landmark sprite',async()=>{
@@ -93,4 +93,95 @@ test('Clap surveys flag villages from bells, skip player placements, and use eac
  assert.ok(saved.every(point=>!point.kind.startsWith('illager_')));
  rememberPoiPlacement(world,{dimension,location:trackedBell},'minecraft:bell',false);
  assert.equal(wasPoiPlaced(world,trackedBell),false);
+});
+
+test('Clapping emits a season event per newly saved pin and map reads and repeat surveys emit nothing',async()=>{
+ const prior={kind:'village',x:0,y:64,z:0};
+ const blocks=[
+  {typeId:'minecraft:bell',x:0,y:64,z:0},
+  {typeId:'minecraft:end_portal_frame',x:-11,y:-27,z:9},
+  {typeId:'minecraft:reinforced_deepslate',x:20,y:-50,z:-8},
+ ];
+ const dimension={
+  id:'minecraft:overworld',heightRange:{min:-64,max:320},
+  getBlock:pos=>blocks.find(block=>['x','y','z'].every(axis=>block[axis]===pos[axis])),
+  getBlocks({from,to},{includeTypes}){
+   return {getBlockLocationIterator:()=>blocks.filter(block=>includeTypes.includes(block.typeId)
+    &&['x','y','z'].every(axis=>block[axis]>=from[axis]&&block[axis]<=to[axis]))};
+  },
+ };
+ const queued=[],events=[],messages=[];
+ let registry=JSON.stringify([prior]),saveFails=false,emitFails=false,clap;
+ const signal={subscribe(){}};
+ class Form{
+  title(){return this;}
+  body(){return this;}
+  button(){return this;}
+  show(){return Promise.resolve({canceled:true});}
+ }
+ globalThis.__frontierPoiRuntime={
+  Form,world:{
+   afterEvents:{playerEmote:{subscribe:handler=>{clap=handler;}},playerPlaceBlock:signal,playerBreakBlock:signal},
+   beforeEvents:{playerInteractWithBlock:signal},
+   getDefaultSpawnLocation:()=>({x:0,y:64,z:0}),
+   getDynamicProperty:key=>key===POI_KEY?registry:undefined,
+   setDynamicProperty(key,value){
+    assert.equal(key,POI_KEY);
+    if(saveFails)throw Error('Failed POI write');
+    registry=value;
+   },
+  },system:{
+   beforeEvents:{startup:signal},run:fn=>queued.push(fn),runInterval(){},
+   sendScriptEvent(name,text){
+    events.push({name,body:JSON.parse(text),saved:JSON.parse(registry)});
+    if(emitFails)throw Error('Season event unavailable');
+   },
+  },
+ };
+ const scripts=new URL('../packs/behavior/scripts/',import.meta.url);
+ try{
+  let main=await readFile(new URL('main.js',scripts),'utf8');
+  main=main.replace('import { world, system, ItemStack, BlockVolume, BlockTypes } from "@minecraft/server";',
+   'const {world,system}=globalThis.__frontierPoiRuntime;class BlockVolume{constructor(from,to){this.from=from;this.to=to;}}const BlockTypes={get:type=>type.startsWith("minecraft:")};')
+   .replace('import { ActionFormData, ModalFormData } from "@minecraft/server-ui";',
+    'const {Form:ActionFormData,Form:ModalFormData}=globalThis.__frontierPoiRuntime;')
+   .replace(/from "(\.\/[^"]+)"/g,(_,path)=>`from ${JSON.stringify(new URL(path,scripts).href)}`);
+  const {openSettlementMap}=await import(`data:text/javascript;base64,${Buffer.from(main+'\nexport {openSettlementMap};').toString('base64')}`);
+  const player={id:'surveyor',dimension,location:{x:0,y:64,z:0},isValid:true,sendMessage:text=>messages.push(text)};
+  const emote={player,personaPieceId:CLAPPING_EMOTE};
+  const flush=()=>{while(queued.length)queued.shift()();};
+  openSettlementMap(player);
+  assert.deepEqual(events,[]);
+  clap(emote);
+  assert.deepEqual(events,[]);
+  player.id='later-id';
+  flush();
+  const saved=JSON.parse(registry);
+  assert.deepEqual(saved,[prior,{kind:'stronghold',x:-11,y:-27,z:9},{kind:'ancient_city',x:20,y:-50,z:-8}]);
+  assert.deepEqual(events,[
+   {name:'jagsby_frontier:season_poi_discovered',body:{playerId:'surveyor',poiId:'minecraft:overworld|stronghold|-11,-27,9'},saved},
+   {name:'jagsby_frontier:season_poi_discovered',body:{playerId:'surveyor',poiId:'minecraft:overworld|ancient_city|20,-50,-8'},saved},
+  ]);
+  clap(emote);
+  flush();
+  openSettlementMap(player);
+  assert.equal(events.length,2);
+  player.location={x:160,y:64,z:0};
+  blocks.push({typeId:'minecraft:bell',x:160,y:64,z:0});
+  saveFails=true;
+  clap(emote);
+  flush();
+  assert.equal(events.length,2);
+  assert.deepEqual(JSON.parse(registry),saved);
+  saveFails=false;
+  emitFails=true;
+  clap(emote);
+  flush();
+  const latest={kind:'village',x:160,y:64,z:0};
+  assert.deepEqual(JSON.parse(registry),[...saved,latest]);
+  assert.deepEqual(events.at(-1).body,{playerId:'later-id',poiId:'minecraft:overworld|village|160,64,0'});
+  assert.match(messages.at(-1),/^Added 1 landmark pin/);
+ }finally{
+  delete globalThis.__frontierPoiRuntime;
+ }
 });

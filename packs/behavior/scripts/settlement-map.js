@@ -9,7 +9,7 @@ import { DISTANCE_STEP, ZONE_LEVELS } from './global-research.js';
 import { PROVINCE_SIZE, provinceAt, provinceDevelopment, provinceInfo } from './provinces.js';
 export const MAP_COLUMNS=40, MAP_ROWS=25, MAP_ASPECT=MAP_COLUMNS/MAP_ROWS;
 export const MAP_MIN_SPAN=64, MAP_MAX_SPAN=200000000;
-export const MAP_FIT_SPAN=3*PROVINCE_SIZE;
+export const MAP_FIT_SPAN=2*PROVINCE_SIZE;
 export {PROVINCE_SIZE};
 const CELL_PIXELS=6;
 export const MAP_POI_GLYPHS=Object.fromEntries([
