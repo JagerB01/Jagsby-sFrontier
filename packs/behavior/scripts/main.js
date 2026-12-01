@@ -13,7 +13,7 @@ import { startVillagerGuards } from "./villager-guards.js";
 import { GUARD_COLORS, handleGuardEgg, playerGuardColor, refreshGuardColor, selectGuardColor } from "./guard-colors.js";
 import { isTownPatrol, nearestTownPost, townGuardPatrol, townGuardSettlement } from "./town-guard-posts.js";
 import { fillTownGuardSlot, recordTownGuardDeath, retireTownGuards, validateTownGuard } from "./town-watch.js";
-import { mapSnapshot, moveMap, mapPinRecord, mapLineRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
+import { MAP_FIT_SPAN, mapSnapshot, moveMap, mapPinRecord, mapLineRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
 import { PROVINCE_SIZE, capitalStatus, designateCapital, provinceDevelopment, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
 import { provincialPatrols } from "./provincial-patrols.js";
 import { atStation, bindStation, clearStation, isSettlementStation, MAP_TABLE, WAYSTONE } from "./settlement-stations.js";
@@ -404,7 +404,12 @@ function openWaystone(player,vId,scope='roads',station,stationInteraction=false)
 function openSettlementMap(player,vid,viewport={},selectedId=vid,station,stationInteraction=false){
  try{
   const {villages,provinces}=state();
-  const requested={...viewport,dimension:viewport.dimension||station?.dimension.id||villages[vid]?.dimension||player.dimension?.id||'minecraft:overworld'};
+  let requested=viewport;
+  if(!viewport.dimension){
+   const dimension=player.dimension?.id??station?.dimension.id??villages[vid]?.dimension??'minecraft:overworld';
+   const center=player.location??station?.location??villages[vid]?.location;
+   requested={dimension,x:center?.x??0,z:center?.z??0,span:MAP_FIT_SPAN,...viewport};
+  }
   let spawn=null;
   try{spawn=world.getDefaultSpawnLocation();}catch(error){console.warn(`Frontier map spawn: ${error}`);}
   const snapshot=mapSnapshot(villages,requested,selectedId,spawn,readSurveyedPois(world),provinces),layout=CHARTER_LAYOUT.settlementMap;
@@ -460,7 +465,7 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
     const layer=action==='provinceLines'?'showProvinces':'showZones';
     show({...snapshot.viewport,page:snapshot.page,[layer]:!snapshot.viewport[layer]});return;
    }
-   if(action==='fit'){show({dimension:snapshot.viewport.dimension});return;}
+   if(action==='fit'){show({});return;}
    if(action==='dimension'){
     const next=snapshot.dimensions[(snapshot.dimensions.indexOf(snapshot.viewport.dimension)+1)%snapshot.dimensions.length];
     show({dimension:next});return;

@@ -1,7 +1,8 @@
 # Settlement Map
 
-Interact with a Map Table to open the Diplomacy Map on Fit. The map controls
-are on the left. Hover or focus a POI pin to see its information beside it.
+Interact with a Map Table to open the Diplomacy Map centered on your position.
+The map controls are on the left. Hover or focus a POI pin to see its information
+beside it.
 
 ## Provinces and capitals
 
@@ -31,8 +32,9 @@ border, and hovering keeps the original pin's hit area.
 The tooltip stays inside the map and opens on the left when it cannot fit on
 the right. It sizes to the rendered text and displays the point’s X, Y
 (elevation) and Z coordinates. Settlement
-details also include the name, biome, Development and owner. The map reads the configured world spawn on each
-request and includes it in Overworld Fit.
+details also include the name, biome, Development and owner. The map reads the
+configured world spawn on each request and shows its pin when it falls within
+the Overworld view.
 
 X increases to the right and Z increases downward. The grid lines show their
 world coordinates in blocks, rounded to the nearest block. The labels update
@@ -51,9 +53,8 @@ fills up, the POI page control shows the remaining pins.
 ## Province and zone lines
 
 Gold lines show the Overworld’s 2,048 × 2,048 block provinces, aligned to
-multiples of 2,048 on X and Z. Fit includes the province around the active
-charter. At very wide zooms the map omits intermediate borders to keep lines
-legible. Zoom in to see the individual province boundaries.
+multiples of 2,048 on X and Z. At very wide zooms the map omits intermediate
+borders to keep lines legible. Zoom in to see the individual province boundaries.
 
 Teal lines show the square MineScape zone boundaries from Heartlands through
 Blackreach. They follow the same distances from the Overworld origin as the
@@ -81,11 +82,12 @@ and copper grates. Previously saved pins carry over.
 
 ## Controls
 
-- Opening the map fits registered POIs in the charter’s dimension.
-- Fit includes all settlements and world spawn in the current dimension.
+- Opening the map or pressing **Fit** centers a 6,144 × 3,840 block view on your
+  current position and dimension. The view is three provinces wide.
 - +/− zoom. On controller, D-pad Up/Down also zooms.
 - < / > pan west/east. N/S pan north/south.
-- Dimension cycles through dimensions containing registered points.
+- Dimension cycles through the available dimensions and shows an overview of
+  points in the selected dimension.
 - Refresh rereads world data. Back returns to Diplomacy.
 
 The map reads the settlement registry and saved landmark discoveries. Opening

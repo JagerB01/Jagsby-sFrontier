@@ -9,6 +9,7 @@ import { DISTANCE_STEP, ZONE_LEVELS } from './global-research.js';
 import { PROVINCE_SIZE, provinceAt, provinceDevelopment, provinceInfo } from './provinces.js';
 export const MAP_COLUMNS=40, MAP_ROWS=25, MAP_ASPECT=MAP_COLUMNS/MAP_ROWS;
 export const MAP_MIN_SPAN=64, MAP_MAX_SPAN=200000000;
+export const MAP_FIT_SPAN=3*PROVINCE_SIZE;
 export {PROVINCE_SIZE};
 const CELL_PIXELS=6;
 export const MAP_POI_GLYPHS=Object.fromEntries([
@@ -23,7 +24,7 @@ export function settlementPoints(villages={}) {
   x:v.location.x,y:finite(v.location.y)?v.location.y:null,z:v.location.z,development:development(v),biome:biomeName(v.biome),owner:ownerName(v)
  })).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
 }
-export function fitMap(points,dimension,provinceAnchor) {
+export function mapOverview(points,dimension,provinceAnchor) {
  const inDimension=points.filter(p=>p.dimension===dimension);
  if(!inDimension.length)return {dimension,x:0,z:0,span:256};
  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
@@ -105,18 +106,19 @@ export function mapSnapshot(villages,requested={},selectedId=null,spawnLocation=
  }
  const spawn=finite(spawnLocation?.x)&&finite(spawnLocation?.z)?{id:'world-spawn',type:'spawn',dimension:'minecraft:overworld',name:'World spawn',texture:'textures/ui/frontier/map_markers/world_spawn',x:spawnLocation.x,y:finite(spawnLocation.y)?spawnLocation.y:null,z:spawnLocation.z}:null;
  // A bell inside a Charter's survey area represents that settlement.
- // Resolve the duplicate before Fit, province markers, or cell grouping.
+ // Resolve the duplicate before drawing province markers or grouping pins.
  const landmarks=surveyed.map(toMapPoi).filter(point=>point.kind!=='village'||!points.some(charter=>
   charter.dimension===point.dimension&&Math.hypot(charter.x-point.x,charter.z-point.z)<=CENSUS_RADIUS));
  const pois=[...points,...landmarks];
- const fitPoints=spawn?[...pois,spawn]:pois;
- const dimensions=[...new Set(fitPoints.map(p=>p.dimension))].sort();
+ const mapPoints=spawn?[...pois,spawn]:pois;
+ const dimensions=[...new Set(mapPoints.map(p=>p.dimension))].sort();
  const dimension=typeof requested.dimension==='string'?requested.dimension:dimensions[0]||'minecraft:overworld';
  if(!dimensions.includes(dimension))dimensions.push(dimension);
  const selected=points.find(p=>p.id===selectedId&&p.dimension===dimension)||null;
- const fitted=fitMap(fitPoints,dimension,selected);
- const viewport={dimension,x:finite(requested.x)?requested.x:fitted.x,z:finite(requested.z)?requested.z:fitted.z,
-  span:finite(requested.span)?Math.min(MAP_MAX_SPAN,Math.max(MAP_MIN_SPAN,requested.span)):fitted.span,
+ const overview=finite(requested.x)&&finite(requested.z)&&finite(requested.span)
+  ?requested:mapOverview(mapPoints,dimension,selected);
+ const viewport={dimension,x:finite(requested.x)?requested.x:overview.x,z:finite(requested.z)?requested.z:overview.z,
+  span:finite(requested.span)?Math.min(MAP_MAX_SPAN,Math.max(MAP_MIN_SPAN,requested.span)):overview.span,
   showProvinces:requested.showProvinces??true,showZones:requested.showZones??false,
   provinceViewSpan:requested.provinceViewSpan};
  const width=viewport.span,height=width/MAP_ASPECT;
@@ -152,7 +154,7 @@ export function mapSnapshot(villages,requested={},selectedId=null,spawnLocation=
  }
  const projected=[];
  const settlementsByCell=new Map();
- for(const point of fitPoints){
+ for(const point of mapPoints){
   const slot=project(point);
   if(slot===null)continue;
   const settlements=settlementsByCell.get(slot);

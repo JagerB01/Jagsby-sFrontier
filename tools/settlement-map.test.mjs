@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {mapSnapshot,fitMap,provinceLinePixels,settlementPoints,moveMap,mapDetails,mapPinRecord,mapLineRecord,mapProvinceLines,mapZoneEdges,MAP_ASPECT,MAP_COLUMNS,MAP_ROWS,MAP_MIN_SPAN,MAP_MAX_SPAN,MAP_POI_GLYPHS} from '../packs/behavior/scripts/settlement-map.js';
+import {mapSnapshot,mapOverview,provinceLinePixels,settlementPoints,moveMap,mapDetails,mapPinRecord,mapLineRecord,mapProvinceLines,mapZoneEdges,MAP_ASPECT,MAP_COLUMNS,MAP_ROWS,MAP_MIN_SPAN,MAP_MAX_SPAN,MAP_POI_GLYPHS} from '../packs/behavior/scripts/settlement-map.js';
 import {CHARTER_LAYOUT as L} from '../packs/behavior/scripts/charter-layout.js';
 import {capitalStatus,designateCapital,updateProvinceCapitalId} from '../packs/behavior/scripts/provinces.js';
 const village=(name,x,z,dimension='minecraft:overworld')=>({name,location:{x,y:64,z},dimension,developmentValue:250,developmentThreshold:100});
@@ -20,7 +20,7 @@ function decodePin(record){
  const tooltipCenterZ=z+pinLayout.tooltipOrigin[1]+decode(pinLayout.tooltipZBits);
  return {x,z,tooltipX,tooltipCenterZ,text:record.slice(prefixLength)};
 }
-test('Fit maps signed X/Z coordinates with north up and east right without mutation',()=>{
+test('The dimension overview maps signed X/Z coordinates with north up and east right without mutation',()=>{
  const villages={nw:village('Northwest',-2000,-1000),se:village('Southeast',2000,1000)},before=JSON.stringify(villages);
  const snapshot=mapSnapshot(villages);assert.equal(snapshot.count,2);assert.equal(snapshot.visible,2);
  const a=snapshot.cells.findIndex(c=>c.some(p=>p.id==='nw')),b=snapshot.cells.findIndex(c=>c.some(p=>p.id==='se'));
@@ -107,7 +107,7 @@ test('Empty and invalid locations are safe; zero coordinates and legacy ids rema
  const locations={good:village('Good',0,0),bad:village('Bad',NaN,0),infinite:village('Bad',0,Infinity),missing:{name:'Bad'}};
  assert.deepEqual(settlementPoints(locations).map(p=>p.id),['good']);
  const empty=mapSnapshot(locations,{dimension:'minecraft:the_end'});assert.equal(empty.count,0);assert.equal(empty.visible,0);
- assert.deepEqual(fitMap([],'minecraft:overworld'),{dimension:'minecraft:overworld',x:0,z:0,span:256});
+ assert.deepEqual(mapOverview([],'minecraft:overworld'),{dimension:'minecraft:overworld',x:0,z:0,span:256});
 });
 test('Zoom, pan and edge clipping use bounded viewports and correct axes',()=>{
  const v={dimension:'minecraft:overworld',x:0,z:0,span:256};
@@ -174,7 +174,7 @@ test('Map UI keeps indexed controls and allocates the pin layer from the native 
  for(const forbidden of ['runInterval','runTimeout','getBlock','getEntities','setDynamicProperty'])assert.ok(!code.includes(forbidden));
 });
 
-test('Fit includes the supported Minecraft coordinate range even along the taller Z extent',()=>{
+test('The dimension overview covers the supported Minecraft coordinate range',()=>{
  const s=mapSnapshot({north:village('Far north',-30000000,-30000000),south:village('Far south',30000000,30000000)});
  assert.equal(s.visible,2);assert.equal(points(s).length,2);
 });
@@ -200,7 +200,7 @@ test('Map D-pad zoom is gamepad-only, scoped to the zoom controls and keeps nati
  check(ui);
 });
 
-test('World spawn is fitted and projected in Overworld without affecting settlement counts or registry',()=>{
+test('World spawn is projected inside the Overworld viewport without affecting settlement counts or registry',()=>{
  const villages={a:village('A',5000,2000)},before=JSON.stringify(villages);
  const s=mapSnapshot(villages,{},null,{x:-1200,y:70,z:-700});
  assert.equal(s.count,1);assert.equal(s.visible,1);assert.ok(Number.isInteger(s.spawnCell));
@@ -328,7 +328,7 @@ test('Map charter settlements share the Village artwork, and world spawn keeps i
  }
 });
 
-test('Province borders align to signed multiples of 2,048 and Fit frames the charter province',async()=>{
+test('Province borders align to signed multiples of 2,048 and the overview frames the charter province',async()=>{
  assert.deepEqual(provinceLinePixels(-4096,4096,240),[0,60,120,180,239]);
  assert.deepEqual(provinceLinePixels(-3072,3072,240),[40,120,200]);
  assert.deepEqual(provinceLinePixels(100,200,240),[]);
@@ -381,7 +381,7 @@ test('Zone lines trace clipped squares with a single image per row or column',as
  }
 });
 
-test('One zoom-out step from Fit switches Overworld pins to province centers',()=>{
+test('One zoom-out step switches Overworld pins to province centers',()=>{
  const villages={capital:village('Harbor',-2048,0),local:village('South Gate',-11,1),east:village('East',5,90)};
  const provinces={'-1,0':{name:'West Reach',capitalId:'capital'}};
  const detail=mapSnapshot(villages,{},'capital',null,[],provinces);
