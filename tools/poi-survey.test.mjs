@@ -58,7 +58,7 @@ test('Clap surveys flag villages from bells, skip player placements, and use eac
  assert.equal(wasPoiPlaced(world,{x:40,y:-4,z:0}),false);
  const saved=[];
  function scan(){
-  const survey=surveyLoadedPois(dimension,{x:0,y:64,z:0},Volume,saved,pos=>wasPoiPlaced(world,pos),type=>habitations||type.startsWith('minecraft:'));
+  const survey=surveyLoadedPois(dimension,{x:0,y:64,z:0},Volume,saved,pos=>wasPoiPlaced(world,pos),type=>type.startsWith('minecraft:')||(habitations&&type.startsWith('rev:')));
   let step;
   do{
    const before=queries;
@@ -93,6 +93,43 @@ test('Clap surveys flag villages from bells, skip player placements, and use eac
  assert.ok(saved.every(point=>!point.kind.startsWith('illager_')));
  rememberPoiPlacement(world,{dimension,location:trackedBell},'minecraft:bell',false);
  assert.equal(wasPoiPlaced(world,trackedBell),false);
+});
+
+test('The survey finds vanilla outposts independently and groups both Polar Dungeon clues into one pin',()=>{
+ const worldBlocks=[
+  // The outpost's banner surrounded by the watchtower frame, turned 90 degrees.
+  ['minecraft:wall_banner',-18,76,20],['minecraft:dark_oak_log',-18,76,21],
+  ['minecraft:dark_oak_fence',-18,77,21],['minecraft:birch_planks',-18,76,22],
+  ['minecraft:cobblestone',-18,75,22],
+  // A vanilla clue for an optional addon and a second clue deep below it.
+  ['minecraft:oxidized_copper_bars',18,84,12],['minecraft:chiseled_stone_bricks',18,83,11],
+  ['minecraft:stone_brick_wall',18,85,11],['minecraft:oxidized_copper_bars',18,84,16],
+  ['mm:snowy_stone_bricks',18,82,16],['mm:permafrost_icicle',19,-3,10],
+  ['mm:chiseled_calcite_bricks',19,-3,11],['mm:snowy_stone_bricks',20,-3,10],
+  ['mm:snowy_stone_brick_slab',20,-2,10],
+ ].map(([typeId,x,y,z])=>({typeId,x,y,z}));
+ class Volume{constructor(from,to){this.from=from;this.to=to;}}
+ function scan(mythsMagic,includeUnderground=true){
+  const blocks=worldBlocks.filter(block=>includeUnderground||block.y>=0);
+  const dimension={
+   heightRange:{min:-64,max:320},
+   getBlock:({x,y,z})=>blocks.find(block=>block.x===x&&block.y===y&&block.z===z),
+   getBlocks({from,to},{includeTypes}){
+    assert.ok(mythsMagic||includeTypes.every(type=>type.startsWith('minecraft:')));
+    assert.ok(!includeTypes.some(type=>type.startsWith('rev:')));
+    return {getBlockLocationIterator:()=>blocks.filter(block=>includeTypes.includes(block.typeId)
+     &&['x','y','z'].every(axis=>block[axis]>=from[axis]&&block[axis]<=to[axis]))};
+   },
+  };
+  const saved=[];
+  const survey=surveyLoadedPois(dimension,{x:0,y:64,z:0},Volume,saved,()=>false,
+   type=>type.startsWith('minecraft:')||(mythsMagic&&type.startsWith('mm:')));
+  for(const step of survey)assert.equal(step,undefined);
+  return saved;
+ }
+ assert.deepEqual(scan(false),[{kind:'pillager_outpost',x:-18,y:76,z:20}]);
+ assert.deepEqual(scan(true).map(point=>point.kind).sort(),['pillager_outpost','polar_dungeon']);
+ assert.deepEqual(scan(true,false).find(point=>point.kind==='polar_dungeon'),{kind:'polar_dungeon',x:18,y:84,z:12});
 });
 
 test('Clapping emits a season event per newly saved pin and map reads and repeat surveys emit nothing',async()=>{

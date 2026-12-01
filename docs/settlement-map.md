@@ -68,10 +68,15 @@ within that map session. The controls appear in the Overworld.
 ## Landmark survey
 
 Use the Clapping emote in the Overworld to survey villages, trial chambers,
-ancient cities, desert and jungle temples, strongholds, ocean monuments and
-trail ruins. With Habitations loaded, surveys also recognize Illager Mines
-and selected camp, watchpost, watchtower, fortress and castle layouts. Surveys check
-loaded blocks within 48 horizontal blocks of where you clap, up to 128 blocks
+ancient cities, desert and jungle temples, strongholds, ocean monuments,
+trail ruins and Pillager Outposts. With Habitations loaded, surveys also
+recognize Illager Mines and selected camp, watchpost, watchtower, fortress and
+castle layouts. With Myths & Magic 1.0.19 loaded, surveys recognize Abandoned
+Graves, Altercult Lairs, Arid Remnants, Coven Ruins, Polar Dungeons,
+Sanctuaries, Scrubel Treasure Piles, Sparkling Geodes, Sparkling Towers and
+Tower Ruins.
+
+Surveys check loaded blocks within 48 horizontal blocks of where you clap, up to 128 blocks
 below and 48 blocks above. The scan runs over multiple ticks. A bell alone
 can flag a possible village. The survey skips clue blocks recorded as
 player-placed since tracking began. Older placements, moved blocks, and

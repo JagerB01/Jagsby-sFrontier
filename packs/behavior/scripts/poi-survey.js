@@ -1,4 +1,5 @@
 import { HABITATIONS_PATTERNS } from './poi-habitations.js';
+import { MYTHS_MAGIC_BLOCK, MYTHS_MAGIC_LANDMARKS, MYTHS_MAGIC_PATTERNS } from './poi-myths-magic.js';
 
 // The Bedrock Script API has no generated-structure lookup. These are
 // observations of characteristic blocks, including ones placed by players.
@@ -6,6 +7,7 @@ export const CLAPPING_EMOTE = '9a469a61-c83b-4ba9-b507-bdbe64430582';
 export const POI_KEY = 'jagsby_frontier:surveyed_pois';
 export const POI_RADIUS = 48;
 const MAX_POIS = 160;
+const HABITATIONS_BLOCK = 'rev:vindicator_miner_spawner';
 const LANDMARKS = {
  village:{name:'Village',spacing:72},
  trial_chamber:{name:'Trial Chamber',icon:'trial_chambers',spacing:64},
@@ -15,10 +17,12 @@ const LANDMARKS = {
  stronghold:{name:'Stronghold',spacing:64},
  ocean_monument:{name:'Ocean Monument',spacing:72},
  trail_ruins:{name:'Trail Ruins',spacing:32},
+ pillager_outpost:{name:'Pillager Outpost',spacing:48},
  illager_mine:{name:'Illager Mine',spacing:64},
  illager_camp:{name:'Illager Camp',spacing:64},
  illager_outpost:{name:'Illager Outpost',spacing:48},
  illager_stronghold:{name:'Illager Stronghold',spacing:96},
+ ...MYTHS_MAGIC_LANDMARKS,
 };
 const vanilla=id=>'minecraft:'+id;
 const blockId=id=>id.includes(':')?id:vanilla(id);
@@ -35,17 +39,26 @@ const CLUES = [
  {anchor:'end_portal_frame',kind:'stronghold'},
  {anchor:'sea_lantern',kind:'ocean_monument',radius:8,near:[['water'],['prismarine','prismarine_bricks'],['dark_prismarine']]},
  {anchor:'suspicious_gravel',kind:'trail_ruins',radius:6,near:[['mud_bricks'],terracotta]},
- {anchor:'rev:vindicator_miner_spawner',kind:'illager_mine'},
- ...HABITATIONS_PATTERNS.map(([kind,anchor,pattern])=>({kind,anchor,pattern})),
+ // Watchtower banner supports and the loft around the loot chest.
+ {anchor:'wall_banner',kind:'pillager_outpost',pattern:[
+  [1,0,0,'dark_oak_log'],[1,1,0,'dark_oak_fence'],[2,0,0,'birch_planks'],[2,-1,0,'cobblestone'],
+ ]},
+ {anchor:'chest',kind:'pillager_outpost',pattern:[
+  [0,-1,0,'birch_planks'],[1,0,0,'dark_oak_log'],[1,2,0,'dark_oak_log'],
+  [-5,0,0,'dark_oak_log'],[1,0,-6,'dark_oak_log'],[0,0,3,'dark_oak_fence'],
+ ]},
+ {anchor:HABITATIONS_BLOCK,kind:'illager_mine'},
+ ...HABITATIONS_PATTERNS.map(([kind,anchor,pattern])=>({kind,anchor,pattern,requires:HABITATIONS_BLOCK})),
+ ...MYTHS_MAGIC_PATTERNS.map(([kind,anchor,pattern])=>({kind,anchor,pattern,requires:MYTHS_MAGIC_BLOCK})),
 ];
 const BY_ANCHOR = new Map();
 const TRACKED = new Set();
-for(const {anchor,kind,radius,near,pattern} of CLUES){
+for(const {anchor,kind,radius,near,pattern,requires} of CLUES){
  const id=blockId(anchor);
  if(!BY_ANCHOR.has(id))BY_ANCHOR.set(id,[]);
  const nearby=near?.map(group=>group.map(vanilla));
- const offsets=pattern?.map(([x,y,z,type])=>[x,y,z,vanilla(type)]);
- BY_ANCHOR.get(id).push({kind,radius,nearby,offsets});
+ const offsets=pattern?.map(([x,y,z,type])=>[x,y,z,blockId(type)]);
+ BY_ANCHOR.get(id).push({kind,radius,nearby,offsets,requires});
  for(const type of [id,...(nearby?.flat()??[]),...(offsets?.map(offset=>offset[3])??[])])TRACKED.add(type);
 }
 const valid=point=>Object.hasOwn(LANDMARKS,point?.kind)&&[point.x,point.y,point.z].every(Number.isInteger);
@@ -93,7 +106,8 @@ export function wasPoiPlaced(world,position){
 }
 
 function alreadyMarked(points,marker,position){
- return points.some(point=>point.kind===marker.kind&&Math.abs(point.y-position.y)<=32&&horizontalDistance(point,position)<LANDMARKS[marker.kind].spacing);
+ const {spacing,verticalSpacing=32}=LANDMARKS[marker.kind];
+ return points.some(point=>point.kind===marker.kind&&Math.abs(point.y-position.y)<=verticalSpacing&&horizontalDistance(point,position)<spacing);
 }
 
 function blocks(dimension,BlockVolume,from,to,includeTypes){
@@ -135,11 +149,14 @@ function* matchesNearby(dimension,BlockVolume,pos,marker,minY,maxY,wasPlaced,has
 
 // Yield after each bounded native query to keep the scan out of the tick loop.
 export function* surveyLoadedPois(dimension,origin,BlockVolume,points,wasPlaced,hasBlockType=()=>true){
- const habitations=hasBlockType('rev:vindicator_miner_spawner');
- const anchors=[...BY_ANCHOR].filter(([type,markers])=>hasBlockType(type)
-  &&(habitations||markers.some(marker=>!marker.offsets)));
- const types=anchors.map(([type])=>type);
- if(!types.length)return 0;
+ const installed=new Set([HABITATIONS_BLOCK,MYTHS_MAGIC_BLOCK].filter(hasBlockType));
+ const anchors=new Map();
+ for(const [type,markers] of BY_ANCHOR){
+  const active=markers.filter(marker=>!marker.requires||installed.has(marker.requires));
+  if(active.length&&hasBlockType(type))anchors.set(type,active);
+ }
+ const types=[...anchors.keys()];
+ if(!anchors.size)return 0;
  const minY=Math.max(dimension.heightRange.min,Math.floor(origin.y)-128);
  const maxY=Math.min(dimension.heightRange.max-1,Math.floor(origin.y)+48);
  const minX=Math.floor(origin.x-POI_RADIUS),maxX=Math.floor(origin.x+POI_RADIUS);
@@ -154,11 +171,11 @@ export function* surveyLoadedPois(dimension,origin,BlockVolume,points,wasPlaced,
    if(++checked%16===0)yield;
    if(points.length>=MAX_POIS)return discovered;
    if(horizontalDistance(pos,origin)>POI_RADIUS)continue;
-   const candidates=BY_ANCHOR.get(loadedBlockType(dimension,pos));
+   const candidates=anchors.get(loadedBlockType(dimension,pos));
    if(!candidates||wasPlaced(pos))continue;
    for(const marker of candidates){
     if(alreadyMarked(points,marker,pos))continue;
-    if(marker.offsets&&(!habitations||!matchesPattern(dimension,pos,marker.offsets,wasPlaced)))continue;
+    if(marker.offsets&&!matchesPattern(dimension,pos,marker.offsets,wasPlaced))continue;
     if(marker.nearby&&!(yield* matchesNearby(dimension,BlockVolume,pos,marker,minY,maxY,wasPlaced,hasBlockType)))continue;
     points.push({kind:marker.kind,x:pos.x,y:pos.y,z:pos.z});
     discovered++;

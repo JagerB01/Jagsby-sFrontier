@@ -15,6 +15,8 @@ const CELL_PIXELS=6;
 export const MAP_POI_GLYPHS=Object.fromEntries([
  'village','trial_chambers','ancient_city','desert_temple','jungle_temple','stronghold',
  'ocean_monument','trail_ruins','illager_mine','illager_camp','illager_outpost','illager_stronghold',
+ 'pillager_outpost','cultist_lair','desert_well','swamp_hut','hanging_dungeon','lords_domain',
+ 'buried_treasure','end_mine','arcane_tower',
 ].map((texture,index)=>[`textures/ui/frontier/poi_markers/${texture}`,String.fromCodePoint(0xF7D0+index)]));
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 export function settlementPoints(villages={}) {
