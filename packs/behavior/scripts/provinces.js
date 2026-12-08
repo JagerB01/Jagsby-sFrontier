@@ -1,6 +1,7 @@
 import { development } from './settlement-economy.js';
 import { settlementName } from './settlement-overview.js';
 import { ECONOMY_CONFIG } from './economy-config.js';
+import { researchComparison, researchPercent } from './local-research.js';
 
 export const PROVINCE_SIZE = 2048;
 export const CAPITAL_DEVELOPMENT = 10;
@@ -52,6 +53,35 @@ export function provinceDevelopment(villages) {
   return totals;
 }
 
+export function browseProvinces(state, villageId, player, selectedKey) {
+  const charter = state.villages[villageId];
+  const options = new Map();
+  const add = province => {
+    if (province && !options.has(province.key)) options.set(province.key, provinceInfo(state, province));
+  };
+  add(provinceAt(charter?.location, charter?.dimension));
+  add(provinceAt(player.location, player.dimension?.id));
+  const settlements = Object.values(state.villages);
+  for (const village of settlements) {
+    if (village.owner?.id === player.id) add(provinceAt(village.location, village.dimension));
+  }
+  const province = options.get(selectedKey) ?? options.values().next().value;
+  const rows = province ? settlements.filter(village =>
+    provinceAt(village.location, village.dimension)?.key === province.key
+  ).map(village => ({
+    village,
+    development: development(village),
+    capital: village === province.capital,
+  })).sort((a, b) => Number(b.capital) - Number(a.capital) ||
+    b.development - a.development || a.village.name.localeCompare(b.village.name)) : [];
+  return {
+    province,
+    options: [...options.values()],
+    settlements: rows,
+    combinedDevelopment: rows.reduce((sum, row) => sum + row.development, 0),
+  };
+}
+
 export function provincialPatrolTier(province, combinedDevelopment) {
   return province.capital ? PATROL_TIERS.filter(({threshold}) => combinedDevelopment >= threshold).length : 0;
 }
@@ -68,22 +98,39 @@ export function provincialTravelTier(province, combinedDevelopment) {
 export function provincePerkText(province, combinedDevelopment) {
   const travelTier = provincialTravelTier(province, combinedDevelopment);
   const patrolTier = provincialPatrolTier(province, combinedDevelopment);
-  const requiresCapital = 'Locked · Requires a capital';
-  let travelStatus = requiresCapital;
-  if (travelTier) {
-    const multiplier = ECONOMY_CONFIG.roads.foodCostMultipliers[travelTier];
-    const discount = Math.round((1 - multiplier) * 100);
-    travelStatus = `Tier ${TIER_NAMES[travelTier - 1]} · ${discount ? discount + '％ less food' : 'Standard food cost'}`;
-  }
-  const patrolStatus = patrolTier
-    ? `Tier ${TIER_NAMES[patrolTier - 1]}${patrolTier === PATROL_TIERS.length ? ' · Maximum' : ''}`
-    : province.capital ? `Locked · Tier I at ${PATROL_TIERS[0].threshold}` : requiresCapital;
-  const roster = provincialPatrolRoles(patrolTier || 1)
-    .map(([role, count]) => `${count} ${PATROL_ROLE_NAMES[role][Number(count > 1)]}`);
-  const patrolRoster = roster.length > 2 ? `${roster.slice(0, 2).join(', ')},\n${roster[2]}` : roster.join(', ');
+  const tierName = tier => tier ? `Tier ${TIER_NAMES[tier - 1]}` : 'Locked';
+  const travelNext = TRAVEL_THRESHOLDS[travelTier];
+  const patrolNext = PATROL_TIERS[patrolTier]?.threshold;
+  const compareTiers = (tier, threshold) => {
+    const next = threshold === undefined ? null : tierName(tier + 1) + (threshold ? ` · Dev ${threshold}` : '');
+    return researchComparison(tierName(tier), next, next !== null);
+  };
+  const discount = tier => researchPercent((1 - ECONOMY_CONFIG.roads.foodCostMultipliers[tier]) * 100);
+  const capitalRequirement = 'Requires a capital';
+  const describeRole = (role, count) => `${count} ${PATROL_ROLE_NAMES[role][Number(count > 1)]}`;
+  const current = patrolTier ? provincialPatrolRoles(patrolTier) : [];
+  const next = patrolNext === undefined ? [] : provincialPatrolRoles(patrolTier + 1);
+  const currentCounts = Object.fromEntries(current), nextCounts = Object.fromEntries(next);
+  const changes = next.length ? Object.keys(PATROL_ROLE_NAMES).flatMap(role => {
+    const change = (nextCounts[role] ?? 0) - (currentCounts[role] ?? 0);
+    return change ? [`${change > 0 ? '+' : '−'}${describeRole(role, Math.abs(change))}`] : [];
+  }) : [];
+  const roster = current.map(([role, count]) => describeRole(role, count));
+  const rosterLines = roster.length > 2 ? [roster.slice(0, 2).join(', '), roster[2]] : [roster.join(', ')];
   return {
-    travel: `${travelStatus}\nCapital Map Table → POIs\nII at ${TRAVEL_THRESHOLDS[1]} · III at ${TRAVEL_THRESHOLDS[2]} Development`,
-    patrols: `${patrolStatus}\n${patrolRoster}\nTiers at ${PATROL_TIERS.map(({threshold}) => threshold).join(' / ')}`,
+    travel: [
+      compareTiers(travelTier, travelNext),
+      travelTier
+        ? `Food discount ${researchComparison(discount(travelTier), travelNext === undefined ? null : discount(travelTier + 1), travelNext !== undefined)}`
+        : capitalRequirement,
+      'Capital Map Table → POIs',
+    ].join('\n'),
+    patrols: [
+      compareTiers(patrolTier, patrolNext),
+      ...rosterLines.filter(Boolean).map(line => `§b${line}§r`),
+      !province.capital ? capitalRequirement : '',
+      changes.length ? `§a${changes.join(', ')}§r` : '',
+    ].filter(Boolean).join('\n'),
   };
 }
 

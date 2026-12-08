@@ -14,7 +14,7 @@ import { GUARD_COLORS, handleGuardEgg, playerGuardColor, refreshGuardColor, sele
 import { isTownPatrol, nearestTownPost, townGuardPatrol, townGuardSettlement } from "./town-guard-posts.js";
 import { fillTownGuardSlot, recordTownGuardDeath, retireTownGuards, validateTownGuard } from "./town-watch.js";
 import { MAP_FIT_SPAN, mapSnapshot, moveMap, mapPinRecord, mapLineRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
-import { PROVINCE_SIZE, capitalStatus, designateCapital, provinceDevelopment, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
+import { CAPITAL_DEVELOPMENT, browseProvinces, capitalStatus, designateCapital, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
 import { provincialPatrols } from "./provincial-patrols.js";
 import { atStation, bindStation, clearStation, isSettlementStation, MAP_TABLE, WAYSTONE } from "./settlement-stations.js";
 import { CLAPPING_EMOTE, POI_KEY, POI_RADIUS, readSurveyedPois, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from "./poi-survey.js";
@@ -240,8 +240,8 @@ function open(player,vId,page,researchScope,realmPage,realmScope,productionScope
 }
 function reopenView(player,vId,requestedView={},s,stationInteraction=false){
   const preparedAt=Date.now();
-  const {page='Overview',researchScope='local',realmPage=0,realmScope='roads',productionScope='summary',productionPages={},diplomacyScope='provinces'}=requestedView;
-  const view={page,researchScope,realmPage,realmScope,productionScope,productionPages,diplomacyScope};
+  const {page='Overview',researchScope='local',realmPage=0,realmScope='roads',productionScope='summary',productionPages={},diplomacyScope='provinces',provinceKey}=requestedView;
+  const view={page,researchScope,realmPage,realmScope,productionScope,productionPages,diplomacyScope,provinceKey};
   s??=accounted();
   const v=s.villages[vId];if(!v){player.sendMessage('§cVillage Charter not registered.');return;}
   const {data,actions,recordCount,tabs}=CHARTER_LAYOUT;
@@ -293,30 +293,34 @@ function reopenView(player,vId,requestedView={},s,stationInteraction=false){
     reopenView(player,vId,{...view,page:'Diplomacy',diplomacyScope:'colors'});
    });
   }
-  const provinceView={...view,page:'Diplomacy',diplomacyScope:'provinces'};
-  const status=capitalStatus(s,vId,player.id),province=status.province;
-  const combinedDevelopment=province?provinceDevelopment(s.villages).get(province.key)??0:0;
+  const {province,options,settlements,combinedDevelopment}=browseProvinces(s,vId,player,provinceKey);
+  const provinceView={...view,page:'Diplomacy',diplomacyScope:'provinces',provinceKey:province?.key};
+  const status=capitalStatus(s,vId,player.id);
+  const here=province&&status.province?.key===province.key;
   records[data.provinceName]=province?.name||'Province unavailable';
   records[data.provinceDetails]=province?[
    `Capital: ${province.capital?.name||'None'}`,
-   province.capital?`Capital owner: ${ownerName(province.capital)}`:'',
+   province.capital?`Owner: ${ownerName(province.capital)}`:
+    here&&v.owner?.id===player.id&&devLevel<CAPITAL_DEVELOPMENT?`Found Capital: ${devLevel} / ${CAPITAL_DEVELOPMENT} Development`:'',
    `Combined Development: ${combinedDevelopment}`,
-   `X ${province.west} to ${province.west+PROVINCE_SIZE-1} · Z ${province.north} to ${province.north+PROVINCE_SIZE-1}`,
-   status.reason||'This settlement is eligible to become the capital.',
   ].filter(Boolean).join('\n'):status.reason;
+  records[data.provinceSettlements]=settlements.map(({village,development,capital})=>
+   `§e${village.name}§r${capital?' · Capital':''}\n${ownerName(village)} · Development ${development}`
+  ).join('\n\n')||'No registered settlements.';
   if(province){
    const perks=provincePerkText(province,combinedDevelopment);
    records[data.provincialTravel]=perks.travel;
    records[data.provincialPatrols]=perks.patrols;
   }
-  if(status.canDesignate)handlers.set(actions.designateCapital,()=>{
+  if(options.length>1)handlers.set(actions.changeProvince,()=>openProvincePicker(player,vId,provinceView));
+  if(here&&status.canDesignate)handlers.set(actions.designateCapital,()=>{
    const latest=accounted();
    const reason=designateCapital(latest,vId,player.id);
    if(reason)player.sendMessage(reason);
    else save(latest);
    reopenView(player,vId,provinceView);
   });
-  if(status.canRename)handlers.set(actions.renameProvince,()=>openProvinceRename(player,vId,provinceView));
+  if(here&&status.canRename)handlers.set(actions.renameProvince,()=>openProvinceRename(player,vId,provinceView));
   for(const entry of CHARTER_LAYOUT.viewActions){
    const targetView={...view,...entry};
    handlers.set(actions[entry.scan],()=>surveySettlement(player,vId,targetView));
@@ -332,7 +336,7 @@ function reopenView(player,vId,requestedView={},s,stationInteraction=false){
   handlers.set(actions.claim,()=>{const latest=state();if(claimSettlement(latest,vId,player))save(latest);reopenView(player,vId,{...view,page:'Overview'});});
   for(const [key,index] of Object.entries(actions))records[index]=`[JF:action:${key}]`;
   for(const [key,index] of Object.entries(data))if(!['census','developmentValue','developmentActual','developmentHourly','owner','realmMine','realmAll'].includes(key)&&!key.startsWith('stockCount')&&!key.startsWith('productionModifier')&&!key.startsWith('overviewProduction')&&!key.startsWith('directory')&&!key.startsWith('roadConnection')&&!key.startsWith('prospectInfo'))records[index]=`[JF:data:${key}]${records[index]}`;
-  for(const key of ['clearSecondary','designateCapital','renameProvince',...Array.from({length:52},(_,i)=>'prospectSelect'+i)])if(!handlers.has(actions[key]))records[actions[key]]=`[JF:disabled:${key}]`;
+  for(const key of ['clearSecondary','designateCapital','renameProvince','changeProvince',...Array.from({length:52},(_,i)=>'prospectSelect'+i)])if(!handlers.has(actions[key]))records[actions[key]]=`[JF:disabled:${key}]`;
   const tab=tabs.includes(page)?page.toLowerCase():'overview';
   // Records transport village data to Frontier's own custom JSON UI
   // controls. Tab switches stay local; action variants identify their visible page.
@@ -531,6 +535,20 @@ async function renameSettlement(player,vId,view={}){
     }
     reopenView(player,vId,view);
   }catch(e){console.warn(`Frontier rename: ${e}`);player.sendMessage('§cSettlement name could not be saved.');}
+}
+async function openProvincePicker(player,vid,view){
+ try{
+  const {province,options}=browseProvinces(state(),vid,player,view.provinceKey);
+  if(options.length<2){reopenView(player,vid,view);return;}
+  const form=new ActionFormData().title('Choose Province');
+  for(const option of options){
+   const name=option.name+(option.key===province.key?' (Viewing)':'');
+   form.button(`${name}\nX ${option.x}, Z ${option.z}`);
+  }
+  const response=await displayMenu(player,form,system);
+  const selected=response.canceled?null:options[response.selection];
+  reopenView(player,vid,{...view,provinceKey:selected?.key??view.provinceKey});
+ }catch(error){console.warn(`Frontier province picker: ${error}`);player.sendMessage('§cProvince list could not open.');}
 }
 async function openProvinceRename(player,vid,view){
  const status=capitalStatus(state(),vid,player.id);

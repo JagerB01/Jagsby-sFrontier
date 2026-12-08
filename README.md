@@ -5,7 +5,10 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.168](downloads/Jagsbys_Frontier_v0.0.168.mcaddon?raw=true)
+[Download Frontier 0.0.169](downloads/Jagsbys_Frontier_v0.0.169.mcaddon?raw=true)
+
+Version 0.0.169 adds a province picker, a scrollable settlement list, and
+current and next perk values in the Village Charter's Provinces tab.
 
 Version 0.0.168 adds clap survey detection for vanilla Pillager Outposts
 and ten Overworld landmark types from Myths & Magic 1.0.19.
@@ -122,7 +125,11 @@ can rename their province. Provinces use a standard name based on their
 coordinates until renamed. The detailed map uses the Capital icon, and the
 first press of − shows centered Province icons for squares with settlements or
 landmarks. Province tooltips list the capital and combined Development.
-The Provinces tab shows Provincial Patrols and Provincial Travel tiers.
+The Provinces tab shows the capital, combined Development, and every
+settlement's Development contribution. The perk cards show current values in
+cyan and the next unlock in green. Use **Change Province** to browse the
+charter's province, the province you're standing in, and provinces where you
+own settlements.
 In a province with a capital and at least 15 combined Development, each natural
 surface spawn of a cow, pig, sheep, chicken, zombie or skeleton has a 5% chance
 to be replaced by a patrol outside settlement survey areas. Patrols take the
@@ -630,10 +637,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.168.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.169.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.168_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.169_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and

@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {mapSnapshot,mapOverview,provinceLinePixels,settlementPoints,moveMap,mapDetails,mapPinRecord,mapLineRecord,mapProvinceLines,mapZoneEdges,MAP_ASPECT,MAP_COLUMNS,MAP_ROWS,MAP_MIN_SPAN,MAP_MAX_SPAN,MAP_POI_GLYPHS} from '../packs/behavior/scripts/settlement-map.js';
 import {CHARTER_LAYOUT as L} from '../packs/behavior/scripts/charter-layout.js';
-import {capitalStatus,designateCapital,updateProvinceCapitalId} from '../packs/behavior/scripts/provinces.js';
+import {browseProvinces,capitalStatus,designateCapital,provincePerkText,updateProvinceCapitalId} from '../packs/behavior/scripts/provinces.js';
 const village=(name,x,z,dimension='minecraft:overworld')=>({name,location:{x,y:64,z},dimension,developmentValue:250,developmentThreshold:100});
 const points=s=>s.cells.flat();
 const children=v=>Object.assign({},...(v.controls||[]));
@@ -497,4 +497,40 @@ test('Capital identity follows legacy charter migration and the province name su
  assert.equal(designateCapital(state,'next','other'),'Only the settlement owner can designate it as capital.');
  assert.equal(designateCapital(state,'next','p'),'');
  assert.deepEqual(state.provinces['-1,-1'],{name:'West Reach',capitalId:'next'});
+});
+
+test('Province browsing includes the charter, player position and owned settlements and counts every resident settlement',()=>{
+ const owner={id:'p',name:'Owner'};
+ const player={...village('Player',2300,0),id:owner.id,dimension:{id:'minecraft:overworld'}};
+ const state={villages:{
+  home:village('Home',2047,0),
+  remote:{...village('Capital',4200,0),owner,developmentValue:1000},
+  neighbor:{...village('Neighbor',4205,0),owner:{id:'q',name:'Other Owner'},developmentValue:1800},
+  lonely:village('Lonely',7000,0),
+  nether:{...village('Nether',8000,0),owner,dimension:'minecraft:nether'},
+ }};
+ assert.equal(designateCapital(state,'remote','p'),'');
+ const home=browseProvinces(state,'home',player);
+ assert.equal(home.province.key,'0,0');
+ assert.deepEqual(home.options.map(p=>p.key),['0,0','1,0','2,0']);
+ const remote=browseProvinces(state,'home',player,'2,0');
+ assert.equal(remote.province.key,'2,0');
+ assert.deepEqual(remote.settlements.map(row=>[row.village.name,row.development,row.capital]),
+  [['Capital',10,true],['Neighbor',18,false]]);
+ assert.equal(remote.combinedDevelopment,28);
+ assert.equal(browseProvinces(state,'home',player,'3,0').province.key,'0,0');
+ assert.deepEqual(browseProvinces(state,'home',player,'1,0').settlements,[]);
+});
+
+test('Province cards apply research colors to the current and next unlock, including patrol roster changes',()=>{
+ const province={capital:{}};
+ const {travel,patrols}=provincePerkText(province,18);
+ assert.match(travel,/§bTier I§r §7→§r §aTier II · Dev 25§r/);
+ assert.match(travel,/§b0％§r §7→§r §a30％§r/);
+ assert.match(patrols,/§b3 Swordsmen§r\n§a\+1 Arbalist§r/);
+ assert.match(provincePerkText(province,40).patrols,/§a−1 Swordsman, \+1 Horse Lancer§r/);
+ assert.ok(!provincePerkText(province,50).travel.includes('§a'));
+ assert.ok(!provincePerkText(province,50).patrols.includes('§a'));
+ assert.match(provincePerkText({},50).travel,/Requires a capital/);
+ assert.match(provincePerkText({},50).patrols,/Requires a capital/);
 });

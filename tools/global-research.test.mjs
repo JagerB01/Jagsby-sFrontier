@@ -1098,7 +1098,7 @@ test('The Provinces tab enforces Development 10, persists one capital and lets i
  };
  open();
  assert.match(latest().text,/\[JF:diplomacy:provinces\]/);
- assert.match(latest().buttons[data.provinceDetails],/Requires Development 10 \(currently 9\)/);
+ assert.match(latest().buttons[data.provinceDetails],/Found Capital: 9 \/ 10 Development/);
  assert.equal(latest().buttons[actions.designateCapital],'[JF:disabled:designateCapital]');
  h.update(state=>{state.villages.a.developmentValue=1000;});
  await clickOnce(actions.designateCapital);
@@ -1145,29 +1145,60 @@ test('The Provinces tab shows both perk tiers from combined Development in the c
  let form=open('b');
  assert.match(form.text,/\[JF:provincePerks\]/);
  assert.match(form.buttons[data.provinceDetails],/Combined Development: 15/);
- assert.match(form.buttons[data.provincialTravel],/Locked · Requires a capital/);
- assert.match(form.buttons[data.provincialPatrols],/Locked · Requires a capital/);
+ assert.match(form.buttons[data.provincialTravel],/§bLocked§r/);
+ assert.match(form.buttons[data.provincialTravel],/Requires a capital/);
+ assert.match(form.buttons[data.provincialPatrols],/§bLocked§r/);
+ assert.match(form.buttons[data.provincialPatrols],/Requires a capital/);
  h.update(state=>{state.provinces={'-1,0':{capitalId:'a'}};});
- for(const [total, travel, patrol] of [
-  [14,'Tier I · Standard food cost','Locked · Tier I at 15'],
-  [15,'Tier I · Standard food cost','Tier I\n3 Swordsmen'],
-  [20,'Tier I · Standard food cost','Tier II\n3 Swordsmen, 1 Arbalist'],
-  [25,'Tier II · 30％ less food','Tier II\n3 Swordsmen, 1 Arbalist'],
-  [30,'Tier II · 30％ less food','Tier III\n2 Swordsmen, 1 Juggernaut,\n1 Arbalist'],
-  [40,'Tier II · 30％ less food','Tier IV\n1 Swordsman, 2 Juggernauts,\n1 Arbalist'],
-  [50,'Tier III · 55％ less food','Tier V · Maximum\n1 Horse Lancer, 2 Juggernauts,\n1 Arbalist'],
-  [51,'Tier III · 55％ less food','Tier V · Maximum\n1 Horse Lancer, 2 Juggernauts,\n1 Arbalist'],
+ for(const [total, travel, discount, patrol, roster] of [
+  [14,'I',0,'Locked',[]],
+  [15,'I',0,'Tier I',['3 Swordsmen']],
+  [20,'I',0,'Tier II',['3 Swordsmen, 1 Arbalist']],
+  [25,'II',30,'Tier II',['3 Swordsmen, 1 Arbalist']],
+  [30,'II',30,'Tier III',['2 Swordsmen, 1 Juggernaut','1 Arbalist']],
+  [40,'II',30,'Tier IV',['1 Swordsman, 2 Juggernauts','1 Arbalist']],
+  [50,'III',55,'Tier V',['1 Horse Lancer, 2 Juggernauts','1 Arbalist']],
+  [51,'III',55,'Tier V',['1 Horse Lancer, 2 Juggernauts','1 Arbalist']],
  ]){
   h.update(state=>{state.villages.b.developmentValue=(total-10)*100;});
   form=open('b');
-  assert.ok(form.buttons[data.provinceDetails].includes(`Combined Development: ${total}\n`));
-  assert.ok(form.buttons[data.provincialTravel].startsWith(`[JF:data:provincialTravel]${travel}\n`));
+  assert.ok(form.buttons[data.provinceDetails].endsWith(`Combined Development: ${total}`));
+  assert.ok(form.buttons[data.provincialTravel].startsWith(`[JF:data:provincialTravel]§bTier ${travel}§r`));
+  assert.ok(form.buttons[data.provincialTravel].includes(`Food discount §b${discount}％§r`));
   assert.match(form.buttons[data.provincialTravel],/Capital Map Table → POIs/);
-  assert.ok(form.buttons[data.provincialPatrols].startsWith(`[JF:data:provincialPatrols]${patrol}\n`));
+  assert.ok(form.buttons[data.provincialPatrols].startsWith(`[JF:data:provincialPatrols]§b${patrol}§r`));
+  for(const line of roster)assert.ok(form.buttons[data.provincialPatrols].includes(`\n§b${line}§r`));
  }
  form=open('nether');
  assert.doesNotMatch(form.text,/\[JF:provincePerks\]/);
  assert.match(form.buttons[data.provinceDetails],/Provinces are in the Overworld/);
+});
+
+test('Choosing another province refreshes the same Charter with the selected settlements and perks',async()=>{
+ const s=fresh(Date.now());
+ const owner={id:'p',name:'Player'};
+ s.villages.home={...village(-20),id:'home',name:'Harbor',owner,developmentValue:900};
+ s.villages.capital={...village(4100),id:'capital',name:'Great Hall',owner,developmentValue:1500};
+ s.villages.hill={...village(4105),id:'hill',name:'Hill',owner:{id:'other',name:'Neighbor'},developmentValue:500};
+ s.provinces={'2,0':{name:'Highlands',capitalId:'capital'}};
+ const {actions,data}=CHARTER_LAYOUT;
+ let selections=[actions.changeProvince,1];
+ const h=await runtime(s,()=>selections.length?{selection:selections.shift()}:{canceled:true});
+ h.api.open(h.player,'home','Diplomacy','local',0,'roads','summary',{},'provinces');
+ await new Promise(resolve=>setImmediate(resolve));
+ const [initial,picker,selected]=h.forms;
+ assert.equal(initial.buttons[actions.changeProvince],'[JF:action:changeProvince]');
+ assert.match(initial.buttons[data.provinceSettlements],/Harbor/);
+ assert.equal(picker.heading,'Choose Province');
+ assert.match(picker.buttons[1],/^Highlands\n/);
+ assert.match(selected.text,/\[JF:diplomacy:provinces\]/);
+ assert.match(selected.buttons[data.overview],/Harbor/);
+ assert.match(selected.buttons[data.provinceName],/Highlands/);
+ assert.match(selected.buttons[data.provinceDetails],/Combined Development: 20$/);
+ assert.match(selected.buttons[data.provinceSettlements],/Great Hall§r · Capital\nPlayer · Development 15\n\n§eHill§r\nNeighbor · Development 5$/);
+ assert.doesNotMatch(selected.buttons[data.provinceSettlements],/Harbor/);
+ assert.match(selected.buttons[data.provincialPatrols],/§bTier II§r/);
+ assert.equal(selected.buttons[actions.designateCapital],'[JF:disabled:designateCapital]');
 });
 
 test('Diplomacy map line toggles act independently and survive viewport changes',async()=>{

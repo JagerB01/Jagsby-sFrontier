@@ -22250,6 +22250,385 @@
       }
     ]
   },
+  "jf_province_content": {
+    "type": "stack_panel",
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "size": [
+      251,
+      "100%c"
+    ],
+    "controls": [
+      {
+        "perks": {
+          "type": "panel",
+          "size": [
+            251,
+            55
+          ],
+          "controls": [
+            {
+              "provincialTravel": {
+                "type": "panel",
+                "size": [
+                  124,
+                  53
+                ],
+                "offset": [
+                  0,
+                  0
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "controls": [
+                  {
+                    "face": {
+                      "type": "image",
+                      "texture": "textures/ui/frontier/palette_leather",
+                      "size": [
+                        124,
+                        53
+                      ],
+                      "offset": [
+                        0,
+                        0
+                      ],
+                      "keep_ratio": false,
+                      "bilinear": false,
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 0
+                    }
+                  },
+                  {
+                    "rule": {
+                      "type": "image",
+                      "texture": "textures/ui/frontier/solid",
+                      "size": [
+                        124,
+                        1
+                      ],
+                      "offset": [
+                        0,
+                        0
+                      ],
+                      "keep_ratio": false,
+                      "bilinear": false,
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 1,
+                      "color": [
+                        0.82,
+                        0.7,
+                        0.44
+                      ]
+                    }
+                  },
+                  {
+                    "icon": {
+                      "type": "image",
+                      "texture": "textures/ui/frontier/research/provincial_travel",
+                      "size": [
+                        20,
+                        20
+                      ],
+                      "offset": [
+                        3,
+                        0
+                      ],
+                      "keep_ratio": false,
+                      "bilinear": false,
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 6
+                    }
+                  },
+                  {
+                    "name": {
+                      "type": "label",
+                      "text": "Provincial Travel",
+                      "size": [
+                        95,
+                        11
+                      ],
+                      "offset": [
+                        25,
+                        5
+                      ],
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 8,
+                      "font_type": "unicode",
+                      "font_size": "normal",
+                      "font_scale_factor": 0.76,
+                      "color": [
+                        0.82,
+                        0.7,
+                        0.44
+                      ],
+                      "shadow": false
+                    }
+                  },
+                  {
+                    "details": {
+                      "type": "stack_panel",
+                      "orientation": "vertical",
+                      "size": [
+                        114,
+                        32
+                      ],
+                      "collection_name": "form_buttons",
+                      "controls": [
+                        {
+                          "record@jagsby_frontier.jf_data_provincialTravel": {
+                            "collection_index": 79
+                          }
+                        }
+                      ],
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "offset": [
+                        5,
+                        20
+                      ],
+                      "clips_children": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "provincialPatrols": {
+                "type": "panel",
+                "size": [
+                  124,
+                  53
+                ],
+                "offset": [
+                  127,
+                  0
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "controls": [
+                  {
+                    "face": {
+                      "type": "image",
+                      "texture": "textures/ui/frontier/palette_leather",
+                      "size": [
+                        124,
+                        53
+                      ],
+                      "offset": [
+                        0,
+                        0
+                      ],
+                      "keep_ratio": false,
+                      "bilinear": false,
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 0
+                    }
+                  },
+                  {
+                    "rule": {
+                      "type": "image",
+                      "texture": "textures/ui/frontier/solid",
+                      "size": [
+                        124,
+                        1
+                      ],
+                      "offset": [
+                        0,
+                        0
+                      ],
+                      "keep_ratio": false,
+                      "bilinear": false,
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 1,
+                      "color": [
+                        0.82,
+                        0.7,
+                        0.44
+                      ]
+                    }
+                  },
+                  {
+                    "icon": {
+                      "type": "image",
+                      "texture": "textures/ui/frontier/research/provincial_patrols",
+                      "size": [
+                        20,
+                        20
+                      ],
+                      "offset": [
+                        3,
+                        0
+                      ],
+                      "keep_ratio": false,
+                      "bilinear": false,
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 6
+                    }
+                  },
+                  {
+                    "name": {
+                      "type": "label",
+                      "text": "Provincial Patrols",
+                      "size": [
+                        95,
+                        11
+                      ],
+                      "offset": [
+                        25,
+                        5
+                      ],
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 8,
+                      "font_type": "unicode",
+                      "font_size": "normal",
+                      "font_scale_factor": 0.76,
+                      "color": [
+                        0.82,
+                        0.7,
+                        0.44
+                      ],
+                      "shadow": false
+                    }
+                  },
+                  {
+                    "details": {
+                      "type": "stack_panel",
+                      "orientation": "vertical",
+                      "size": [
+                        114,
+                        32
+                      ],
+                      "collection_name": "form_buttons",
+                      "controls": [
+                        {
+                          "record@jagsby_frontier.jf_data_provincialPatrols": {
+                            "collection_index": 80
+                          }
+                        }
+                      ],
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "offset": [
+                        5,
+                        20
+                      ],
+                      "clips_children": true
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "settlements_heading": {
+          "type": "panel",
+          "size": [
+            251,
+            17
+          ],
+          "controls": [
+            {
+              "ribbon": {
+                "type": "image",
+                "texture": "textures/ui/frontier/solid",
+                "size": [
+                  251,
+                  14
+                ],
+                "offset": [
+                  0,
+                  0
+                ],
+                "keep_ratio": false,
+                "bilinear": false,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 0,
+                "color": [
+                  0.16,
+                  0.17,
+                  0.18
+                ]
+              }
+            },
+            {
+              "caption": {
+                "type": "label",
+                "text": "Settlements in this Province",
+                "size": [
+                  242,
+                  12
+                ],
+                "offset": [
+                  5,
+                  2
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 8,
+                "font_type": "unicode",
+                "font_size": "normal",
+                "font_scale_factor": 0.8,
+                "color": [
+                  0.82,
+                  0.7,
+                  0.44
+                ],
+                "shadow": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "settlements": {
+          "type": "panel",
+          "size": [
+            251,
+            "100%cm"
+          ],
+          "controls": [
+            {
+              "list": {
+                "type": "stack_panel",
+                "orientation": "vertical",
+                "size": [
+                  240,
+                  "100%c"
+                ],
+                "collection_name": "form_buttons",
+                "controls": [
+                  {
+                    "record@jagsby_frontier.jf_data_provinceSettlements": {
+                      "collection_index": 81
+                    }
+                  }
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  5,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
   "jf_diplomacy_content": {
     "type": "panel",
     "size": [
@@ -22872,7 +23251,7 @@
                   20
                 ],
                 "offset": [
-                  8,
+                  1,
                   0
                 ],
                 "keep_ratio": false,
@@ -22887,7 +23266,7 @@
                 "type": "stack_panel",
                 "orientation": "vertical",
                 "size": [
-                  210,
+                  137,
                   14
                 ],
                 "collection_name": "form_buttons",
@@ -22901,7 +23280,7 @@
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "offset": [
-                  32,
+                  24,
                   4
                 ],
                 "clips_children": true
@@ -22912,8 +23291,8 @@
                 "type": "stack_panel",
                 "orientation": "vertical",
                 "size": [
-                  233,
-                  38
+                  156,
+                  26
                 ],
                 "collection_name": "form_buttons",
                 "controls": [
@@ -22926,299 +23305,34 @@
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "offset": [
-                  8,
-                  20
+                  5,
+                  19
                 ],
                 "clips_children": true
               }
             },
             {
-              "perks": {
-                "type": "panel",
+              "changeProvince": {
+                "type": "stack_panel",
+                "orientation": "vertical",
                 "size": [
-                  254,
-                  106
+                  84,
+                  20
                 ],
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "bindings": [
-                  {
-                    "binding_name": "#form_text",
-                    "binding_type": "none"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#form_text - '[JF:provincePerks]') = #form_text))",
-                    "target_property_name": "#visible"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#form_text - '[JF:provincePerks]') = #form_text))",
-                    "target_property_name": "#enabled"
-                  }
-                ],
+                "collection_name": "form_buttons",
                 "controls": [
                   {
-                    "provincialTravel": {
-                      "type": "panel",
-                      "size": [
-                        114,
-                        48
-                      ],
-                      "offset": [
-                        8,
-                        58
-                      ],
-                      "anchor_from": "top_left",
-                      "anchor_to": "top_left",
-                      "controls": [
-                        {
-                          "face": {
-                            "type": "image",
-                            "texture": "textures/ui/frontier/palette_leather",
-                            "size": [
-                              114,
-                              48
-                            ],
-                            "offset": [
-                              0,
-                              0
-                            ],
-                            "keep_ratio": false,
-                            "bilinear": false,
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 0
-                          }
-                        },
-                        {
-                          "rule": {
-                            "type": "image",
-                            "texture": "textures/ui/frontier/solid",
-                            "size": [
-                              114,
-                              1
-                            ],
-                            "offset": [
-                              0,
-                              0
-                            ],
-                            "keep_ratio": false,
-                            "bilinear": false,
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 1,
-                            "color": [
-                              0.82,
-                              0.7,
-                              0.44
-                            ]
-                          }
-                        },
-                        {
-                          "icon": {
-                            "type": "image",
-                            "texture": "textures/ui/frontier/research/provincial_travel",
-                            "size": [
-                              28,
-                              28
-                            ],
-                            "offset": [
-                              0,
-                              -3
-                            ],
-                            "keep_ratio": false,
-                            "bilinear": false,
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 6
-                          }
-                        },
-                        {
-                          "name": {
-                            "type": "label",
-                            "text": "Provincial Travel",
-                            "size": [
-                              85,
-                              11
-                            ],
-                            "offset": [
-                              25,
-                              6
-                            ],
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 8,
-                            "font_type": "unicode",
-                            "font_size": "normal",
-                            "font_scale_factor": 0.72,
-                            "color": [
-                              0.82,
-                              0.7,
-                              0.44
-                            ],
-                            "shadow": false
-                          }
-                        },
-                        {
-                          "details": {
-                            "type": "stack_panel",
-                            "orientation": "vertical",
-                            "size": [
-                              106,
-                              28
-                            ],
-                            "collection_name": "form_buttons",
-                            "controls": [
-                              {
-                                "record@jagsby_frontier.jf_data_provincialTravel": {
-                                  "collection_index": 79
-                                }
-                              }
-                            ],
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "offset": [
-                              5,
-                              19
-                            ],
-                            "clips_children": true
-                          }
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "provincialPatrols": {
-                      "type": "panel",
-                      "size": [
-                        114,
-                        48
-                      ],
-                      "offset": [
-                        127,
-                        58
-                      ],
-                      "anchor_from": "top_left",
-                      "anchor_to": "top_left",
-                      "controls": [
-                        {
-                          "face": {
-                            "type": "image",
-                            "texture": "textures/ui/frontier/palette_leather",
-                            "size": [
-                              114,
-                              48
-                            ],
-                            "offset": [
-                              0,
-                              0
-                            ],
-                            "keep_ratio": false,
-                            "bilinear": false,
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 0
-                          }
-                        },
-                        {
-                          "rule": {
-                            "type": "image",
-                            "texture": "textures/ui/frontier/solid",
-                            "size": [
-                              114,
-                              1
-                            ],
-                            "offset": [
-                              0,
-                              0
-                            ],
-                            "keep_ratio": false,
-                            "bilinear": false,
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 1,
-                            "color": [
-                              0.82,
-                              0.7,
-                              0.44
-                            ]
-                          }
-                        },
-                        {
-                          "icon": {
-                            "type": "image",
-                            "texture": "textures/ui/frontier/research/provincial_patrols",
-                            "size": [
-                              28,
-                              28
-                            ],
-                            "offset": [
-                              0,
-                              -3
-                            ],
-                            "keep_ratio": false,
-                            "bilinear": false,
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 6
-                          }
-                        },
-                        {
-                          "name": {
-                            "type": "label",
-                            "text": "Provincial Patrols",
-                            "size": [
-                              85,
-                              11
-                            ],
-                            "offset": [
-                              25,
-                              6
-                            ],
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "layer": 8,
-                            "font_type": "unicode",
-                            "font_size": "normal",
-                            "font_scale_factor": 0.72,
-                            "color": [
-                              0.82,
-                              0.7,
-                              0.44
-                            ],
-                            "shadow": false
-                          }
-                        },
-                        {
-                          "details": {
-                            "type": "stack_panel",
-                            "orientation": "vertical",
-                            "size": [
-                              106,
-                              28
-                            ],
-                            "collection_name": "form_buttons",
-                            "controls": [
-                              {
-                                "record@jagsby_frontier.jf_data_provincialPatrols": {
-                                  "collection_index": 80
-                                }
-                              }
-                            ],
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
-                            "offset": [
-                              5,
-                              19
-                            ],
-                            "clips_children": true
-                          }
-                        }
-                      ]
+                    "record@jagsby_frontier.jf_action_changeProvince": {
+                      "collection_index": 82
                     }
                   }
-                ]
+                ],
+                "offset": [
+                  165,
+                  0
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left"
               }
             },
             {
@@ -23226,8 +23340,8 @@
                 "type": "stack_panel",
                 "orientation": "vertical",
                 "size": [
-                  233,
-                  24
+                  84,
+                  20
                 ],
                 "collection_name": "form_buttons",
                 "controls": [
@@ -23238,8 +23352,8 @@
                   }
                 ],
                 "offset": [
-                  8,
-                  108
+                  165,
+                  22
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left"
@@ -23250,8 +23364,8 @@
                 "type": "stack_panel",
                 "orientation": "vertical",
                 "size": [
-                  233,
-                  24
+                  84,
+                  20
                 ],
                 "collection_name": "form_buttons",
                 "controls": [
@@ -23262,11 +23376,70 @@
                   }
                 ],
                 "offset": [
-                  8,
-                  108
+                  165,
+                  22
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left"
+              }
+            },
+            {
+              "details@common.scrolling_panel": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  45
+                ],
+                "size": [
+                  257,
+                  86
+                ],
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#form_text - '[JF:provincePerks]') = #form_text))",
+                    "target_property_name": "#visible",
+                    "source_control_name": "jf_menu_state"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#form_text - '[JF:provincePerks]') = #form_text))",
+                    "target_property_name": "#enabled",
+                    "source_control_name": "jf_menu_state"
+                  }
+                ],
+                "$show_background": false,
+                "$scrolling_content": "jagsby_frontier.jf_province_content",
+                "$scroll_size": [
+                  4,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ],
+                "$always_handle_scrolling": true,
+                "$allow_scroll_even_when_content_fits": false,
+                "$allow_scrolling_even_when_content_fits": false,
+                "$scrolling_panel_base_button_mappings": [
+                  {
+                    "from_button_id": "button.turn_up",
+                    "to_button_id": "button.scroll_up",
+                    "mapping_type": "global",
+                    "input_mode_condition": "gamepad_and_not_gaze"
+                  },
+                  {
+                    "from_button_id": "button.turn_down",
+                    "to_button_id": "button.scroll_down",
+                    "mapping_type": "global",
+                    "input_mode_condition": "gamepad_and_not_gaze"
+                  }
+                ]
               }
             }
           ],
@@ -54309,6 +54482,144 @@
       "#form_button_text": "Unavailable"
     }
   },
+  "jf_data_provinceSettlements": {
+    "type": "label",
+    "text": "#text",
+    "size": [
+      240,
+      "default"
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 8,
+    "font_type": "unicode",
+    "font_size": "normal",
+    "font_scale_factor": 0.75,
+    "color": [
+      0.94,
+      0.92,
+      0.85
+    ],
+    "shadow": false,
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_name_override": "#record_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#record_text - '[JF:data:provinceSettlements]')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#record_text - '[JF:data:provinceSettlements]') = #record_text))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "jf_data_provincialTravel": {
+    "type": "label",
+    "text": "#text",
+    "size": [
+      114,
+      32
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 8,
+    "font_type": "unicode",
+    "font_size": "normal",
+    "font_scale_factor": 0.65,
+    "color": [
+      0.94,
+      0.92,
+      0.85
+    ],
+    "shadow": false,
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_name_override": "#record_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#record_text - '[JF:data:provincialTravel]')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#record_text - '[JF:data:provincialTravel]') = #record_text))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "jf_data_provincialPatrols": {
+    "type": "label",
+    "text": "#text",
+    "size": [
+      114,
+      32
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "layer": 8,
+    "font_type": "unicode",
+    "font_size": "normal",
+    "font_scale_factor": 0.65,
+    "color": [
+      0.94,
+      0.92,
+      0.85
+    ],
+    "shadow": false,
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_name": "#form_button_text",
+        "binding_name_override": "#record_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#record_text - '[JF:data:provincialPatrols]')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#record_text - '[JF:data:provincialPatrols]') = #record_text))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
   "jf_data_guardColor": {
     "type": "label",
     "text": "#text",
@@ -56915,7 +57226,7 @@
     "type": "label",
     "text": "#text",
     "size": [
-      210,
+      137,
       14
     ],
     "offset": [
@@ -56927,11 +57238,11 @@
     "layer": 8,
     "font_type": "unicode",
     "font_size": "normal",
-    "font_scale_factor": 0.95,
+    "font_scale_factor": 0.9,
     "color": [
-      0.94,
-      0.92,
-      0.85
+      0.82,
+      0.7,
+      0.44
     ],
     "shadow": false,
     "bindings": [
@@ -56961,8 +57272,8 @@
     "type": "label",
     "text": "#text",
     "size": [
-      233,
-      38
+      156,
+      26
     ],
     "offset": [
       0,
@@ -56973,7 +57284,7 @@
     "layer": 8,
     "font_type": "unicode",
     "font_size": "normal",
-    "font_scale_factor": 0.72,
+    "font_scale_factor": 0.68,
     "color": [
       0.94,
       0.92,
@@ -57003,75 +57314,26 @@
       }
     ]
   },
-  "jf_data_provincialTravel": {
-    "type": "label",
-    "text": "#text",
+  "jf_action_changeProvince@common.button": {
     "size": [
-      106,
-      28
+      84,
+      17
     ],
-    "offset": [
-      0,
-      0
-    ],
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "layer": 8,
-    "font_type": "unicode",
-    "font_size": "normal",
-    "font_scale_factor": 0.64,
-    "color": [
-      0.94,
-      0.92,
-      0.85
-    ],
-    "shadow": false,
-    "bindings": [
+    "$pressed_button_name": "button.form_button_click",
+    "focus_enabled": true,
+    "hover_enabled": true,
+    "button_mappings": [
       {
-        "binding_type": "collection_details",
-        "binding_collection_name": "form_buttons"
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "pressed"
       },
       {
-        "binding_name": "#form_button_text",
-        "binding_name_override": "#record_text",
-        "binding_type": "collection",
-        "binding_collection_name": "form_buttons"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(#record_text - '[JF:data:provincialTravel]')",
-        "target_property_name": "#text"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "(not ((#record_text - '[JF:data:provincialTravel]') = #record_text))",
-        "target_property_name": "#visible"
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.form_button_click",
+        "mapping_type": "focused"
       }
-    ]
-  },
-  "jf_data_provincialPatrols": {
-    "type": "label",
-    "text": "#text",
-    "size": [
-      106,
-      28
     ],
-    "offset": [
-      0,
-      0
-    ],
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "layer": 8,
-    "font_type": "unicode",
-    "font_size": "normal",
-    "font_scale_factor": 0.64,
-    "color": [
-      0.94,
-      0.92,
-      0.85
-    ],
-    "shadow": false,
     "bindings": [
       {
         "binding_type": "collection_details",
@@ -57079,26 +57341,198 @@
       },
       {
         "binding_name": "#form_button_text",
-        "binding_name_override": "#record_text",
         "binding_type": "collection",
         "binding_collection_name": "form_buttons"
       },
       {
         "binding_type": "view",
-        "source_property_name": "(#record_text - '[JF:data:provincialPatrols]')",
-        "target_property_name": "#text"
+        "source_property_name": "(#form_button_text = '[JF:action:changeProvince]')",
+        "target_property_name": "#visible"
       },
       {
         "binding_type": "view",
-        "source_property_name": "(not ((#record_text - '[JF:data:provincialPatrols]') = #record_text))",
-        "target_property_name": "#visible"
+        "source_property_name": "(#form_button_text = '[JF:action:changeProvince]')",
+        "target_property_name": "#enabled"
+      }
+    ],
+    "controls": [
+      {
+        "default": {
+          "type": "panel",
+          "size": [
+            84,
+            17
+          ],
+          "controls": [
+            {
+              "gold": {
+                "type": "image",
+                "texture": "textures/ui/frontier/button_84x17_default",
+                "size": [
+                  84,
+                  17
+                ],
+                "offset": [
+                  0,
+                  0
+                ],
+                "keep_ratio": false,
+                "bilinear": false,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 0
+              }
+            },
+            {
+              "caption": {
+                "type": "label",
+                "text": "Change Province",
+                "size": [
+                  84,
+                  12
+                ],
+                "offset": [
+                  0,
+                  3
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 8,
+                "font_type": "unicode",
+                "font_size": "normal",
+                "font_scale_factor": 0.78,
+                "color": [
+                  0.94,
+                  0.92,
+                  0.85
+                ],
+                "shadow": false,
+                "text_alignment": "center"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "hover": {
+          "type": "panel",
+          "size": [
+            84,
+            17
+          ],
+          "controls": [
+            {
+              "gold": {
+                "type": "image",
+                "texture": "textures/ui/frontier/button_84x17_hover",
+                "size": [
+                  84,
+                  17
+                ],
+                "offset": [
+                  0,
+                  0
+                ],
+                "keep_ratio": false,
+                "bilinear": false,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 0
+              }
+            },
+            {
+              "caption": {
+                "type": "label",
+                "text": "Change Province",
+                "size": [
+                  84,
+                  12
+                ],
+                "offset": [
+                  0,
+                  3
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 8,
+                "font_type": "unicode",
+                "font_size": "normal",
+                "font_scale_factor": 0.78,
+                "color": [
+                  0.94,
+                  0.92,
+                  0.85
+                ],
+                "shadow": false,
+                "text_alignment": "center"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "pressed": {
+          "type": "panel",
+          "size": [
+            84,
+            17
+          ],
+          "controls": [
+            {
+              "gold": {
+                "type": "image",
+                "texture": "textures/ui/frontier/button_84x17_pressed",
+                "size": [
+                  84,
+                  17
+                ],
+                "offset": [
+                  0,
+                  0
+                ],
+                "keep_ratio": false,
+                "bilinear": false,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 0
+              }
+            },
+            {
+              "caption": {
+                "type": "label",
+                "text": "Change Province",
+                "size": [
+                  84,
+                  12
+                ],
+                "offset": [
+                  0,
+                  3
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 8,
+                "font_type": "unicode",
+                "font_size": "normal",
+                "font_scale_factor": 0.78,
+                "color": [
+                  0.94,
+                  0.92,
+                  0.85
+                ],
+                "shadow": false,
+                "text_alignment": "center"
+              }
+            }
+          ]
+        }
       }
     ]
   },
   "jf_action_designateCapital@common.button": {
     "size": [
-      233,
-      21
+      84,
+      17
     ],
     "$pressed_button_name": "button.form_button_click",
     "focus_enabled": true,
@@ -57141,17 +57575,17 @@
         "default": {
           "type": "panel",
           "size": [
-            233,
-            21
+            84,
+            17
           ],
           "controls": [
             {
               "gold": {
                 "type": "image",
-                "texture": "textures/ui/frontier/button_233x21_default",
+                "texture": "textures/ui/frontier/button_84x17_default",
                 "size": [
-                  233,
-                  21
+                  84,
+                  17
                 ],
                 "offset": [
                   0,
@@ -57167,27 +57601,28 @@
             {
               "caption": {
                 "type": "label",
-                "text": "Designate this settlement as capital",
+                "text": "Found Capital",
                 "size": [
-                  221,
+                  84,
                   12
                 ],
                 "offset": [
-                  6,
-                  4
+                  0,
+                  3
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "layer": 8,
                 "font_type": "unicode",
                 "font_size": "normal",
-                "font_scale_factor": 0.8,
+                "font_scale_factor": 0.78,
                 "color": [
                   0.94,
                   0.92,
                   0.85
                 ],
-                "shadow": false
+                "shadow": false,
+                "text_alignment": "center"
               }
             }
           ]
@@ -57197,17 +57632,17 @@
         "hover": {
           "type": "panel",
           "size": [
-            233,
-            21
+            84,
+            17
           ],
           "controls": [
             {
               "gold": {
                 "type": "image",
-                "texture": "textures/ui/frontier/button_233x21_hover",
+                "texture": "textures/ui/frontier/button_84x17_hover",
                 "size": [
-                  233,
-                  21
+                  84,
+                  17
                 ],
                 "offset": [
                   0,
@@ -57223,27 +57658,28 @@
             {
               "caption": {
                 "type": "label",
-                "text": "Designate this settlement as capital",
+                "text": "Found Capital",
                 "size": [
-                  221,
+                  84,
                   12
                 ],
                 "offset": [
-                  6,
-                  4
+                  0,
+                  3
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "layer": 8,
                 "font_type": "unicode",
                 "font_size": "normal",
-                "font_scale_factor": 0.8,
+                "font_scale_factor": 0.78,
                 "color": [
                   0.94,
                   0.92,
                   0.85
                 ],
-                "shadow": false
+                "shadow": false,
+                "text_alignment": "center"
               }
             }
           ]
@@ -57253,17 +57689,17 @@
         "pressed": {
           "type": "panel",
           "size": [
-            233,
-            21
+            84,
+            17
           ],
           "controls": [
             {
               "gold": {
                 "type": "image",
-                "texture": "textures/ui/frontier/button_233x21_pressed",
+                "texture": "textures/ui/frontier/button_84x17_pressed",
                 "size": [
-                  233,
-                  21
+                  84,
+                  17
                 ],
                 "offset": [
                   0,
@@ -57279,27 +57715,28 @@
             {
               "caption": {
                 "type": "label",
-                "text": "Designate this settlement as capital",
+                "text": "Found Capital",
                 "size": [
-                  221,
+                  84,
                   12
                 ],
                 "offset": [
-                  6,
-                  5
+                  0,
+                  3
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "layer": 8,
                 "font_type": "unicode",
                 "font_size": "normal",
-                "font_scale_factor": 0.8,
+                "font_scale_factor": 0.78,
                 "color": [
                   0.94,
                   0.92,
                   0.85
                 ],
-                "shadow": false
+                "shadow": false,
+                "text_alignment": "center"
               }
             }
           ]
@@ -57309,8 +57746,8 @@
   },
   "jf_action_renameProvince@common.button": {
     "size": [
-      233,
-      21
+      84,
+      17
     ],
     "$pressed_button_name": "button.form_button_click",
     "focus_enabled": true,
@@ -57353,17 +57790,17 @@
         "default": {
           "type": "panel",
           "size": [
-            233,
-            21
+            84,
+            17
           ],
           "controls": [
             {
               "gold": {
                 "type": "image",
-                "texture": "textures/ui/frontier/button_233x21_default",
+                "texture": "textures/ui/frontier/button_84x17_default",
                 "size": [
-                  233,
-                  21
+                  84,
+                  17
                 ],
                 "offset": [
                   0,
@@ -57381,25 +57818,26 @@
                 "type": "label",
                 "text": "Rename Province",
                 "size": [
-                  221,
+                  84,
                   12
                 ],
                 "offset": [
-                  6,
-                  4
+                  0,
+                  3
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "layer": 8,
                 "font_type": "unicode",
                 "font_size": "normal",
-                "font_scale_factor": 0.8,
+                "font_scale_factor": 0.78,
                 "color": [
                   0.94,
                   0.92,
                   0.85
                 ],
-                "shadow": false
+                "shadow": false,
+                "text_alignment": "center"
               }
             }
           ]
@@ -57409,17 +57847,17 @@
         "hover": {
           "type": "panel",
           "size": [
-            233,
-            21
+            84,
+            17
           ],
           "controls": [
             {
               "gold": {
                 "type": "image",
-                "texture": "textures/ui/frontier/button_233x21_hover",
+                "texture": "textures/ui/frontier/button_84x17_hover",
                 "size": [
-                  233,
-                  21
+                  84,
+                  17
                 ],
                 "offset": [
                   0,
@@ -57437,25 +57875,26 @@
                 "type": "label",
                 "text": "Rename Province",
                 "size": [
-                  221,
+                  84,
                   12
                 ],
                 "offset": [
-                  6,
-                  4
+                  0,
+                  3
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "layer": 8,
                 "font_type": "unicode",
                 "font_size": "normal",
-                "font_scale_factor": 0.8,
+                "font_scale_factor": 0.78,
                 "color": [
                   0.94,
                   0.92,
                   0.85
                 ],
-                "shadow": false
+                "shadow": false,
+                "text_alignment": "center"
               }
             }
           ]
@@ -57465,17 +57904,17 @@
         "pressed": {
           "type": "panel",
           "size": [
-            233,
-            21
+            84,
+            17
           ],
           "controls": [
             {
               "gold": {
                 "type": "image",
-                "texture": "textures/ui/frontier/button_233x21_pressed",
+                "texture": "textures/ui/frontier/button_84x17_pressed",
                 "size": [
-                  233,
-                  21
+                  84,
+                  17
                 ],
                 "offset": [
                   0,
@@ -57493,25 +57932,26 @@
                 "type": "label",
                 "text": "Rename Province",
                 "size": [
-                  221,
+                  84,
                   12
                 ],
                 "offset": [
-                  6,
-                  5
+                  0,
+                  3
                 ],
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "layer": 8,
                 "font_type": "unicode",
                 "font_size": "normal",
-                "font_scale_factor": 0.8,
+                "font_scale_factor": 0.78,
                 "color": [
                   0.94,
                   0.92,
                   0.85
                 ],
-                "shadow": false
+                "shadow": false,
+                "text_alignment": "center"
               }
             }
           ]

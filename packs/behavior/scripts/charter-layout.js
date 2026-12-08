@@ -200,7 +200,8 @@ export const CHARTER_LAYOUT = {
     "provinceDetails": 27,
     "guardColor": 31,
     "provincialTravel": 79,
-    "provincialPatrols": 80
+    "provincialPatrols": 80,
+    "provinceSettlements": 81
   },
   "actions": {
     "efficiency": 14,
@@ -284,6 +285,7 @@ export const CHARTER_LAYOUT = {
     "renameDiplomacycolors": 254,
     "designateCapital": 29,
     "renameProvince": 30,
+    "changeProvince": 82,
     "guardColor0": 35,
     "guardColor1": 36,
     "guardColor2": 37,

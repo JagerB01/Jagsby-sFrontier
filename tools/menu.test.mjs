@@ -694,11 +694,20 @@ test('Every tab stays local, defaults to its first page and applies refresh sele
  }
 });
 
-test('Provinces renders both perk cards from fixed form records without a submit action',async()=>{
+test('Provinces renders both read-only perks and a scrollable settlement list',async()=>{
  const ui=await loadUI(),{CHARTER_LAYOUT:layout}=await import('../packs/behavior/scripts/charter-layout.js');
  const provincePage=children(ui.jf_diplomacy_content).provinces;
- const province=children(provincePage),perks=children(province.perks);
- assert.ok(province.perks.bindings.some(binding=>binding.source_property_name?.includes('[JF:provincePerks]')));
+ const province=children(provincePage);
+ const scroll=province['details@common.scrolling_panel'];
+ assert.equal(scroll.$scrolling_content,'jagsby_frontier.jf_province_content');
+ assert.ok(scroll.bindings.some(binding=>binding.source_control_name==='jf_menu_state'&&binding.source_property_name?.includes('[JF:provincePerks]')));
+ const content=children(ui.jf_province_content),perks=children(content.perks);
+ assert.equal(children(content.settlements_heading).caption.text,'Settlements in this Province');
+ assert.equal(content.settlements.size[1],'100%cm');
+ const list=children(content.settlements).list;
+ assert.equal(children(list)['record@jagsby_frontier.jf_data_provinceSettlements'].collection_index,layout.data.provinceSettlements);
+ assert.equal(ui.jf_data_provinceSettlements.type,'label');
+ assert.equal(children(province.changeProvince)['record@jagsby_frontier.jf_action_changeProvince'].collection_index,layout.actions.changeProvince);
  for(const [key,sprite,title] of [
   ['provincialTravel','provincial_travel','Provincial Travel'],
   ['provincialPatrols','provincial_patrols','Provincial Patrols'],
@@ -709,7 +718,7 @@ test('Provinces renders both perk cards from fixed form records without a submit
   assert.equal(parts.icon.texture,`textures/ui/frontier/research/${sprite}`);
   assert.equal(layout.actions[key],undefined);
   assert.equal(children(parts.details)[`record@jagsby_frontier.jf_data_${key}`].collection_index,layout.data[key]);
-  assert.ok(card.offset[1]+card.size[1]<province.designateCapital.offset[1]);
+  assert.ok(card.offset[1]+card.size[1]<content.perks.size[1]);
  }
 });
 
