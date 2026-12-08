@@ -132,6 +132,42 @@ test('The survey finds vanilla outposts independently and groups both Polar Dung
  assert.deepEqual(scan(true,false).find(point=>point.kind==='polar_dungeon'),{kind:'polar_dungeon',x:18,y:84,z:12});
 });
 
+test('Habitations hamlets use their buildings to distinguish the shared plaza from a peaceful village',()=>{
+ const plaza=[
+  ['bell',-15,64,0],['iron_bars',-16,63,0],['iron_bars',-13,63,0],
+  ['cobblestone_wall',-16,64,0],['polished_andesite_slab',-13,65,0],
+ ];
+ // The matching house stands beyond the plaza and its illagers have spawned.
+ const house=[
+  ['dark_oak_shelf',10,63,2],['brown_carpet',7,64,4],['cobbled_deepslate_wall',11,63,1],
+  ['black_wool',10,62,3],['black_wool',11,62,2],
+ ];
+ class Volume{constructor(from,to){this.from=from;this.to=to;}}
+ function scan(entries,habitations,points=[]){
+  const worldBlocks=entries.map(([id,x,y,z])=>({typeId:'minecraft:'+id,x,y,z}));
+  const dimension={
+   heightRange:{min:-64,max:320},
+   getBlock:({x,y,z})=>worldBlocks.find(block=>block.x===x&&block.y===y&&block.z===z),
+   getBlocks({from,to},{includeTypes}){
+    return {getBlockLocationIterator:()=>worldBlocks.filter(block=>includeTypes.includes(block.typeId)
+     &&['x','y','z'].every(axis=>block[axis]>=from[axis]&&block[axis]<=to[axis]))};
+   },
+  };
+  for(const _ of surveyLoadedPois(dimension,{x:0,y:64,z:0},Volume,points,()=>false,
+   type=>type.startsWith('minecraft:')||(habitations&&type==='rev:vindicator_miner_spawner'))){}
+  return points;
+ }
+ assert.deepEqual(scan(plaza,true).map(point=>point.kind),['village']);
+ assert.deepEqual(scan([...plaza,...house],false).map(point=>point.kind),['village']);
+ const points=scan([...plaza,...house],true);
+ assert.deepEqual(points,[{kind:'illager_hamlet',x:10,y:63,z:2}]);
+ scan([...plaza,...house],true,points);
+ assert.equal(points.length,1);
+ const saved=readSurveyedPois({getDynamicProperty:()=>JSON.stringify(points)});
+ const map=mapSnapshot({}, {}, null, null, saved);
+ assert.ok(map.cells.flat().some(pin=>pin.name==='Illager Hamlet'&&pin.texture.endsWith('/illager_camp')));
+});
+
 test('Clapping emits a season event per newly saved pin and map reads and repeat surveys emit nothing',async()=>{
  const prior={kind:'village',x:0,y:64,z:0};
  const blocks=[

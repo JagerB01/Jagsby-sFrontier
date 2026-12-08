@@ -1,4 +1,4 @@
-import { HABITATIONS_PATTERNS } from './poi-habitations.js';
+import { HABITATIONS_BLOCK, HABITATIONS_HAMLET_BELL, HABITATIONS_PATTERNS } from './poi-habitations.js';
 import { MYTHS_MAGIC_BLOCK, MYTHS_MAGIC_LANDMARKS, MYTHS_MAGIC_PATTERNS } from './poi-myths-magic.js';
 
 // The Bedrock Script API has no generated-structure lookup. These are
@@ -7,7 +7,6 @@ export const CLAPPING_EMOTE = '9a469a61-c83b-4ba9-b507-bdbe64430582';
 export const POI_KEY = 'jagsby_frontier:surveyed_pois';
 export const POI_RADIUS = 48;
 const MAX_POIS = 160;
-const HABITATIONS_BLOCK = 'rev:vindicator_miner_spawner';
 const LANDMARKS = {
  village:{name:'Village',spacing:72},
  trial_chamber:{name:'Trial Chamber',icon:'trial_chambers',spacing:64},
@@ -18,14 +17,18 @@ const LANDMARKS = {
  ocean_monument:{name:'Ocean Monument',spacing:72},
  trail_ruins:{name:'Trail Ruins',spacing:32},
  pillager_outpost:{name:'Pillager Outpost',spacing:48},
- illager_mine:{name:'Illager Mine',spacing:64},
+ illager_hamlet:{name:'Illager Hamlet',icon:'illager_camp',spacing:128,verticalSpacing:48},
+ illager_mine:{name:'Illager Mine',spacing:64,verticalSpacing:128},
  illager_camp:{name:'Illager Camp',spacing:64},
  illager_outpost:{name:'Illager Outpost',spacing:48},
- illager_stronghold:{name:'Illager Stronghold',spacing:96},
+ illager_stronghold:{name:'Illager Stronghold',spacing:96,verticalSpacing:64},
  ...MYTHS_MAGIC_LANDMARKS,
 };
 const vanilla=id=>'minecraft:'+id;
 const blockId=id=>id.includes(':')?id:vanilla(id);
+const blockOffsets=pattern=>pattern.map(([x,y,z,type])=>[x,y,z,blockId(type)]);
+const hamletBellOffsets=blockOffsets(HABITATIONS_HAMLET_BELL);
+const HAMLET_PLAZA_DISTANCE=64;
 const copperGrates=['','exposed_','weathered_','oxidized_'].flatMap(stage=>
  [stage+'copper_grate','waxed_'+stage+'copper_grate']);
 const terracotta=['hardened_clay',...['black','blue','brown','cyan','gray','green','light_blue','light_gray',
@@ -52,12 +55,12 @@ const CLUES = [
  ...MYTHS_MAGIC_PATTERNS.map(([kind,anchor,pattern])=>({kind,anchor,pattern,requires:MYTHS_MAGIC_BLOCK})),
 ];
 const BY_ANCHOR = new Map();
-const TRACKED = new Set();
+const TRACKED = new Set(hamletBellOffsets.map(offset=>offset[3]));
 for(const {anchor,kind,radius,near,pattern,requires} of CLUES){
  const id=blockId(anchor);
  if(!BY_ANCHOR.has(id))BY_ANCHOR.set(id,[]);
  const nearby=near?.map(group=>group.map(vanilla));
- const offsets=pattern?.map(([x,y,z,type])=>[x,y,z,blockId(type)]);
+ const offsets=pattern&&blockOffsets(pattern);
  BY_ANCHOR.get(id).push({kind,radius,nearby,offsets,requires});
  for(const type of [id,...(nearby?.flat()??[]),...(offsets?.map(offset=>offset[3])??[])])TRACKED.add(type);
 }
@@ -161,6 +164,7 @@ export function* surveyLoadedPois(dimension,origin,BlockVolume,points,wasPlaced,
  const maxY=Math.min(dimension.heightRange.max-1,Math.floor(origin.y)+48);
  const minX=Math.floor(origin.x-POI_RADIUS),maxX=Math.floor(origin.x+POI_RADIUS);
  const minZ=Math.floor(origin.z-POI_RADIUS),maxZ=Math.floor(origin.z+POI_RADIUS);
+ const hamletBells=[];
  let discovered=0;
  for(let x=minX;x<=maxX;x+=16)for(let z=minZ;z<=maxZ;z+=16)for(let y=minY;y<=maxY;y+=48){
   if(points.length>=MAX_POIS)return discovered;
@@ -177,12 +181,25 @@ export function* surveyLoadedPois(dimension,origin,BlockVolume,points,wasPlaced,
     if(alreadyMarked(points,marker,pos))continue;
     if(marker.offsets&&!matchesPattern(dimension,pos,marker.offsets,wasPlaced))continue;
     if(marker.nearby&&!(yield* matchesNearby(dimension,BlockVolume,pos,marker,minY,maxY,wasPlaced,hasBlockType)))continue;
+    if(marker.kind==='village'&&installed.has(HABITATIONS_BLOCK)&&matchesPattern(dimension,pos,hamletBellOffsets,wasPlaced)){
+     hamletBells.push(pos);
+     break;
+    }
     points.push({kind:marker.kind,x:pos.x,y:pos.y,z:pos.z});
     discovered++;
     yield;
     break;
    }
   }
+ }
+ // Resolve shared plazas after the scan so a bell found before the buildings
+ // cannot create a second, peaceful village pin for a confirmed illager hamlet.
+ for(const bell of hamletBells){
+  if(points.length>=MAX_POIS)break;
+  if(points.some(point=>point.kind==='illager_hamlet'&&Math.abs(point.y-bell.y)<=32&&horizontalDistance(point,bell)<=HAMLET_PLAZA_DISTANCE))continue;
+  if(alreadyMarked(points,{kind:'village'},bell))continue;
+  points.push({kind:'village',x:bell.x,y:bell.y,z:bell.z});
+  discovered++;
  }
  return discovered;
 }

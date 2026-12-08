@@ -5,7 +5,11 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.169](downloads/Jagsbys_Frontier_v0.0.169.mcaddon?raw=true)
+[Download Frontier 0.0.170](downloads/Jagsbys_Frontier_v0.0.170.mcaddon?raw=true)
+
+Version 0.0.170 adds Illager Hamlet detection and expands clap surveys for
+Habitations 1.0.5. Camps, outposts, fortresses, castles, and mines can be found
+using the blocks that remain after their mobs spawn.
 
 Version 0.0.169 adds a province picker, a scrollable settlement list, and
 current and next perk values in the Village Charter's Provinces tab.
@@ -637,10 +641,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.169.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.170.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.169_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.170_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and
