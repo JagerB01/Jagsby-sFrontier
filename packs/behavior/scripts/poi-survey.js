@@ -1,9 +1,13 @@
-import { HABITATIONS_BLOCK, HABITATIONS_HAMLET_BELL, HABITATIONS_PATTERNS } from './poi-habitations.js';
+import {
+ HABITATIONS_BLOCK, HABITATIONS_HAMLET_BELL, HABITATIONS_LANDMARK_BLOCK, HABITATIONS_LANDMARK_KINDS,
+ HABITATIONS_LANDMARK_STATE, HABITATIONS_PATTERNS,
+} from './poi-habitations.js';
 import { MYTHS_MAGIC_BLOCK, MYTHS_MAGIC_LANDMARKS, MYTHS_MAGIC_PATTERNS } from './poi-myths-magic.js';
 
 // The Bedrock Script API has no generated-structure lookup. These are
 // observations of characteristic blocks, including ones placed by players.
 export const CLAPPING_EMOTE = '9a469a61-c83b-4ba9-b507-bdbe64430582';
+export const HABITATIONS_DISCOVERY_EVENT = 'jagsby_frontier:habitations_discovery';
 export const POI_KEY = 'jagsby_frontier:surveyed_pois';
 export const POI_RADIUS = 48;
 const MAX_POIS = 160;
@@ -108,9 +112,35 @@ export function wasPoiPlaced(world,position){
  return typeof raw==='string'&&raw.split(',').includes(token);
 }
 
-function alreadyMarked(points,marker,position){
- const {spacing,verticalSpacing=32}=LANDMARKS[marker.kind];
- return points.some(point=>point.kind===marker.kind&&Math.abs(point.y-position.y)<=verticalSpacing&&horizontalDistance(point,position)<spacing);
+function alreadyMarked(points,kind,position){
+ const {spacing,verticalSpacing=32}=LANDMARKS[kind];
+ return points.some(point=>point.kind===kind&&Math.abs(point.y-position.y)<=verticalSpacing&&horizontalDistance(point,position)<spacing);
+}
+
+export function recordHabitationsLandmark(world,message,onDiscovery){
+ let position;
+ try{position=JSON.parse(message);}catch{return;}
+ const {x,y,z}=position??{};
+ if(![x,y,z].every(Number.isSafeInteger))return;
+ const dimension=world.getDimension('overworld');
+ const marker=dimension.getBlock({x,y,z});
+ if(marker?.typeId!==HABITATIONS_LANDMARK_BLOCK)return;
+ const kind=marker.permutation.getState(HABITATIONS_LANDMARK_STATE);
+ if(!HABITATIONS_LANDMARK_KINDS.includes(kind))return;
+ const [player]=dimension.getPlayers({location:{x:x+0.5,y:y+0.5,z:z+0.5},maxDistance:POI_RADIUS,closest:1});
+ if(!player)return;
+
+ const points=readSurveyedPois(world);
+ if(!alreadyMarked(points,kind,{x,y,z})){
+  if(points.length>=MAX_POIS)return;
+  const poi={kind,x,y,z};
+  points.push(poi);
+  world.setDynamicProperty(POI_KEY,JSON.stringify(points));
+  onDiscovery(player.id,poi);
+ }
+ // Habitations retries while the marker remains. Consume it only after a save
+ // or after confirming the landmark was already discovered.
+ marker.setType('minecraft:air');
 }
 
 function blocks(dimension,BlockVolume,from,to,includeTypes){
@@ -178,7 +208,7 @@ export function* surveyLoadedPois(dimension,origin,BlockVolume,points,wasPlaced,
    const candidates=anchors.get(loadedBlockType(dimension,pos));
    if(!candidates||wasPlaced(pos))continue;
    for(const marker of candidates){
-    if(alreadyMarked(points,marker,pos))continue;
+    if(alreadyMarked(points,marker.kind,pos))continue;
     if(marker.offsets&&!matchesPattern(dimension,pos,marker.offsets,wasPlaced))continue;
     if(marker.nearby&&!(yield* matchesNearby(dimension,BlockVolume,pos,marker,minY,maxY,wasPlaced,hasBlockType)))continue;
     if(marker.kind==='village'&&installed.has(HABITATIONS_BLOCK)&&matchesPattern(dimension,pos,hamletBellOffsets,wasPlaced)){
@@ -197,7 +227,7 @@ export function* surveyLoadedPois(dimension,origin,BlockVolume,points,wasPlaced,
  for(const bell of hamletBells){
   if(points.length>=MAX_POIS)break;
   if(points.some(point=>point.kind==='illager_hamlet'&&Math.abs(point.y-bell.y)<=32&&horizontalDistance(point,bell)<=HAMLET_PLAZA_DISTANCE))continue;
-  if(alreadyMarked(points,{kind:'village'},bell))continue;
+  if(alreadyMarked(points,'village',bell))continue;
   points.push({kind:'village',x:bell.x,y:bell.y,z:bell.z});
   discovered++;
  }

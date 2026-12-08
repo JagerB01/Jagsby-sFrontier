@@ -67,6 +67,12 @@ within that map session. The controls appear in the Overworld.
 
 ## Landmark survey
 
+With Habitations 1.0.6 and Frontier 0.0.171, a newly generated Illager site
+adds a pin when a player comes within 48 blocks of its discovery marker.
+The marker is removed after Frontier saves the pin or confirms the site was
+already discovered. Use Clapping to find Habitations sites generated before
+the update.
+
 Use the Clapping emote in the Overworld to survey villages, trial chambers,
 ancient cities, desert and jungle temples, strongholds, ocean monuments,
 trail ruins and Pillager Outposts. With Habitations 1.0.5 loaded, surveys also
@@ -90,9 +96,10 @@ and copper grates. Previously saved pins carry over.
 
 After saving new landmark pins, Frontier sends one
 `jagsby_frontier:season_poi_discovered` script event per discovery with the
-surveying player's ID and a POI ID made from the Overworld dimension, landmark
-kind, and saved block coordinates. MineScape 1.6.2 can use these events for
-season credit. The survey also works with Frontier alone.
+player's ID and a POI ID made from the Overworld dimension, landmark kind,
+and saved block coordinates. Automatic Habitations discoveries credit the
+closest player within discovery range. MineScape 1.6.2 can use these events
+for season credit. The clap survey also works with Frontier alone.
 
 ## Controls
 

@@ -1,6 +1,9 @@
 // Block offsets measured from Habitations templates. The 1.0.5 rules recognize
 // permanent blocks after jigsaw generation and after the spawners disappear.
 export const HABITATIONS_BLOCK = 'rev:vindicator_miner_spawner';
+export const HABITATIONS_LANDMARK_BLOCK = 'rev:frontier_landmark';
+export const HABITATIONS_LANDMARK_STATE = 'rev:landmark_kind';
+export const HABITATIONS_LANDMARK_KINDS = ['illager_hamlet','illager_camp','illager_outpost','illager_stronghold','illager_mine'];
 
 // The same plaza is used by both cobbled and illager hamlets. Only the
 // surrounding illager buildings can confirm that this bell is a hostile site.

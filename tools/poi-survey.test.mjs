@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { CLAPPING_EMOTE, POI_KEY, readSurveyedPois, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from '../packs/behavior/scripts/poi-survey.js';
+import { CLAPPING_EMOTE, HABITATIONS_DISCOVERY_EVENT, POI_KEY, readSurveyedPois, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from '../packs/behavior/scripts/poi-survey.js';
 import { mapDetails, mapSnapshot } from '../packs/behavior/scripts/settlement-map.js';
+import { HABITATIONS_LANDMARK_BLOCK, HABITATIONS_LANDMARK_STATE } from '../packs/behavior/scripts/poi-habitations.js';
 
 test('Clap surveys flag villages from bells, skip player placements, and use each landmark sprite',async()=>{
  const sample=(id,x,y,z)=>({typeId:'minecraft:'+id,x,y,z});
@@ -168,7 +169,7 @@ test('Habitations hamlets use their buildings to distinguish the shared plaza fr
  assert.ok(map.cells.flat().some(pin=>pin.name==='Illager Hamlet'&&pin.texture.endsWith('/illager_camp')));
 });
 
-test('Clapping emits a season event per newly saved pin and map reads and repeat surveys emit nothing',async()=>{
+test('Clap surveys and automatic Habitations discoveries emit one season event per saved pin',async()=>{
  const prior={kind:'village',x:0,y:64,z:0};
  const blocks=[
   {typeId:'minecraft:bell',x:0,y:64,z:0},
@@ -178,13 +179,19 @@ test('Clapping emits a season event per newly saved pin and map reads and repeat
  const dimension={
   id:'minecraft:overworld',heightRange:{min:-64,max:320},
   getBlock:pos=>blocks.find(block=>['x','y','z'].every(axis=>block[axis]===pos[axis])),
+  getPlayers({maxDistance,closest}){
+   assert.equal(maxDistance,48);
+   assert.equal(closest,1);
+   return visitors;
+  },
   getBlocks({from,to},{includeTypes}){
    return {getBlockLocationIterator:()=>blocks.filter(block=>includeTypes.includes(block.typeId)
     &&['x','y','z'].every(axis=>block[axis]>=from[axis]&&block[axis]<=to[axis]))};
   },
  };
  const queued=[],events=[],messages=[];
- let registry=JSON.stringify([prior]),saveFails=false,emitFails=false,clap;
+ let registry=JSON.stringify([prior]),saveFails=false,emitFails=false,clap,receive,registerMarkers;
+ let visitors=[],frontierInstalled=false,habitationsMessages=0;
  const signal={subscribe(){}};
  class Form{
   title(){return this;}
@@ -196,6 +203,7 @@ test('Clapping emits a season event per newly saved pin and map reads and repeat
   Form,world:{
    afterEvents:{playerEmote:{subscribe:handler=>{clap=handler;}},playerPlaceBlock:signal,playerBreakBlock:signal},
    beforeEvents:{playerInteractWithBlock:signal},
+   getDimension:()=>dimension,
    getDefaultSpawnLocation:()=>({x:0,y:64,z:0}),
    getDynamicProperty:key=>key===POI_KEY?registry:undefined,
    setDynamicProperty(key,value){
@@ -204,6 +212,7 @@ test('Clapping emits a season event per newly saved pin and map reads and repeat
     registry=value;
    },
   },system:{
+   afterEvents:{scriptEventReceive:{subscribe:handler=>{receive=handler;}}},
    beforeEvents:{startup:signal},run:fn=>queued.push(fn),runInterval(){},
    sendScriptEvent(name,text){
     events.push({name,body:JSON.parse(text),saved:JSON.parse(registry)});
@@ -254,6 +263,66 @@ test('Clapping emits a season event per newly saved pin and map reads and repeat
   assert.deepEqual(JSON.parse(registry),[...saved,latest]);
   assert.deepEqual(events.at(-1).body,{playerId:'later-id',poiId:'minecraft:overworld|village|160,64,0'});
   assert.match(messages.at(-1),/^Added 1 landmark pin/);
+
+  globalThis.__frontierPoiRuntime.habitations={
+   BlockTypes:{get:()=>frontierInstalled},
+   system:{
+    beforeEvents:{startup:{subscribe:setup=>{registerMarkers=setup;}}},
+    sendScriptEvent(id,message){
+     assert.equal(id,HABITATIONS_DISCOVERY_EVENT);
+     habitationsMessages++;
+     receive({id,message});
+    },
+   },
+  };
+  let tick;
+  const bridge=(await readFile(new URL('./habitations/frontier-landmarks.mjs',import.meta.url),'utf8'))
+   .replace("import { BlockTypes, system } from '@minecraft/server';",
+    'const {BlockTypes,system}=globalThis.__frontierPoiRuntime.habitations;');
+  await import(`data:text/javascript;base64,${Buffer.from(bridge).toString('base64')}`);
+  registerMarkers({blockComponentRegistry:{registerCustomComponent(name,component){
+   assert.equal(name,'rev:report_frontier_landmark');
+   tick=component.onTick;
+  }}});
+  const markerAt=x=>({
+   x,y:64,z:0,location:{x,y:64,z:0},dimension,typeId:HABITATIONS_LANDMARK_BLOCK,
+   permutation:{getState(state){assert.equal(state,HABITATIONS_LANDMARK_STATE);return 'illager_hamlet';}},
+   setType(type){this.typeId=type;},
+  });
+  const marker=markerAt(192);
+  blocks.push(marker);
+  tick({block:marker});
+  frontierInstalled=true;
+  tick({block:marker});
+  assert.equal(habitationsMessages,0);
+
+  visitors=[{id:'explorer'}];
+  emitFails=false;
+  receive({id:HABITATIONS_DISCOVERY_EVENT,message:JSON.stringify({x:191,y:64,z:0})});
+  assert.equal(events.length,3,'A report without a real marker cannot add a pin');
+  clap(emote);
+  tick({block:marker});
+  assert.equal(events.length,3,'The in-progress clap gets to finish its registry write first');
+  flush();
+  saveFails=true;
+  tick({block:marker});
+  assert.equal(marker.typeId,HABITATIONS_LANDMARK_BLOCK);
+  assert.equal(events.length,3);
+  saveFails=false;
+  tick({block:marker});
+  const hamlet={kind:'illager_hamlet',x:192,y:64,z:0};
+  assert.equal(marker.typeId,'minecraft:air');
+  assert.deepEqual(events[3],{
+   name:'jagsby_frontier:season_poi_discovered',
+   body:{playerId:'explorer',poiId:'minecraft:overworld|illager_hamlet|192,64,0'},
+   saved:[...saved,latest,hamlet],
+  });
+  const duplicate=markerAt(197);
+  blocks.push(duplicate);
+  tick({block:duplicate});
+  assert.equal(duplicate.typeId,'minecraft:air');
+  assert.equal(events.length,4);
+  assert.deepEqual(JSON.parse(registry),[...saved,latest,hamlet]);
  }finally{
   delete globalThis.__frontierPoiRuntime;
  }

@@ -5,7 +5,12 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.170](downloads/Jagsbys_Frontier_v0.0.170.mcaddon?raw=true)
+[Download Frontier 0.0.171](downloads/Jagsbys_Frontier_v0.0.171.mcaddon?raw=true)
+
+Version 0.0.171 automatically adds newly generated Illager landmarks to the
+Settlement Map when a player comes within 48 blocks. This feature uses
+[Habitations 1.0.6](downloads/Jagsbys_Habitations_1.0.6.mcaddon?raw=true).
+Clapping still surveys older sites and landmarks from other packs.
 
 Version 0.0.170 adds Illager Hamlet detection and expands clap surveys for
 Habitations 1.0.5. Camps, outposts, fortresses, castles, and mines can be found
@@ -641,14 +646,18 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.170.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.171.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.170_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.171_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and
 `@minecraft/server-ui` 2.1.0.
+
+Build the optional Habitations update from the original 1.0.5 archive with
+`python tools/build_habitations_bridge.py /path/to/Jagsbys_Habitations_1.0.5.mcaddon`.
+It produces `dist/Jagsbys_Habitations_1.0.6.mcaddon`.
 
 Static checks do not execute the Minecraft APIs or render JSON UI. Import both
 packs into a disposable test world on the intended Bedrock version for runtime

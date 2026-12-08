@@ -17,7 +17,7 @@ import { MAP_FIT_SPAN, mapSnapshot, moveMap, mapPinRecord, mapLineRecord, mapPro
 import { CAPITAL_DEVELOPMENT, browseProvinces, capitalStatus, designateCapital, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
 import { provincialPatrols } from "./provincial-patrols.js";
 import { atStation, bindStation, clearStation, isSettlementStation, MAP_TABLE, WAYSTONE } from "./settlement-stations.js";
-import { CLAPPING_EMOTE, POI_KEY, POI_RADIUS, readSurveyedPois, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from "./poi-survey.js";
+import { CLAPPING_EMOTE, HABITATIONS_DISCOVERY_EVENT, POI_KEY, POI_RADIUS, readSurveyedPois, recordHabitationsLandmark, rememberPoiPlacement, surveyLoadedPois, wasPoiPlaced } from "./poi-survey.js";
 
 
 const BLOCK = "jagsby_frontier:village_charter";
@@ -480,7 +480,23 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
  }catch(error){console.warn(`Frontier map: ${error}`);player.sendMessage('§cSettlement Map could not load. Please reopen the Map Table.');}
 }
 
+function emitSeasonPoiDiscovery(playerId,poi){
+ try{
+  system.sendScriptEvent("jagsby_frontier:season_poi_discovered",JSON.stringify({
+   playerId,
+   poiId:`minecraft:overworld|${poi.kind}|${poi.x},${poi.y},${poi.z}`,
+  }));
+ }catch(error){console.warn(`Frontier season POI discovery: ${error}`);}
+}
+
 let poiSurveyRunning=false;
+system.afterEvents?.scriptEventReceive?.subscribe(({id,message})=>{
+ // A clap survey has a registry snapshot across ticks. Habitations will
+ // retry its discovery marker after the survey finishes.
+ if(id!==HABITATIONS_DISCOVERY_EVENT||poiSurveyRunning)return;
+ try{recordHabitationsLandmark(world,message,emitSeasonPoiDiscovery);}
+ catch(error){console.warn(`Frontier Habitations landmark: ${error}`);}
+},{namespaces:['jagsby_frontier']});
 world.afterEvents.playerEmote?.subscribe(({player,personaPieceId})=>{
  if(personaPieceId.toLowerCase()!==CLAPPING_EMOTE)return;
  const {id:surveyPlayerId,dimension,location}=player;
@@ -497,14 +513,7 @@ world.afterEvents.playerEmote?.subscribe(({player,personaPieceId})=>{
    if(!step.done){system.run(advance);return;}
    if(step.value){
     world.setDynamicProperty(POI_KEY,JSON.stringify(discovered));
-    for(const poi of discovered.slice(initialPoiCount)){
-     try{
-      system.sendScriptEvent("jagsby_frontier:season_poi_discovered",JSON.stringify({
-       playerId:surveyPlayerId,
-       poiId:`minecraft:overworld|${poi.kind}|${poi.x},${poi.y},${poi.z}`,
-      }));
-     }catch(error){console.warn(`Frontier season POI discovery: ${error}`);}
-    }
+    for(const poi of discovered.slice(initialPoiCount))emitSeasonPoiDiscovery(surveyPlayerId,poi);
    }
    poiSurveyRunning=false;
    if(player.isValid)player.sendMessage(step.value?`Added ${step.value} landmark pin(s) to the Settlement Map.`:'No new landmarks found in the loaded survey area.');
