@@ -19,12 +19,38 @@ const OFFSETS = {
   East: [1, 0, 0], West: [-1, 0, 0],
 };
 
-const colorKey = id => `jagsby_frontier:player_color:${id}`;
+const COLORS_KEY = 'jagsby_frontier:diplomacy_colors';
+const LEGACY_COLOR_PREFIX = 'jagsby_frontier:player_color:';
+const colorRegistries = new WeakMap();
 const validColor = index => Number.isInteger(index) && index >= 0 && index < GUARD_COLORS.length;
 
+export function guardColorOwners(world) {
+  let owners = colorRegistries.get(world);
+  if (owners) return owners;
+  const saved = world.getDynamicProperty(COLORS_KEY);
+  if (typeof saved === 'string') {
+    const registry = JSON.parse(saved);
+    if (Array.isArray(registry)) {
+      owners = Array.from({length: GUARD_COLORS.length}, (_, index) => index ? registry[index] ?? null : null);
+      colorRegistries.set(world, owners);
+      return owners;
+    }
+  }
+
+  // Older saves allowed shared colors. Resolve each collision once in stable
+  // player ID order, including players who are offline.
+  owners = Array(GUARD_COLORS.length).fill(null);
+  const keys = world.getDynamicPropertyIds?.() ?? [];
+  for (const key of keys.filter(key => key.startsWith(LEGACY_COLOR_PREFIX)).sort()) {
+    const color = world.getDynamicProperty(key);
+    if (validColor(color) && color !== 0 && !owners[color]) owners[color] = key.slice(LEGACY_COLOR_PREFIX.length);
+  }
+  colorRegistries.set(world, owners);
+  return owners;
+}
+
 export function playerGuardColor(world, id) {
-  const saved = world.getDynamicProperty(colorKey(id));
-  return validColor(saved) ? saved : 0;
+  return Math.max(0, guardColorOwners(world).indexOf(id));
 }
 
 export function setGuardOwner(guard, id) {
@@ -37,8 +63,16 @@ export function refreshGuardColor(world, guard) {
 }
 
 export function selectGuardColor(world, id, index) {
-  if (!validColor(index) || playerGuardColor(world, id) === index) return;
-  world.setDynamicProperty(colorKey(id), index);
+  if (!validColor(index)) return false;
+  const owners = guardColorOwners(world);
+  if (index && owners[index] && owners[index] !== id) return false;
+  const previous = Math.max(0, owners.indexOf(id));
+  if (previous === index) return true;
+  const next = owners.slice();
+  if (previous) next[previous] = null;
+  if (index) next[index] = id;
+  world.setDynamicProperty(COLORS_KEY, JSON.stringify(next));
+  colorRegistries.set(world, next);
   for (const name of DIMENSIONS) {
     for (const guard of world.getDimension(name).getEntities({families: ['frontier_guard']})) {
       if (guard.isValid && isFrontierGuard(guard) && guard.getDynamicProperty(OWNER) === id) {
@@ -46,6 +80,7 @@ export function selectGuardColor(world, id, index) {
       }
     }
   }
+  return true;
 }
 
 export function spawnGuard(dimension, type, position, entities) {

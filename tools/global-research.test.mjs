@@ -177,8 +177,9 @@ async function runtime(initial=fresh(Date.now()),respond=()=>({canceled:true}),o
  const inventory={addItem(item){received.push(item);return undefined;},size:slots.length,getItem(i){return slots[i]?{...slots[i]}:undefined;},setItem(i,item){if(i===failSlot){failSlot=-1;throw Error('interrupted inventory write');}slots[i]=item?{...item}:undefined;}};
  const messages=[],player={id:'p',selectedSlotIndex:0,sendMessage(text){messages.push(text);},getComponent(){return {container:inventory};}};
  const forms=[],guardColorProperties=new Map();
+ const isColorProperty=key=>key==='jagsby_frontier:diplomacy_colors'||key.startsWith('jagsby_frontier:player_color:');
  class Form{constructor(){this.buttons=[];this.icons=[];forms.push(this);}title(text){this.heading=text;return this;}body(text){this.text=text;return this;}textField(){return this;}submitButton(){return this;}button(text,icon){this.buttons.push(text);this.icons.push(icon);return this;}show(){return Promise.resolve(respond(this));}}
- globalThis.__researchRuntime={world:{getDefaultSpawnLocation(){return options.spawnLocation?.()??{x:0,y:64,z:0};},getAbsoluteTime(){return options.gameTick?.()??0;},getDimension(){return {getBiome:loc=>({id:options.biomeAt?options.biomeAt(loc):'minecraft:forest'}),getEntities(query){options.onCensus?.(query);return options.censusEntities||[];}};},getDynamicProperty(key){return key==='jagsby_frontier:surveyed_pois'?JSON.stringify(options.surveyedPois??[]):key.startsWith('jagsby_frontier:player_color:')?guardColorProperties.get(key):stored;},setDynamicProperty(k,value){if(k.startsWith('jagsby_frontier:player_color:')){guardColorProperties.set(k,value);return;}write++;if(write===failWrite)throw Error('interrupted world write');stored=value;},afterEvents:Object.fromEntries(['playerPlaceBlock','playerBreakBlock'].map(x=>[x,{subscribe(){}}])),beforeEvents:{playerInteractWithBlock:{subscribe(){}}}},system:{beforeEvents:{startup:{subscribe(){}}},runInterval(){},run(){},runTimeout(fn,delay){return options.onTimeout?.(fn,delay)??1;},clearRun(handle){options.onClear?.(handle);}},Form};
+ globalThis.__researchRuntime={world:{getDefaultSpawnLocation(){return options.spawnLocation?.()??{x:0,y:64,z:0};},getAbsoluteTime(){return options.gameTick?.()??0;},getDimension(){return {getBiome:loc=>({id:options.biomeAt?options.biomeAt(loc):'minecraft:forest'}),getEntities(query){options.onCensus?.(query);return options.censusEntities||[];}};},getDynamicProperty(key){return key==='jagsby_frontier:surveyed_pois'?JSON.stringify(options.surveyedPois??[]):isColorProperty(key)?guardColorProperties.get(key):stored;},setDynamicProperty(k,value){if(isColorProperty(k)){guardColorProperties.set(k,value);return;}write++;if(write===failWrite)throw Error('interrupted world write');stored=value;},afterEvents:Object.fromEntries(['playerPlaceBlock','playerBreakBlock'].map(x=>[x,{subscribe(){}}])),beforeEvents:{playerInteractWithBlock:{subscribe(){}}}},system:{beforeEvents:{startup:{subscribe(){}}},runInterval(){},run(){},runTimeout(fn,delay){return options.onTimeout?.(fn,delay)??1;},clearRun(handle){options.onClear?.(handle);}},Form};
  let source=await readFile(new URL('../packs/behavior/scripts/main.js',import.meta.url),'utf8');
  source=source.replace('import { world, system, ItemStack, BlockVolume, BlockTypes } from "@minecraft/server";','const {world,system}=globalThis.__researchRuntime;const {BlockVolume,BlockTypes}=globalThis.__researchRuntime;class ItemStack {constructor(typeId,amount){this.typeId=typeId;this.amount=amount;}}').replace('import { ActionFormData, ModalFormData } from "@minecraft/server-ui";','const {Form:ActionFormData,Form:ModalFormData}=globalThis.__researchRuntime;').replace(/from "(\.\/[^\"]+)"/g,(_,path)=>`from ${JSON.stringify(new URL('../packs/behavior/scripts/'+path.slice(2),import.meta.url).href)}`);
  source+='\nexport {cardContribution,contributeResearchCard,recoverResearch,state,open,globalResearchText,roadNetworkOverview,restoreLegacyControls,openSettlementMap,openProduction,selectBiome,applyProductionSelection,productionSelection,clearSecondary,collect,establishDirectoryRoad,surveySettlement,travelRoad,roadMenu,changeTradeRoute,buildRoad,accounted};\n//'+Math.random();
@@ -1145,9 +1146,9 @@ test('The Provinces tab shows both perk tiers from combined Development in the c
  let form=open('b');
  assert.match(form.text,/\[JF:provincePerks\]/);
  assert.match(form.buttons[data.provinceDetails],/Combined Development: 15/);
- assert.match(form.buttons[data.provincialTravel],/§bLocked§r/);
+ assert.match(form.buttons[data.provincialTravelTier],/§bLocked§r/);
  assert.match(form.buttons[data.provincialTravel],/Requires a capital/);
- assert.match(form.buttons[data.provincialPatrols],/§bLocked§r/);
+ assert.match(form.buttons[data.provincialPatrolsTier],/§bLocked§r/);
  assert.match(form.buttons[data.provincialPatrols],/Requires a capital/);
  h.update(state=>{state.provinces={'-1,0':{capitalId:'a'}};});
  for(const [total, travel, discount, patrol, roster] of [
@@ -1163,11 +1164,11 @@ test('The Provinces tab shows both perk tiers from combined Development in the c
   h.update(state=>{state.villages.b.developmentValue=(total-10)*100;});
   form=open('b');
   assert.ok(form.buttons[data.provinceDetails].endsWith(`Combined Development: ${total}`));
-  assert.ok(form.buttons[data.provincialTravel].startsWith(`[JF:data:provincialTravel]§bTier ${travel}§r`));
+  assert.ok(form.buttons[data.provincialTravelTier].startsWith(`[JF:data:provincialTravelTier]§bTier ${travel}§r`));
   assert.ok(form.buttons[data.provincialTravel].includes(`Food discount §b${discount}％§r`));
   assert.match(form.buttons[data.provincialTravel],/Capital Map Table → POIs/);
-  assert.ok(form.buttons[data.provincialPatrols].startsWith(`[JF:data:provincialPatrols]§b${patrol}§r`));
-  for(const line of roster)assert.ok(form.buttons[data.provincialPatrols].includes(`\n§b${line}§r`));
+  assert.ok(form.buttons[data.provincialPatrolsTier].startsWith(`[JF:data:provincialPatrolsTier]§b${patrol}§r`));
+  for(const line of roster)assert.ok(form.buttons[data.provincialPatrols].includes(`§b${line}§r`));
  }
  form=open('nether');
  assert.doesNotMatch(form.text,/\[JF:provincePerks\]/);
@@ -1195,9 +1196,11 @@ test('Choosing another province refreshes the same Charter with the selected set
  assert.match(selected.buttons[data.overview],/Harbor/);
  assert.match(selected.buttons[data.provinceName],/Highlands/);
  assert.match(selected.buttons[data.provinceDetails],/Combined Development: 20$/);
- assert.match(selected.buttons[data.provinceSettlements],/Great Hall§r · Capital\nPlayer · Development 15\n\n§eHill§r\nNeighbor · Development 5$/);
+ assert.ok(selected.buttons[data.provinceSettlements].endsWith('§6◆ Great Hall§r\nHill'));
+ assert.ok(selected.buttons[data.provinceSettlementOwners].endsWith('Player\nNeighbor'));
+ assert.ok(selected.buttons[data.provinceSettlementDev].endsWith('15\n5'));
  assert.doesNotMatch(selected.buttons[data.provinceSettlements],/Harbor/);
- assert.match(selected.buttons[data.provincialPatrols],/§bTier II§r/);
+ assert.match(selected.buttons[data.provincialPatrolsTier],/§bTier II§r/);
  assert.equal(selected.buttons[actions.designateCapital],'[JF:disabled:designateCapital]');
 });
 
@@ -1314,6 +1317,17 @@ test('Diplomacy color choices apply on click and reopen the Colors subtab', asyn
  assert.match(h.forms[0].buttons[data.guardColor],/Your color: Standard/);
  assert.match(h.forms.at(-1).text,/\[JF:diplomacy:colors\]/);
  assert.match(h.forms.at(-1).buttons[data.guardColor],/Your color: Blue/);
+ h.update(state=>{
+  state.villages.a={...village(-50),id:'a',name:'Capital',owner:{id:'p',name:'Owner'}};
+  state.provinces={'-1,0':{capitalId:'a'}};
+ });
  h.api.open({...h.player,id:'other'},'none','Diplomacy');
  assert.match(h.forms.at(-1).buttons[data.guardColor],/Your color: Standard/);
+ assert.equal(h.forms.at(-1).buttons[actions.guardColor5],'[JF:taken:guardColor5]');
+ h.api.openSettlementMap(h.player,'a',{x:-50,z:50,span:4096,showProvinces:false});
+ const form=h.forms.at(-1);
+ const fill=form.buttons.findIndex(record=>record.startsWith(CHARTER_LAYOUT.settlementMap.item.fill));
+ assert.ok(fill>=CHARTER_LAYOUT.settlementMap.pinBase);
+ assert.equal(form.icons[fill],'textures/ui/frontier/province_fills/5');
+ assert.deepEqual(mapOverlays(form,'province'),[]);
 });

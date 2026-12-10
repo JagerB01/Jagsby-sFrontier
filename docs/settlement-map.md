@@ -65,6 +65,10 @@ each layer. A newly opened map starts with province lines on and zone lines
 off. Both choices are kept while navigating, refreshing or switching dimensions
 within that map session. The controls appear in the Overworld.
 
+A province with a player-owned capital is shaded in that player's diplomacy
+color. The Standard color uses neutral shading. Ownership shading stays
+visible when province boundary lines are turned off.
+
 ## Landmark survey
 
 With Habitations 1.0.6 and Frontier 0.0.171, a newly generated Illager site

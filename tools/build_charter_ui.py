@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from build_guard_entities import GUARD_COLORS
 from build_ui_art import build as build_ui_art, button_texture
-from build_settlement_map import MAP_LAYOUT, build_map_ui
+from build_settlement_map import MAP_LAYOUT, build_map_ui, province_fill_textures
 
 ROOT = Path(__file__).resolve().parents[1]
 RP = ROOT / "packs/resource"
@@ -63,7 +63,9 @@ for page, scopes in [("Overview", [None]), ("Research", ["local", "global"]), ("
         VIEW_ACTIONS.append(entry)
 # Reuse unassigned transport slots.
 DATA.update({"provinceName": 26, "provinceDetails": 27, "guardColor": 31})
-DATA.update({"provincialTravel": 79, "provincialPatrols": 80, "provinceSettlements": 81})
+DATA.update({"provincialTravel": 79, "provincialPatrols": 80, "provinceSettlements": 81,
+             "provinceSettlementOwners": 83, "provinceSettlementDev": 84,
+             "provincialTravelTier": 85, "provincialPatrolsTier": 86})
 ACTIONS.update({"designateCapital": 29, "renameProvince": 30, "changeProvince": 82})
 ACTIONS.update({f"guardColor{i}": 35 + i for i in range(len(GUARD_COLORS))})
 # Preserve the original low transport IDs; pack later additions contiguously.
@@ -800,30 +802,47 @@ def build():
             "anchor_from": "top_left", "anchor_to": "top_left"})
 
     def province_perk(key, title, sprite, x):
-        return control(key, {"type": "panel", "size": [124, 53],
+        return control(key, {"type": "panel", "size": [123, 53],
             "offset": [x, 0], "anchor_from": "top_left", "anchor_to": "top_left", "controls": [
-                control("face", image("frontier/palette_leather", [124, 53])),
-                control("rule", image("frontier/solid", [124, 1], layer=1, color=WHEAT)),
-                control("icon", image("frontier/research/" + sprite, [20, 20], (3, 0), 6)),
-                control("name", label(title, [95, 11], (25, 5), WHEAT, 0.76)),
-                overview_value("details", DATA[key], [5, 20], [114, 32], scale=0.65),
+                control("face", image("frontier/palette_panel", [123, 53])),
+                control("title_strip", image("frontier/solid", [119, 16], (2, 2), 1, CHARCOAL)),
+                control("icon", image("frontier/research/" + sprite, [19, 19], (4, 1), 6)),
+                control("name", label(title, [94, 10], (25, 5), WHEAT, 0.8)),
+                control("rule", image("frontier/solid", [109, 1], (7, 18), 2, (0.45, 0.38, 0.27))),
+                overview_value("tier", DATA[key + "Tier"], [7, 21], [111, 10], scale=0.70),
+                overview_value("details", DATA[key], [7, 31], [111, 21], scale=0.62),
             ]})
 
-    settlement_list = collection_scope(data_template(DATA["provinceSettlements"], [240, "default"], scale=0.75),
-                                       [240, "100%c"])
-    settlement_list.update({"anchor_from": "top_left", "anchor_to": "top_left", "offset": [5, 0]})
+    province_columns = [
+        ("provinceSettlements", "Settlement", 6, 108, False),
+        ("provinceSettlementOwners", "Owner", 119, 83, False),
+        ("provinceSettlementDev", "Dev", 205, 38, True),
+    ]
+    settlement_headers, settlement_columns = [], []
+    for key, caption, x, width, right in province_columns:
+        alignment = "right" if right else "left"
+        settlement_headers.append(control(key, {
+            **label(caption, [width, 8], (x, 13), SILVER, 0.65), "text_alignment": alignment}))
+        template = data_template(DATA[key], [width if right else "default", "default"], scale=0.73)
+        GENERATED_CONTROLS[template]["text_alignment"] = alignment
+        column = collection_scope(template, [width, "100%c"])
+        column.update({"anchor_from": "top_left", "anchor_to": "top_left", "offset": [x, 2], "clips_children": True})
+        settlement_columns.append(control(key, column))
     ui["jf_province_content"] = {"type": "stack_panel", "orientation": "vertical",
-        "anchor_from": "top_left", "anchor_to": "top_left", "size": [251, "100%c"], "controls": [
-            control("perks", {"type": "panel", "size": [251, 55], "controls": [
+        "anchor_from": "top_left", "anchor_to": "top_left", "size": [249, "100%c"], "controls": [
+            control("perks", {"type": "panel", "size": [249, 56], "controls": [
                 province_perk("provincialTravel", "Provincial Travel", "provincial_travel", 0),
-                province_perk("provincialPatrols", "Provincial Patrols", "provincial_patrols", 127),
+                province_perk("provincialPatrols", "Provincial Patrols", "provincial_patrols", 126),
             ]}),
-            control("settlements_heading", {"type": "panel", "size": [251, 17], "controls": [
-                control("ribbon", image("frontier/solid", [251, 14], color=CHARCOAL)),
-                control("caption", label("Settlements in this Province", [242, 12], (5, 2), WHEAT, 0.8)),
+            control("settlements_heading", {"type": "panel", "size": [249, 23], "controls": [
+                control("ribbon", image("frontier/solid", [249, 22], color=CHARCOAL)),
+                control("caption", label("Settlements in this Province", [236, 10], (6, 2), WHEAT, 0.8)),
+                control("rule", image("frontier/solid", [237, 1], (6, 11), 1, (0.45, 0.38, 0.27))),
+                *settlement_headers,
             ]}),
-            control("settlements", {"type": "panel", "size": [251, "100%cm"], "controls": [
-                control("list", settlement_list),
+            control("settlements", {"type": "panel", "size": [249, "100%cm + 4px"], "controls": [
+                control("surface", image("frontier/palette_leather", [249, "100%sm"])),
+                *settlement_columns,
             ]}),
         ]}
 
@@ -837,12 +856,34 @@ def build():
         button = action(key, ACTIONS[key], name, width=74)[key]
         style_colors.append(control(key, {**button, "offset": [8 + (i % 3) * 80, 28 + (i // 3) * 25],
             "anchor_from": "top_left", "anchor_to": "top_left"}))
+        swatch = [value / 255 for value in rgb]
+        if i:
+            taken_key = "jf_taken_" + key
+            GENERATED_CONTROLS[taken_key] = {
+                "type": "panel", "size": [74, 21],
+                "controls": [
+                    control("face", image("frontier/palette_panel", [74, 21])),
+                    control("swatch", image("frontier/solid", [9, 9], (8, 6), 7, color=swatch)),
+                    control("caption", label(name + " · Taken", [51, 12], (22, 6), SILVER, 0.61)),
+                ],
+                "bindings": [
+                    {"binding_type": "collection_details", "binding_collection_name": "form_buttons"},
+                    {"binding_name": "#form_button_text", "binding_type": "collection", "binding_collection_name": "form_buttons"},
+                    view(f"(#form_button_text = '[JF:taken:{key}]')"),
+                ],
+            }
+            style_colors.append(control("taken_" + key, {
+                "type": "stack_panel", "orientation": "vertical", "collection_name": "form_buttons",
+                "size": [74, 21], "offset": [8 + (i % 3) * 80, 28 + (i // 3) * 25],
+                "anchor_from": "top_left", "anchor_to": "top_left",
+                "controls": [control("record@jagsby_frontier." + taken_key, {"collection_index": ACTIONS[key]})],
+            }))
         for state in GENERATED_CONTROLS["jf_action_" + key + "@common.button"]["controls"]:
             panel = next(iter(state.values()))
             caption = next(c["caption"] for c in panel["controls"] if "caption" in c)
             caption.update({"size": [51, 12], "offset": [22, 4], "font_scale_factor": 0.75})
             panel["controls"].append(control("swatch", image(
-                "frontier/solid", [9, 9], (8, 6), 7, color=[value / 255 for value in rgb])))
+                "frontier/solid", [9, 9], (8, 6), 7, color=swatch)))
     diplomacy_pages = {
         "provinces": [
             control("icon", image("frontier/poi_markers/province", [20, 20], (1, 0), 6)),
@@ -852,7 +893,7 @@ def build():
             diplomacy_button("designateCapital", "Found Capital", 22),
             diplomacy_button("renameProvince", "Rename Province", 22),
             control("details@common.scrolling_panel", {
-                "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 45], "size": [257, 86],
+                "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 42], "size": [257, 89],
                 "bindings": condition("(not ((#form_text - '[JF:provincePerks]') = #form_text))", "#form_text"),
                 "$show_background": False, "$scrolling_content": "jagsby_frontier.jf_province_content",
                 "$scroll_size": [4, "100% - 4px"], "$scrolling_pane_size": ["100%", "100%"],
@@ -1110,6 +1151,10 @@ def build():
         elif key == "jf_diplomacy_content" or key.startswith(("jf_prospect_", "jf_prospecting_", "jf_data_prospectInfo", "jf_action_prospectSelect")):
             bind_static_list_state(value, "jf_menu_state")
     build_map_ui(ui, frame, control("subtitle", label("Map Table", [134, 8], (30, 46), SILVER, 0.65)))
+    for name, data in province_fill_textures():
+        texture_path = RP / name
+        texture_path.parent.mkdir(parents=True, exist_ok=True)
+        texture_path.write_bytes(data)
     custom_path = RP / "ui/jagsby_frontier/charter.json"
     custom_path.parent.mkdir(parents=True, exist_ok=True)
     custom_path.write_text(json.dumps(ui, indent=2) + "\n")

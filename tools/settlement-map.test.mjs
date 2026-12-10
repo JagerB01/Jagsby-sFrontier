@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {mapSnapshot,mapOverview,provinceLinePixels,settlementPoints,moveMap,mapDetails,mapPinRecord,mapLineRecord,mapProvinceLines,mapZoneEdges,MAP_ASPECT,MAP_COLUMNS,MAP_ROWS,MAP_MIN_SPAN,MAP_MAX_SPAN,MAP_POI_GLYPHS} from '../packs/behavior/scripts/settlement-map.js';
+import {mapSnapshot,mapOverview,provinceLinePixels,settlementPoints,moveMap,mapDetails,mapPinRecord,mapLineRecord,mapProvinceLines,mapZoneEdges,mapProvinceFills,mapProvinceFillRecord,MAP_ASPECT,MAP_COLUMNS,MAP_ROWS,MAP_MIN_SPAN,MAP_MAX_SPAN,MAP_POI_GLYPHS} from '../packs/behavior/scripts/settlement-map.js';
 import {CHARTER_LAYOUT as L} from '../packs/behavior/scripts/charter-layout.js';
 import {browseProvinces,capitalStatus,designateCapital,provincePerkText,updateProvinceCapitalId} from '../packs/behavior/scripts/provinces.js';
 const village=(name,x,z,dimension='minecraft:overworld')=>({name,location:{x,y:64,z},dimension,developmentValue:250,developmentThreshold:100});
@@ -520,6 +520,36 @@ test('Province browsing includes the charter, player position and owned settleme
  assert.equal(remote.combinedDevelopment,28);
  assert.equal(browseProvinces(state,'home',player,'3,0').province.key,'0,0');
  assert.deepEqual(browseProvinces(state,'home',player,'1,0').settlements,[]);
+});
+
+test('Province shading clips to the viewport and follows the capital owner independently of the lines',async()=>{
+ const state={villages:{
+  a:{...village('West',-10,1),owner:{id:'p'}},
+  b:{...village('East',10,-1),owner:{id:'q'}},
+  unclaimed:village('Unclaimed',15,15),
+ },provinces:{'-1,0':{capitalId:'a'},'0,-1':{capitalId:'b'},'0,0':{capitalId:'unclaimed'},'2,2':{capitalId:'a'}}};
+ const layout=L.settlementMap;
+ const colors={p:2,q:5};
+ const fills=(view)=>mapProvinceFills(mapSnapshot(state.villages,view),state,id=>colors[id],layout.width,layout.height);
+ assert.deepEqual(fills({x:0,z:0,span:4096,showProvinces:false}),[
+  {x:0,z:75,width:120,height:75,color:2},
+  {x:120,z:0,width:120,height:75,color:5},
+ ]);
+ assert.deepEqual(fills({dimension:'minecraft:nether'}),[]);
+ state.villages.a.owner=state.villages.b.owner;
+ const [full]=fills({x:-1000,z:768,span:512});
+ assert.deepEqual(full,{x:0,z:0,width:240,height:150,color:5});
+ const fill=mapProvinceFillRecord(full,layout);
+ const decode=bits=>[...bits].reduce((sum,bit,index)=>sum+(fill.includes(bit)?1<<index:0),0);
+ assert.ok(fill.startsWith(layout.item.fill));
+ assert.equal(decode(layout.item.tooltipXBits)+1,240);
+ assert.equal(decode(layout.item.fillHeightBits)+1,150);
+ const ui=JSON.parse(await readFile(new URL('../packs/resource/ui/jagsby_frontier/charter.json',import.meta.url)));
+ const shade=children(ui.jf_map_province_fill).shade;
+ const grid=children(children(ui.jf_settlement_map).grid);
+ assert.deepEqual(shade.size,['100%sm','100%sm']);
+ assert.ok(grid.black.layer<shade.layer&&shade.layer<grid.x0.layer);
+ assert.notEqual(ui.jf_map_province_fill.type,'button');
 });
 
 test('Province cards apply research colors to the current and next unlock, including patrol roster changes',()=>{

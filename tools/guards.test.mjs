@@ -264,6 +264,7 @@ test('Player color changes update only their loaded guards and carry over to gua
     getDimension: name => ({getEntities: () => name === 'overworld' ? [own, other, neutral, unloaded] : []}),
   };
   selectGuardColor(world, 'p', 1);
+  assert.equal(selectGuardColor(world, 'q', 1), false);
   selectGuardColor(world, 'q', 5);
   selectGuardColor(world, 'p', 999);
   assert.deepEqual([own.band, other.band, neutral.band, unloaded.band], [1, 5, 0, 0]);
@@ -273,6 +274,30 @@ test('Player color changes update only their loaded guards and carry over to gua
   assert.equal(unloaded.band, 1);
   selectGuardColor(world, 'p', 0);
   assert.deepEqual([own.band, other.band, neutral.band, unloaded.band], [0, 5, 0, 0]);
+  assert.equal(selectGuardColor({...world}, 'q', 1), true);
+  assert.equal(playerGuardColor({...world}, 'q'), 1);
+});
+
+test('Colors already selected in older saves are reserved, including offline players', () => {
+  const props=new Map([
+    ['jagsby_frontier:player_color:z',3],
+    ['jagsby_frontier:player_color:a',3],
+    ['jagsby_frontier:player_color:b',4],
+  ]);
+  const world={
+    getDynamicPropertyIds:()=>[...props.keys()],
+    getDynamicProperty:key=>props.get(key),
+    setDynamicProperty:(key,value)=>props.set(key,value),
+    getDimension:()=>({getEntities:()=>[]}),
+  };
+  assert.equal(playerGuardColor(world,'a'),3);
+  assert.equal(playerGuardColor(world,'z'),0);
+  assert.equal(selectGuardColor(world,'z',3),false);
+  assert.equal(selectGuardColor(world,'z',4),false);
+  assert.equal(selectGuardColor(world,'a',5),true);
+  assert.equal(selectGuardColor({...world},'z',3),true);
+  assert.equal(playerGuardColor({...world},'z'),3);
+  assert.equal(playerGuardColor({...world},'a'),5);
 });
 
 test('Guard eggs identify the player and seat and bind both mounted entities before spending the egg', () => {

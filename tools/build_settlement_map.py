@@ -1,5 +1,6 @@
 """Map geometry uses explicit rectangles; markers expose ordinary hover panels."""
 import copy
+from build_guard_entities import GUARD_COLORS
 from build_ui_art import Canvas, button_texture, map_tooltip_texture
 
 CELL = 6
@@ -22,13 +23,21 @@ MAP_LAYOUT["zTicks"] = list(range(MAP_LAYOUT["xTicks"][-1] + 1, MAP_LAYOUT["xTic
 MAP_LAYOUT["headerName"] = MAP_LAYOUT["zTicks"][-1] + 1
 MAP_LAYOUT["pinBase"] = MAP_LAYOUT["headerName"] + 1
 MAP_LAYOUT["item"] = {
-    "point": "[pin]", "province": "[prv]", "tagLength": 5,
+    "point": "[pin]", "province": "[prv]", "fill": "[own]", "tagLength": 5,
     "lines": {"province": {"x": "[pxl]", "z": "[pzl]"}, "zone": {"x": "[zxl]", "z": "[zzl]"}},
     "xBits": "ABCDEFGH", "zBits": "IJKLMNOP",
     "tooltipXBits": "UVWXYZab", "tooltipZBits": "cdefghj",
+    "fillHeightBits": "cdefghjk",
     "cellSize": CELL, "artSize": ART_SIZE, "tooltipWidth": TOOLTIP_WIDTH, "tooltipGap": TOOLTIP_GAP,
     "tooltipOrigin": TOOLTIP_ORIGIN,
 }
+
+
+def province_fill_textures():
+    for index, (_, rgb) in enumerate(GUARD_COLORS):
+        color = rgb if index else (151, 164, 158)
+        canvas = Canvas(2, 2, (*color, 86))
+        yield f"textures/ui/frontier/province_fills/{index}.png", canvas.png_bytes()
 
 
 def zone_span_textures():
@@ -81,6 +90,8 @@ def build_map_ui(ui, frame, subtitle):
     item = MAP_LAYOUT["item"]
     flag_count = len(item["xBits"] + item["zBits"] + item["tooltipXBits"] + item["tooltipZBits"])
     prefix = f"('%.{item['tagLength'] + flag_count}s' * #form_button_text)"
+    fill_flag_count = flag_count - len(item["tooltipZBits"]) + len(item["fillHeightBits"])
+    fill_prefix = f"('%.{item['tagLength'] + fill_flag_count}s' * #form_button_text)"
     tag = f"('%.{item['tagLength']}s' * #form_button_text)"
 
     def gate(expression, target="#visible"):
@@ -89,15 +100,15 @@ def build_map_ui(ui, frame, subtitle):
     def tag_is(value):
         return f"({tag} = '{value}')"
 
-    def bit(flag):
-        return f"(not (({prefix} - '{flag}') = {prefix}))"
+    def bit(flag, span):
+        return f"(not (({span} - '{flag}') = {span}))"
 
     def spacer(name, pixels, axis, predicate):
         return c(name, {"type": "panel", "size": [pixels, 1] if axis == "x" else [1, pixels],
                         "bindings": [*bindings, gate(predicate)]})
 
-    def spacers(bits, axis):
-        return [spacer(f"space_{i}", 1 << i, axis, bit(flag)) for i, flag in enumerate(bits)]
+    def spacers(bits, axis, span=prefix):
+        return [spacer(f"space_{i}", 1 << i, axis, bit(flag, span)) for i, flag in enumerate(bits)]
 
     def position(x_steps, z_steps, child, offset=(0, 0)):
         # The native stacks add the widths and heights of visible spacers.
@@ -163,24 +174,45 @@ def build_map_ui(ui, frame, subtitle):
     line_controls = []
     for axis, size in (("x", [1, HEIGHT]), ("z", [WIDTH, 1])):
         for name, color, layer, textures in (
-            ("province", province_color, 5, []), ("zone", zone_color, 4, texture_bindings),
+            ("province", province_color, 6, []), ("zone", zone_color, 5, texture_bindings),
         ):
             line = image(size, [0, 0], color)
             line.update({"layer": layer, "allow_clipping": False,
                          "bindings": [*bindings, *textures, gate(tag_is(item["lines"][name][axis]))]})
             line_controls.append(c(name + "_" + axis, line))
 
+    fill = tag_is(item["fill"])
+    shade = pin_sprite("province_fills/0", ["100%sm", "100%sm"], [0, 0], 3, fill)
+    ui["jf_map_province_fill"] = {
+        "type": "panel", "size": [CELL, CELL], "allow_clipping": False,
+        "anchor_from": "top_left", "anchor_to": "top_left",
+        "bindings": [*bindings, gate(fill)],
+        "controls": [
+            # The two rulers set the width and height of the single tinted image.
+            c("width", {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", 1],
+                "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
+                "controls": [c("minimum", {"type": "panel", "size": [1, 1]}),
+                             *spacers(item["tooltipXBits"], "x", fill_prefix)]}),
+            c("height", {"type": "stack_panel", "orientation": "vertical", "size": [1, "100%c"],
+                "anchor_from": "top_left", "anchor_to": "top_left", "allow_clipping": False,
+                "controls": [c("minimum", {"type": "panel", "size": [1, 1]}),
+                             *spacers(item["fillHeightBits"], "z", fill_prefix)]}),
+            c("shade", {**shade, "allow_clipping": False}),
+        ],
+    }
+
     # Zero-height factory items place their controls at the same map origin.
     ui["jf_map_item_slot"] = {
         "type": "panel", "size": [0, 0], "anchor_from": "top_left", "anchor_to": "top_left",
         "allow_clipping": False,
         "bindings": [*bindings, gate("(" + " or ".join([
-            point, province, *(tag_is(value) for group in item["lines"].values() for value in group.values()),
+            point, province, fill, *(tag_is(value) for group in item["lines"].values() for value in group.values()),
         ]) + ")")],
         "controls": [c("position_z", position(spacers(item["xBits"], "x"), spacers(item["zBits"], "z"),
                       c("art", {"type": "panel", "size": [CELL, CELL],
                                "anchor_from": "top_left", "anchor_to": "top_left",
                                "allow_clipping": False, "controls": [*line_controls,
+                                   c("fill@jagsby_frontier.jf_map_province_fill", {}),
                                    c("pin@jagsby_frontier.jf_map_pin", {})]})))],
     }
     content=copy.deepcopy([item for item in frame if 'title' not in item])
@@ -189,13 +221,13 @@ def build_map_ui(ui, frame, subtitle):
     content += [c("header_name", name), subtitle]
     content.append(c("z_axis", label("Z", [28, 8], (GRID_X + WIDTH + 2, GRID_Y - 20), scale=0.55)))
     grid=[c("border", image([WIDTH+2, HEIGHT+2], [-1, -1], [0.32, 0.34, 0.30])),
-          c("black", image([WIDTH, HEIGHT], [0, 0], [0.025, 0.035, 0.03]))]
+          c("black", {**image([WIDTH, HEIGHT], [0, 0], [0.025, 0.035, 0.03]), "layer": 2})]
     for i, x in enumerate(X_TICKS):
-        grid.append(c(f"x{i}", image([1, HEIGHT], [min(WIDTH - 1, x), 0], [0.10, 0.14, 0.11])))
+        grid.append(c(f"x{i}", {**image([1, HEIGHT], [min(WIDTH - 1, x), 0], [0.10, 0.14, 0.11]), "layer": 4}))
         content.append(c(f"x_tick{i}", scope("jf_map_x_tick", MAP_LAYOUT["xTicks"][i], [40, 8],
                                              [GRID_X + x - 20, GRID_Y - 11])))
     for i, z in enumerate(Z_TICKS):
-        grid.append(c(f"z{i}", image([WIDTH, 1], [0, min(HEIGHT - 1, z)], [0.10, 0.14, 0.11])))
+        grid.append(c(f"z{i}", {**image([WIDTH, 1], [0, min(HEIGHT - 1, z)], [0.10, 0.14, 0.11]), "layer": 4}))
         content.append(c(f"z_tick{i}", scope("jf_map_z_tick", MAP_LAYOUT["zTicks"][i], [28, 8],
                                              [GRID_X + WIDTH + 2, GRID_Y + z - 4])))
     grid.append(c("items", {

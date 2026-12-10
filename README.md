@@ -5,7 +5,11 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.171](downloads/Jagsbys_Frontier_v0.0.171.mcaddon?raw=true)
+[Download Frontier 0.0.172](downloads/Jagsbys_Frontier_v0.0.172.mcaddon?raw=true)
+
+Version 0.0.172 refines the province perk cards and settlement list, reserves
+each selected diplomacy color for one player, and shades controlled provinces
+on the Map Table.
 
 Version 0.0.171 automatically adds newly generated Illager landmarks to the
 Settlement Map when a player comes within 48 blocks. This feature uses
@@ -126,7 +130,9 @@ Use **Village Charter → Diplomacy → Colors** to choose your guard headband
 color. Guards placed with the Frontier spawn eggs use the player's color.
 Sanctuary recruits use the settlement owner's color.
 Changing your selection updates your loaded guards and applies when your
-other guards load. The Standard swatch restores the original band.
+other guards load. A color stays reserved while you have it selected,
+including while you are offline. Choosing a different color frees the old
+one. The Standard swatch is always available and restores the original band.
 
 The Village Charter's Diplomacy tab has Provinces and Colors subtabs.
 Settlement owners can designate a capital at Development 10, and capital owners
@@ -646,10 +652,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.171.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.172.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.171_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.172_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and

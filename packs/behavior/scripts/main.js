@@ -10,10 +10,10 @@ import { ownerName, ownerRecord, claimSettlement, settlementDirectory, directory
 import { displayMenu } from "./menu-display.js";
 import { GUARD_HORSE, isFrontierGuard, isTownGuard, joinGuardSquad, removeGuardFromSquad, replaceGuardInSquad, townGuardLimit } from "./frontier-guards.js";
 import { startVillagerGuards } from "./villager-guards.js";
-import { GUARD_COLORS, handleGuardEgg, playerGuardColor, refreshGuardColor, selectGuardColor } from "./guard-colors.js";
+import { GUARD_COLORS, guardColorOwners, handleGuardEgg, playerGuardColor, refreshGuardColor, selectGuardColor } from "./guard-colors.js";
 import { isTownPatrol, nearestTownPost, townGuardPatrol, townGuardSettlement } from "./town-guard-posts.js";
 import { fillTownGuardSlot, recordTownGuardDeath, retireTownGuards, validateTownGuard } from "./town-watch.js";
-import { MAP_FIT_SPAN, mapSnapshot, moveMap, mapPinRecord, mapLineRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
+import { MAP_FIT_SPAN, mapSnapshot, moveMap, mapPinRecord, mapLineRecord, mapProvinceFills, mapProvinceFillRecord, mapProvinceLines, mapZoneEdges } from "./settlement-map.js";
 import { CAPITAL_DEVELOPMENT, browseProvinces, capitalStatus, designateCapital, provincePerkText, renameProvince, updateProvinceCapitalId } from "./provinces.js";
 import { provincialPatrols } from "./provincial-patrols.js";
 import { atStation, bindStation, clearStation, isSettlementStation, MAP_TABLE, WAYSTONE } from "./settlement-stations.js";
@@ -286,10 +286,12 @@ function reopenView(player,vId,requestedView={},s,stationInteraction=false){
   }
   production.choices.forEach((choice,slot)=>records[data['prospectInfo'+slot]]=choice.text);
   const handlers=new Map();
+  const colorOwners=guardColorOwners(world);
   records[data.guardColor]=`Your color: ${GUARD_COLORS[playerGuardColor(world,player.id)]}`;
   for(let index=0;index<GUARD_COLORS.length;index++){
+   if(colorOwners[index]&&colorOwners[index]!==player.id)continue;
    handlers.set(actions['guardColor'+index],()=>{
-    selectGuardColor(world,player.id,index);
+    if(!selectGuardColor(world,player.id,index))player.sendMessage('§eThat diplomacy color is already taken.');
     reopenView(player,vId,{...view,page:'Diplomacy',diplomacyScope:'colors'});
    });
   }
@@ -304,13 +306,18 @@ function reopenView(player,vId,requestedView={},s,stationInteraction=false){
     here&&v.owner?.id===player.id&&devLevel<CAPITAL_DEVELOPMENT?`Found Capital: ${devLevel} / ${CAPITAL_DEVELOPMENT} Development`:'',
    `Combined Development: ${combinedDevelopment}`,
   ].filter(Boolean).join('\n'):status.reason;
-  records[data.provinceSettlements]=settlements.map(({village,development,capital})=>
-   `§e${village.name}§r${capital?' · Capital':''}\n${ownerName(village)} · Development ${development}`
-  ).join('\n\n')||'No registered settlements.';
+  records[data.provinceSettlements]=settlements.map(({village,capital})=>
+   capital?`§6◆ ${village.name}§r`:village.name
+  ).join('\n')||'No registered settlements.';
+  records[data.provinceSettlementOwners]=settlements.map(({village})=>ownerName(village)).join('\n');
+  records[data.provinceSettlementDev]=settlements.map(({development})=>String(development)).join('\n');
   if(province){
-   const perks=provincePerkText(province,combinedDevelopment);
-   records[data.provincialTravel]=perks.travel;
-   records[data.provincialPatrols]=perks.patrols;
+   const {travel,patrols}=provincePerkText(province,combinedDevelopment);
+   for(const [key,text] of [['provincialTravel',travel],['provincialPatrols',patrols]]){
+    const [tier,...details]=text.split('\n');
+    records[data[key+'Tier']]=tier;
+    records[data[key]]=details.join('\n');
+   }
   }
   if(options.length>1)handlers.set(actions.changeProvince,()=>openProvincePicker(player,vId,provinceView));
   if(here&&status.canDesignate)handlers.set(actions.designateCapital,()=>{
@@ -334,7 +341,8 @@ function reopenView(player,vId,requestedView={},s,stationInteraction=false){
   if(v.biomeUnlocked&&(v.secondary||v.productionMode==='specialize'))handlers.set(actions.clearSecondary,()=>clearSecondary(player,vId,pages,view));
   handlers.set(actions.collect,()=>collect(player,vId,pages,view));
   handlers.set(actions.claim,()=>{const latest=state();if(claimSettlement(latest,vId,player))save(latest);reopenView(player,vId,{...view,page:'Overview'});});
-  for(const [key,index] of Object.entries(actions))records[index]=`[JF:action:${key}]`;
+  for(const [key,index] of Object.entries(actions))records[index]=key.startsWith('guardColor')&&!handlers.has(index)
+   ?`[JF:taken:${key}]`:`[JF:action:${key}]`;
   for(const [key,index] of Object.entries(data))if(!['census','developmentValue','developmentActual','developmentHourly','owner','realmMine','realmAll'].includes(key)&&!key.startsWith('stockCount')&&!key.startsWith('productionModifier')&&!key.startsWith('overviewProduction')&&!key.startsWith('directory')&&!key.startsWith('roadConnection')&&!key.startsWith('prospectInfo'))records[index]=`[JF:data:${key}]${records[index]}`;
   for(const key of ['clearSecondary','designateCapital','renameProvince','changeProvince',...Array.from({length:52},(_,i)=>'prospectSelect'+i)])if(!handlers.has(actions[key]))records[actions[key]]=`[JF:disabled:${key}]`;
   const tab=tabs.includes(page)?page.toLowerCase():'overview';
@@ -407,7 +415,7 @@ function openWaystone(player,vId,scope='roads',station,stationInteraction=false)
 // Map rendering reads the registry and the POIs previously discovered by clapping.
 function openSettlementMap(player,vid,viewport={},selectedId=vid,station,stationInteraction=false,openingFit){
  try{
-  const {villages,provinces}=state();
+  const mapState=state(),{villages,provinces}=mapState;
   if(!openingFit){
    const dimension=player.dimension?.id??station?.dimension.id??villages[vid]?.dimension??'minecraft:overworld';
    const center=player.location??station?.location??villages[vid]?.location;
@@ -436,6 +444,10 @@ function openSettlementMap(player,vid,viewport={},selectedId=vid,station,station
   layout.zTicks.forEach((index,i)=>{
     records[index]=String(Math.round(b.minZ+(b.maxZ-b.minZ)*i/(layout.zTicks.length-1)));
   });
+  for(const fill of mapProvinceFills(snapshot,mapState,id=>playerGuardColor(world,id),layout.width,layout.height)){
+   textures.set(records.length,`textures/ui/frontier/province_fills/${fill.color}`);
+   records.push(mapProvinceFillRecord(fill,layout));
+  }
   for(const {axis,pixel} of mapProvinceLines(snapshot,layout.width,layout.height)){
    records.push(mapLineRecord('province',axis,pixel,layout));
   }

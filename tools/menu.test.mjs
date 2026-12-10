@@ -703,10 +703,12 @@ test('Provinces renders both read-only perks and a scrollable settlement list',a
  assert.ok(scroll.bindings.some(binding=>binding.source_control_name==='jf_menu_state'&&binding.source_property_name?.includes('[JF:provincePerks]')));
  const content=children(ui.jf_province_content),perks=children(content.perks);
  assert.equal(children(content.settlements_heading).caption.text,'Settlements in this Province');
- assert.equal(content.settlements.size[1],'100%cm');
- const list=children(content.settlements).list;
- assert.equal(children(list)['record@jagsby_frontier.jf_data_provinceSettlements'].collection_index,layout.data.provinceSettlements);
- assert.equal(ui.jf_data_provinceSettlements.type,'label');
+ assert.equal(content.settlements.size[1],'100%cm + 4px');
+ const columns=children(content.settlements);
+ for(const key of ['provinceSettlements','provinceSettlementOwners','provinceSettlementDev']){
+  assert.equal(children(columns[key])[`record@jagsby_frontier.jf_data_${key}`].collection_index,layout.data[key]);
+  assert.equal(ui['jf_data_'+key].type,'label');
+ }
  assert.equal(children(province.changeProvince)['record@jagsby_frontier.jf_action_changeProvince'].collection_index,layout.actions.changeProvince);
  for(const [key,sprite,title] of [
   ['provincialTravel','provincial_travel','Provincial Travel'],
@@ -717,6 +719,7 @@ test('Provinces renders both read-only perks and a scrollable settlement list',a
   assert.equal(parts.name.text,title);
   assert.equal(parts.icon.texture,`textures/ui/frontier/research/${sprite}`);
   assert.equal(layout.actions[key],undefined);
+  assert.equal(children(parts.tier)[`record@jagsby_frontier.jf_data_${key}Tier`].collection_index,layout.data[key+'Tier']);
   assert.equal(children(parts.details)[`record@jagsby_frontier.jf_data_${key}`].collection_index,layout.data[key]);
   assert.ok(card.offset[1]+card.size[1]<content.perks.size[1]);
  }

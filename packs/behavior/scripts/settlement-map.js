@@ -83,6 +83,25 @@ export function mapProvinceLines({viewport,bounds},width,height){
   ...provinceLinePixels(minZ,maxZ,height).map(pixel=>({axis:'z',pixel})),
  ];
 }
+export function mapProvinceFills({viewport,bounds},state,colorFor,width,height){
+ if(viewport.dimension!=='minecraft:overworld')return [];
+ const {minX,maxX,minZ,maxZ}=bounds;
+ const x=at=>Math.max(0,Math.min(width,Math.round((at-minX)/(maxX-minX)*width)));
+ const z=at=>Math.max(0,Math.min(height,Math.round((at-minZ)/(maxZ-minZ)*height)));
+ const fills=[];
+ for(const record of Object.values(state.provinces??{})){
+  const capital=state.villages[record?.capitalId];
+  if(!capital?.owner?.id)continue;
+  const province=provinceAt(capital.location,capital.dimension);
+  if(!province||state.provinces[province.key]!==record)continue;
+  const left=x(province.west),top=z(province.north);
+  const right=x(province.west+PROVINCE_SIZE),bottom=z(province.north+PROVINCE_SIZE);
+  if(left<right&&top<bottom)fills.push({
+   x:left,z:top,width:right-left,height:bottom-top,color:colorFor(capital.owner.id),
+  });
+ }
+ return fills;
+}
 function provincePoints(points,state) {
  const provinces=new Map();
  const developmentByProvince=provinceDevelopment(state.villages);
@@ -238,6 +257,11 @@ export function mapLineRecord(kind,axis,pixel,{item}){
  return item.lines[kind][axis]+positionFlags(axis==='x'?pixel:0,item.xBits)
   +positionFlags(axis==='z'?pixel:0,item.zBits)
   +'_'.repeat(item.tooltipXBits.length+item.tooltipZBits.length);
+}
+
+export function mapProvinceFillRecord(fill,{item}){
+ return item.fill+positionFlags(fill.x,item.xBits)+positionFlags(fill.z,item.zBits)
+  +positionFlags(fill.width-1,item.tooltipXBits)+positionFlags(fill.height-1,item.fillHeightBits);
 }
 
 export function mapDetails(point){

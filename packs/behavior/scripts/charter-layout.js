@@ -41,6 +41,7 @@ export const CHARTER_LAYOUT = {
     "item": {
       "point": "[pin]",
       "province": "[prv]",
+      "fill": "[own]",
       "tagLength": 5,
       "lines": {
         "province": {
@@ -56,6 +57,7 @@ export const CHARTER_LAYOUT = {
       "zBits": "IJKLMNOP",
       "tooltipXBits": "UVWXYZab",
       "tooltipZBits": "cdefghj",
+      "fillHeightBits": "cdefghjk",
       "cellSize": 6,
       "artSize": 16,
       "tooltipWidth": 108,
@@ -201,7 +203,11 @@ export const CHARTER_LAYOUT = {
     "guardColor": 31,
     "provincialTravel": 79,
     "provincialPatrols": 80,
-    "provinceSettlements": 81
+    "provinceSettlements": 81,
+    "provinceSettlementOwners": 83,
+    "provinceSettlementDev": 84,
+    "provincialTravelTier": 85,
+    "provincialPatrolsTier": 86
   },
   "actions": {
     "efficiency": 14,
