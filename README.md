@@ -5,7 +5,10 @@ prototype. **This is not a completed implementation of the specification**.
 
 ## Download
 
-[Download Frontier 0.0.172](downloads/Jagsbys_Frontier_v0.0.172.mcaddon?raw=true)
+[Download Frontier 0.0.173](downloads/Jagsbys_Frontier_v0.0.173.mcaddon?raw=true)
+
+Version 0.0.173 restores the Map Table's dark background beneath province
+ownership shading.
 
 Version 0.0.172 refines the province perk cards and settlement list, reserves
 each selected diplomacy color for one player, and shades controlled provinces
@@ -652,10 +655,10 @@ node --test tools/*.test.mjs
 python tools/addon.py build
 ```
 
-The default build outputs `dist/Jagsbys_Frontier_v0.0.172.mcaddon`. To reproduce
+The default build outputs `dist/Jagsbys_Frontier_v0.0.173.mcaddon`. To reproduce
 the Cauldron build, run
 `python tools/addon.py build --cauldron-addon /path/to/Jagsbys_Cauldron_v0.0.18.mcaddon`.
-This outputs `dist/Jagsbys_Frontier_v0.0.172_Cauldron.mcaddon`. Packaging is
+This outputs `dist/Jagsbys_Frontier_v0.0.173_Cauldron.mcaddon`. Packaging is
 deterministic; the build regenerates the custom UI and controller bridge. The included native villager definitions preserve vanilla AI/trades and add
 the controller bridge.
 The pack targets Bedrock 1.26.40+ with `@minecraft/server` 2.9.0 and

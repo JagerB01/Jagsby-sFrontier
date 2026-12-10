@@ -174,7 +174,7 @@ def build_map_ui(ui, frame, subtitle):
     line_controls = []
     for axis, size in (("x", [1, HEIGHT]), ("z", [WIDTH, 1])):
         for name, color, layer, textures in (
-            ("province", province_color, 6, []), ("zone", zone_color, 5, texture_bindings),
+            ("province", province_color, 7, []), ("zone", zone_color, 6, texture_bindings),
         ):
             line = image(size, [0, 0], color)
             line.update({"layer": layer, "allow_clipping": False,
@@ -182,7 +182,7 @@ def build_map_ui(ui, frame, subtitle):
             line_controls.append(c(name + "_" + axis, line))
 
     fill = tag_is(item["fill"])
-    shade = pin_sprite("province_fills/0", ["100%sm", "100%sm"], [0, 0], 3, fill)
+    shade = pin_sprite("province_fills/0", ["100%sm", "100%sm"], [0, 0], 4, fill)
     ui["jf_map_province_fill"] = {
         "type": "panel", "size": [CELL, CELL], "allow_clipping": False,
         "anchor_from": "top_left", "anchor_to": "top_left",
@@ -220,14 +220,14 @@ def build_map_ui(ui, frame, subtitle):
     name["clips_children"] = True
     content += [c("header_name", name), subtitle]
     content.append(c("z_axis", label("Z", [28, 8], (GRID_X + WIDTH + 2, GRID_Y - 20), scale=0.55)))
-    grid=[c("border", image([WIDTH+2, HEIGHT+2], [-1, -1], [0.32, 0.34, 0.30])),
-          c("black", {**image([WIDTH, HEIGHT], [0, 0], [0.025, 0.035, 0.03]), "layer": 2})]
+    grid=[c("border", {**image([WIDTH+2, HEIGHT+2], [-1, -1], [0.32, 0.34, 0.30]), "layer": 2}),
+          c("black", image([WIDTH, HEIGHT], [0, 0], [0.025, 0.035, 0.03]))]
     for i, x in enumerate(X_TICKS):
-        grid.append(c(f"x{i}", {**image([1, HEIGHT], [min(WIDTH - 1, x), 0], [0.10, 0.14, 0.11]), "layer": 4}))
+        grid.append(c(f"x{i}", {**image([1, HEIGHT], [min(WIDTH - 1, x), 0], [0.10, 0.14, 0.11]), "layer": 5}))
         content.append(c(f"x_tick{i}", scope("jf_map_x_tick", MAP_LAYOUT["xTicks"][i], [40, 8],
                                              [GRID_X + x - 20, GRID_Y - 11])))
     for i, z in enumerate(Z_TICKS):
-        grid.append(c(f"z{i}", {**image([WIDTH, 1], [0, min(HEIGHT - 1, z)], [0.10, 0.14, 0.11]), "layer": 4}))
+        grid.append(c(f"z{i}", {**image([WIDTH, 1], [0, min(HEIGHT - 1, z)], [0.10, 0.14, 0.11]), "layer": 5}))
         content.append(c(f"z_tick{i}", scope("jf_map_z_tick", MAP_LAYOUT["zTicks"][i], [28, 8],
                                              [GRID_X + WIDTH + 2, GRID_Y + z - 4])))
     grid.append(c("items", {

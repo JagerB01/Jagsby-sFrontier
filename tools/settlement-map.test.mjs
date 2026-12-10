@@ -548,6 +548,7 @@ test('Province shading clips to the viewport and follows the capital owner indep
  const shade=children(ui.jf_map_province_fill).shade;
  const grid=children(children(ui.jf_settlement_map).grid);
  assert.deepEqual(shade.size,['100%sm','100%sm']);
+ assert.ok(grid.border.layer<grid.black.layer,'The gray border backing stays behind the dark map');
  assert.ok(grid.black.layer<shade.layer&&shade.layer<grid.x0.layer);
  assert.notEqual(ui.jf_map_province_fill.type,'button');
 });
